@@ -25,13 +25,17 @@ export const testRules = (changes: Partial<Rules> = {}): Rules => ({
   reasons: ['other'],
   bottleneck: 0,
   // One a second.
+  fullSpeed: 1,
   ratedSpeed: 1,
   startLevels: [10, 10],
   setupSeconds: 60,
   orderSizes: [100],
   shiftTarget: 1000,
   isPlanned: () => true,
-  shiftStart: (time) => Math.floor(time / (8 * hour)) * 8 * hour,
+  shiftAt: (time) => {
+    const start = Math.floor(time / (8 * hour)) * 8 * hour
+    return { name: 'shift', start, end: start + 8 * hour }
+  },
   shiftEndAfter: (time) => (Math.floor(time / (8 * hour)) + 1) * 8 * hour,
   finishAfter: (from, seconds) => Math.round(from + seconds),
   ...changes,

@@ -7,9 +7,10 @@ import type { Role } from '@/model/roles'
 import type { Monitor } from '@/monitoring/monitor'
 import { alarmSchema, orderSchema } from '@/worker/deskSchemas'
 import { historySchemas, roleSchema } from '@/worker/messages'
+import { hourTotalsSchema, shiftTotalsSchema } from '@/worker/reportSchemas'
 
 /** Raise this when the shape below changes. Older saves then start fresh. */
-export const saveVersion = 2
+export const saveVersion = 3
 
 const whole = z.int()
 const positive = z.number().min(0)
@@ -94,6 +95,17 @@ const monitorSchema = z.strictObject({
     target: positive,
     shiftStart: z.number(),
   }),
+  totals: z.strictObject({
+    since: z.number(),
+    shifts: z.array(shiftTotalsSchema),
+    hours: z.array(hourTotalsSchema),
+    hour: z.strictObject({
+      start: z.number(),
+      good: z.array(z.number()),
+      rejected: z.array(z.number()),
+    }),
+    targets: z.array(z.strictObject({ start: z.number(), target: positive })),
+  }),
   shift: z.strictObject({
     start: z.number(),
     good: z.array(z.number()),
@@ -136,7 +148,7 @@ export function readSavedRun(value: unknown, line: Line): SavedRun | undefined {
   const { run, monitor } = parsed.data
   const { id, version } = line.template
   const count = line.machines.length
-  const { history, alarmBook, orderBook } = monitor
+  const { history, alarmBook, orderBook, totals } = monitor
   const products = new Set<string | null>([null, ...line.template.products.map((item) => item.id)])
   const fits =
     run.templateId === id &&
@@ -164,6 +176,11 @@ export function readSavedRun(value: unknown, line: Line): SavedRun | undefined {
     orderBook.batches.length > 0 &&
     orderBook.batches.every(({ from }) => from.length === count) &&
     orderBook.orders.every((order) => products.has(order.productId)) &&
+    totals.hour.good.length === count &&
+    totals.hour.rejected.length === count &&
+    [...totals.hours, ...totals.shifts.flatMap(({ hours }) => hours)].every(
+      ({ machines }) => machines.length === count,
+    ) &&
     monitor.shift.good.length === count &&
     monitor.shift.rejected.length === count
   return fits ? parsed.data : undefined

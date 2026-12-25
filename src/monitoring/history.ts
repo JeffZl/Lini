@@ -146,6 +146,8 @@ function findCause(
 
 function forget(history: StopHistory, time: number) {
   const oldest = time - keepFor
+  const isOld = ({ segments }: MachineHistory) => (segments[0]?.end ?? Infinity) < oldest
+  if (!history.machines.some(isOld)) return
   for (const machine of history.machines) {
     const first = machine.segments.findIndex(({ end }) => end === null || end >= oldest)
     if (first > 0) machine.segments.splice(0, first)

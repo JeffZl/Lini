@@ -1,18 +1,21 @@
 import { execute } from '@/engine/execute'
 import { at, isPlanned, prepareLine, type Line } from '@/engine/line'
-import { advance, createRun, createSignal, type Run } from '@/engine/run'
+import { advance, createRun, createSignal, type Advanced, type Run } from '@/engine/run'
 import { nextPlannedTime, shiftAt } from '@/engine/shifts'
 import type { Command } from '@/model/commands'
 import type { DeskAction } from '@/model/desk'
+import type { Report, ReportPeriod, ShiftTotals } from '@/model/report'
 import { mayDo, type Permission, type Role } from '@/model/roles'
 import type { Action, Control, Speed } from '@/model/run'
 import { listDowntime, totalByReason } from '@/monitoring/downtime'
 import { historySince } from '@/monitoring/history'
 import { createMonitor, observe, observeMinute, work, type Monitor } from '@/monitoring/monitor'
 import { forecast, recentSpeed } from '@/monitoring/orders'
+import { makeReport } from '@/monitoring/reports'
 import type { Rules } from '@/monitoring/rules'
+import { listShifts, shiftOee } from '@/monitoring/totals'
 import type { SavedRun } from '@/storage/savedRun'
-import { findTemplate } from '@/templates'
+import { findTemplate, type MachineTemplate } from '@/templates'
 import { rulesFor } from './rules'
 import {
   longestCatchUp,
@@ -80,11 +83,11 @@ export const restoreSession = (line: Line, saved: SavedRun): Session => ({
   role: saved.role,
 })
 
-/** Simulates some seconds. Returns whether any machine changed state. */
-export function step(session: Session, seconds: number): boolean {
+/** Simulates some seconds, and tells what changed and what broke. */
+export function step(session: Session, seconds: number): Omit<Advanced, 'run'> {
   const { line, rules, monitor } = session
   let seen = 0
-  const { run, changes } = advance(line, session.run, seconds, {
+  const { run, changes, breakdowns } = advance(line, session.run, seconds, {
     onMinute: (signal, soFar) => {
       observe(monitor, soFar.slice(seen))
       seen = soFar.length
@@ -93,7 +96,7 @@ export function step(session: Session, seconds: number): boolean {
   })
   observe(monitor, changes.slice(seen))
   session.run = run
-  return changes.length > 0
+  return { changes, breakdowns }
 }
 
 /**
@@ -234,8 +237,38 @@ export function takeLedger({ run, rules, monitor }: Session): Ledger {
       return { ...order, readyAt, late: order.state !== 'cancelled' && doneAt > order.dueAt }
     }),
     target: orderBook.target,
+    oee: shiftOee(monitor.totals, history, rules, createSignal(run)),
     recentSpeed: recentSpeed(orderBook, rules) * 3600,
   }
+}
+
+/** The past belongs to the days before the run began. */
+export function takeReport(
+  { run, rules, monitor }: Session,
+  past: readonly ShiftTotals[],
+  period: ReportPeriod,
+  at: number,
+): Report | null {
+  const own = listShifts(monitor.totals, monitor, rules, createSignal(run))
+  const report = makeReport([...past, ...own], rules, period, at, run.time)
+  if (!report) return null
+  const { start, end } = report
+  const { machines } = historySince(monitor.history, start)
+  const kept = machines.every(({ segments }) => (segments[0]?.start ?? Infinity) <= start)
+  const ribbon = machines.map(({ machineId, segments }) => ({
+    machineId,
+    segments: segments.filter((segment) => segment.start < end),
+  }))
+  return { ...report, ribbon: period === 'shift' && kept ? ribbon : null }
+}
+
+/** The machine closest to the middle that can stop at once, so its stop spreads both ways. */
+export function suddenNearMiddle(machines: readonly MachineTemplate[]) {
+  const distance = (machine: MachineTemplate) =>
+    Math.abs(machines.indexOf(machine) - Math.floor(machines.length / 2))
+  return machines
+    .filter(({ faults }) => faults.some(({ kind }) => kind === 'sudden'))
+    .sort((a, b) => distance(a) - distance(b))[0]
 }
 
 /** A finished shift with two typical problems, for the card on the start page. */
@@ -243,7 +276,7 @@ export function makePreview(line: Line): Preview {
   const session = newSession(line, 1, 0, 'automatic')
   const { start, end } = shiftAt(line, session.run.time)
   const machines = line.template.machines
-  const middle = machines[Math.floor(machines.length / 2)]
+  const middle = suddenNearMiddle(machines)
   const problems = [
     { hour: 1.5, machine: middle, fault: middle?.faults.find(({ kind }) => kind === 'sudden') },
     { hour: 5.5, machine: machines[0], fault: machines[0]?.faults[0] },

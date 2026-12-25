@@ -197,3 +197,26 @@ it('breaks worn machines down more often than new ones', () => {
   }
   expect(breakdowns(5)).toBeGreaterThan(breakdowns(1e6) * 1.5)
 })
+
+it('skips a night in exactly the same way as simulating it', () => {
+  const open = prepareLine({
+    ...testTemplate({
+      machines: [
+        testMachine('first', 'raw', 'cut', overheating),
+        testMachine('second', 'cut', 'done'),
+      ],
+    }),
+    shifts: [{ name: 'day', start: 0, minutes: 600, breaks: [] }],
+  })
+  const seconds = 60 * 3600 + 17
+  const begin = order(open, start(open, 'automatic'), {
+    type: 'causeFault',
+    machineId: 'first',
+    faultId: overheating.faults?.[0]?.id ?? '',
+  })
+  const skipped = advance(open, begin, seconds)
+  // Watching every second turns the shortcut off.
+  const simulated = advance(open, begin, seconds, { onSecond: () => undefined })
+  expect(skipped).toEqual(simulated)
+  expect(skipped.breakdowns.length).toBeGreaterThan(0)
+})

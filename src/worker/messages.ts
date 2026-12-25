@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import type { Command } from '@/model/commands'
 import type { Chain, MachineHistory } from '@/model/history'
+import type { Report } from '@/model/report'
 import { speeds, type Action, type AppRefusal } from '@/model/run'
 import { roles } from '@/model/roles'
 import { machineStates } from '@/model/state'
@@ -14,6 +15,13 @@ import {
   reasonTotalSchema,
   time,
 } from './deskSchemas'
+import {
+  barSchema,
+  figuresSchema,
+  machineTotalsSchema,
+  oeeSchema,
+  periodSchema,
+} from './reportSchemas'
 
 /** Everything the app and the worker say to each other. Both sides check what they receive. */
 
@@ -92,6 +100,8 @@ const requestSchema = z.discriminatedUnion('type', [
   z.strictObject({ type: z.literal('desk'), action: deskActionSchema }),
   z.strictObject({ type: z.literal('setRole'), role: roleSchema }),
   z.strictObject({ type: z.literal('setVisible'), visible: z.boolean() }),
+  /** Any moment inside the wanted period will do. */
+  z.strictObject({ type: z.literal('report'), period: periodSchema, at: time }),
 ])
 
 export type Request = z.infer<typeof requestSchema>
@@ -160,10 +170,28 @@ const ledgerSchema = z.strictObject({
   ),
   /** Good finished units per shift. */
   target: count,
+  /** Of the line, this shift. Measured at the bottleneck. */
+  oee: oeeSchema,
   /** Finished units an hour, from the last planned minutes. */
   recentSpeed: count,
 })
 export type Ledger = z.infer<typeof ledgerSchema>
+
+const reportSchema = z.strictObject({
+  period: periodSchema,
+  start: time,
+  end: time,
+  shiftName: z.string().nullable(),
+  ongoing: z.boolean(),
+  previousAt: time.nullable(),
+  nextAt: time.nullable(),
+  figures: figuresSchema,
+  before: figuresSchema.nullable(),
+  bars: z.array(barSchema),
+  machines: z.array(machineTotalsSchema),
+  reasons: z.array(reasonTotalSchema),
+  ribbon: z.array(machineHistorySchema).nullable(),
+}) satisfies z.ZodType<Report>
 
 const previewSchema = z.strictObject({
   shift: shiftSchema,
@@ -198,6 +226,10 @@ export const replySchema = z.discriminatedUnion('type', [
     saves: z.array(saveSummarySchema),
     previews: z.record(z.string(), previewSchema),
   }),
+  /** Null while the past data is still being made. */
+  z.strictObject({ type: z.literal('report'), id: z.int(), report: reportSchema.nullable() }),
+  /** How far the past data is. At 1 a report can be asked for. */
+  z.strictObject({ type: z.literal('past'), share: z.number(), failed: z.boolean() }),
   z.strictObject({ type: z.literal('crashed'), message: z.string() }),
 ])
 

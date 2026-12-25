@@ -41,6 +41,7 @@ export function rulesFor(line: Line): Rules {
     products: template.products,
     reasons: template.reasons.map(({ id }) => id),
     bottleneck,
+    fullSpeed: slowest.cyclesPerSecond * slowest.makes,
     ratedSpeed:
       slowest.cyclesPerSecond *
       slowest.makes *
@@ -52,7 +53,7 @@ export function rulesFor(line: Line): Rules {
     shiftTarget: template.shiftTarget,
 
     isPlanned: (time) => isPlanned(line, time),
-    shiftStart: (time) => shiftAt(line, time).start,
+    shiftAt: (time) => shiftAt(line, time),
     shiftEndAfter: (time) => {
       const now = shiftAt(line, time)
       return now.end > time ? now.end : shiftAt(line, workDoneAt(line, time, 1)).end

@@ -4,7 +4,15 @@ import { templates } from '@/templates'
 import { mayDo, roles } from '@/model/roles'
 import type { Command } from '@/model/commands'
 import type { DeskAction } from '@/model/desk'
-import { act, doDeskWork, findLine, newSession, step, takeLedger } from '@/worker/session'
+import {
+  act,
+  doDeskWork,
+  findLine,
+  newSession,
+  step,
+  suddenNearMiddle,
+  takeLedger,
+} from '@/worker/session'
 
 /** Alarms, downtime and orders on real runs. Every factory has to pass. */
 
@@ -15,7 +23,7 @@ describe.each(templates.map(({ id }) => id))('%s in use', (factoryId) => {
   const line = findLine(factoryId)
   if (!line) throw new Error('missing factory')
   const machines = line.template.machines
-  const middle = machines[Math.floor(machines.length / 2)]
+  const middle = suddenNearMiddle(machines)
   const sudden = middle?.faults.find(({ kind }) => kind === 'sudden')
 
   it('gives one breakdown one alarm, with the affected machines under it', () => {

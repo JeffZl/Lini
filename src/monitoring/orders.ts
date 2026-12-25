@@ -44,7 +44,7 @@ export function createOrderBook(rules: Rules, seed: number, time: number): Order
     counted: 0,
     recent: [],
     target: rules.shiftTarget,
-    shiftStart: rules.shiftStart(time),
+    shiftStart: rules.shiftAt(time).start,
   }
   topUp(book, rules, time)
   startNext(book, rules, time, [])
@@ -69,7 +69,7 @@ export function observeOrders(
   book.counted = signal.machines.at(-1)?.good ?? 0
   followMaterial(book, signal, time)
 
-  const shiftStart = rules.shiftStart(time)
+  const shiftStart = rules.shiftAt(time).start
   if (shiftStart !== book.shiftStart) {
     book.shiftStart = shiftStart
     topUp(book, rules, time)

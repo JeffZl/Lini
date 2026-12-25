@@ -12,6 +12,7 @@ import {
   type OrderBook,
 } from './orders'
 import type { Rules } from './rules'
+import { createTotals, observeTotals, type TotalsBook } from './totals'
 
 /** Everything monitoring remembers. Plain data, saved with the run. */
 export interface Monitor {
@@ -19,6 +20,7 @@ export interface Monitor {
   alarmBook: AlarmBook
   reasons: Reasons
   orderBook: OrderBook
+  totals: TotalsBook
   /** Counters at the start of the current shift, so its output can be told apart. */
   shift: { start: number; good: number[]; rejected: number[] }
 }
@@ -34,8 +36,9 @@ export function createMonitor(rules: Rules, seed: number, time: number): Monitor
     alarmBook: createAlarmBook(rules),
     reasons: {},
     orderBook,
+    totals: createTotals(rules, time),
     shift: {
-      start: rules.shiftStart(time),
+      start: rules.shiftAt(time).start,
       good: rules.machines.map(() => 0),
       rejected: rules.machines.map(() => 0),
     },
@@ -48,7 +51,7 @@ export const observe = (monitor: Monitor, changes: readonly StateChange[]) => {
 
 /** Call once for every simulated minute. Answers with the product to make next, if it changes. */
 export function observeMinute(monitor: Monitor, rules: Rules, signal: LineSignal) {
-  const start = rules.shiftStart(signal.time + 1)
+  const start = rules.shiftAt(signal.time + 1).start
   if (start !== monitor.shift.start) {
     monitor.shift = {
       start,
@@ -56,8 +59,9 @@ export function observeMinute(monitor: Monitor, rules: Rules, signal: LineSignal
       rejected: signal.machines.map(({ rejected }) => rejected),
     }
   }
+  observeTotals(monitor.totals, monitor, rules, signal)
   observeAlarms(monitor.alarmBook, monitor.history, rules, signal)
-  forgetReasons(monitor)
+  if ((signal.time + 1) % 3600 === 0) forgetReasons(monitor)
   return observeOrders(monitor.orderBook, rules, signal)
 }
 

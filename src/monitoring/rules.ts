@@ -17,6 +17,8 @@ export interface Rules {
   reasons: string[]
   /** Position in the line. */
   bottleneck: number
+  /** Pieces the bottleneck makes in a second at full speed, good or not. */
+  fullSpeed: number
   /** Finished units a second when the bottleneck runs at full speed. */
   ratedSpeed: number
   /** Pieces in each buffer when the run began. */
@@ -27,7 +29,8 @@ export interface Rules {
   shiftTarget: number
 
   isPlanned: (time: number) => boolean
-  shiftStart: (time: number) => number
+  /** The shift going on, or the last one before it. The name is a message key. */
+  shiftAt: (time: number) => { name: string; start: number; end: number }
   /** The end of the first shift that ends after this moment. */
   shiftEndAfter: (time: number) => number
   /** When so many seconds of work are done, leaving out breaks and nights. */

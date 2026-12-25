@@ -1,3 +1,4 @@
+import type { Report, ReportPeriod } from '@/model/report'
 import type { AppRefusal } from '@/model/run'
 import { forgetSeen, readSeen, rememberSeen } from './lastSeen'
 import {
@@ -34,6 +35,8 @@ export interface RunView {
   history: History | undefined
   /** Alarms, downtime and orders. */
   ledger: Ledger | undefined
+  /** The weeks before this run, made when a report is first opened. */
+  past: { share: number; failed: boolean } | undefined
 }
 
 export interface Home {
@@ -50,6 +53,7 @@ const closed: RunView = {
   steady: undefined,
   history: undefined,
   ledger: undefined,
+  past: undefined,
 }
 
 let view: RunView = closed
@@ -59,7 +63,11 @@ let worker: Worker | undefined
 let nextId = 1
 const waiting = new Map<
   number,
-  { result?: (result: Result) => void; home?: (home: Home) => void }
+  {
+    result?: (result: Result) => void
+    home?: (home: Home) => void
+    report?: (report: Report | null) => void
+  }
 >()
 let steadySince = 0
 
@@ -81,7 +89,10 @@ function crash(message: string) {
   console.error('The simulation stopped:', message)
   worker?.terminate()
   worker = undefined
-  for (const { result } of waiting.values()) result?.({ ok: false, reason: 'noRun' })
+  for (const { result, report } of waiting.values()) {
+    result?.({ ok: false, reason: 'noRun' })
+    report?.(null)
+  }
   waiting.clear()
   show({ status: { phase: 'crashed' } })
 }
@@ -113,6 +124,13 @@ function receive(data: unknown) {
       break
     case 'ledger':
       show({ ledger: reply })
+      break
+    case 'report':
+      waiting.get(reply.id)?.report?.(reply.report)
+      waiting.delete(reply.id)
+      break
+    case 'past':
+      show({ past: { share: reply.share, failed: reply.failed } })
       break
     case 'home':
       waiting.get(reply.id)?.home?.({ saves: reply.saves, previews: reply.previews })
@@ -151,11 +169,20 @@ function send(request: Request, id = nextId++) {
   return id
 }
 
-function ask(request: Exclude<Request, { type: 'home' }>): Promise<Result> {
+function ask(request: Exclude<Request, { type: 'home' | 'report' }>): Promise<Result> {
   return new Promise((resolve) => {
     const id = nextId++
     waiting.set(id, { result: resolve })
     send(request, id)
+  })
+}
+
+/** Null while the past data is still being made: `past` in the view tells how far it is. */
+export function loadReport(period: ReportPeriod, at: number): Promise<Report | null> {
+  return new Promise((resolve) => {
+    const id = nextId++
+    waiting.set(id, { report: resolve })
+    send({ type: 'report', period, at }, id)
   })
 }
 
@@ -209,7 +236,13 @@ export async function openRun(
   const switching = view.live?.factoryId !== factoryId
   show({
     status: { phase: 'opening' },
-    ...(switching && { live: undefined, steady: undefined, history: undefined, ledger: undefined }),
+    ...(switching && {
+      live: undefined,
+      steady: undefined,
+      history: undefined,
+      ledger: undefined,
+      past: undefined,
+    }),
   })
   rememberTab(factoryId)
   if (mode === 'new') forgetSeen(factoryId)

@@ -1,7 +1,10 @@
 import { templates } from '@/templates'
 import { readSavedRun, saveVersion, type SavedRun } from '@/storage/savedRun'
-import { loadRun, loadRuns, saveRun } from '@/storage/saves'
+import { readSavedPast } from '@/storage/past'
+import { loadPast, loadRun, loadRuns, savePast, saveRun } from '@/storage/saves'
 import type { Line } from '@/engine/line'
+import type { ShiftTotals } from '@/model/report'
+import { dayOf } from '@/monitoring/reports'
 import { envelopeSchema, type Preview, type Reply, type Request, type Result } from './messages'
 import {
   act,
@@ -15,10 +18,13 @@ import {
   step,
   takeHistory,
   takeLedger,
+  takeReport,
   takeSnapshot,
   type Session,
 } from './session'
 import { claimRun, type Claim } from './claim'
+import { pastParts, pastVersion } from './past'
+import type { PastJob, PastNews } from './pastWorker'
 
 /**
  * Runs the factory away from the page, so the screen stays smooth.
@@ -87,7 +93,7 @@ function tick() {
   const seconds = Math.max(0, Math.floor(owed))
   owed -= seconds
   const minute = Math.floor(session.run.time / 60)
-  if (step(session, seconds)) post(takeHistory(session))
+  if (step(session, seconds).changes.length > 0) post(takeHistory(session))
   if (Math.floor(session.run.time / 60) !== minute) post(takeLedger(session))
   postSnapshot()
   if (now - lastSave > saveEvery) void save()
@@ -137,6 +143,90 @@ async function refresh() {
   if (saved) session = restoreSession(session.line, saved)
   postAll()
 }
+
+/* Past data for reports */
+
+interface Past {
+  factoryId: string
+  today: number
+  /** Undefined until it is ready. */
+  shifts: ShiftTotals[] | undefined
+  workers: Worker[]
+}
+
+let past: Past | undefined
+
+/** The finished past data of this factory, or undefined after starting to make it. */
+function findPast({ line, monitor }: Session): ShiftTotals[] | undefined {
+  const factoryId = line.template.id
+  const today = dayOf(monitor.totals.since)
+  if (past?.factoryId !== factoryId || past.today !== today) {
+    for (const worker of past?.workers ?? []) worker.terminate()
+    past = { factoryId, today, shifts: undefined, workers: [] }
+    void preparePast(past, line)
+  }
+  return past.shifts
+}
+
+async function preparePast(wanted: Past, line: Line) {
+  const { factoryId, today } = wanted
+  const finish = (shifts: ShiftTotals[], failed = false) => {
+    if (past !== wanted) return
+    wanted.shifts = shifts
+    post({ type: 'past', share: 1, failed })
+  }
+  try {
+    const stored = await loadPast(factoryId).catch(() => undefined)
+    const known = readSavedPast(stored, line, { version: pastVersion, today })
+    if (known) {
+      finish(known)
+      return
+    }
+    const parts = pastParts(today)
+    const shares = parts.map(() => 0)
+    const made = await Promise.all(
+      parts.map((part, index) =>
+        makePart(wanted, { factoryId, part }, (share) => {
+          shares[index] = share
+          const all = shares.reduce((sum, value) => sum + value, 0) / parts.length
+          // The last bit is putting it together.
+          if (past === wanted) post({ type: 'past', share: all * 0.99, failed: false })
+        }),
+      ),
+    )
+    const shifts = made.flat()
+    finish(shifts)
+    const { version: templateVersion } = line.template
+    // Without storage it is made again next time.
+    await savePast(factoryId, { version: pastVersion, templateVersion, today, shifts }).catch(
+      () => undefined,
+    )
+  } catch (error) {
+    console.error('The past data could not be made:', error)
+    // Reports of the visitor's own run still work.
+    finish([], true)
+  }
+}
+
+const makePart = (owner: Past, job: PastJob, onShare: (share: number) => void) =>
+  new Promise<ShiftTotals[]>((resolve, reject) => {
+    const worker = new Worker(new URL('./pastWorker.ts', import.meta.url), { type: 'module' })
+    owner.workers.push(worker)
+    worker.addEventListener('message', (event: MessageEvent<PastNews>) => {
+      if ('share' in event.data) {
+        onShare(event.data.share)
+        return
+      }
+      worker.terminate()
+      resolve(event.data.shifts)
+    })
+    worker.addEventListener('error', (event) => {
+      event.preventDefault()
+      worker.terminate()
+      reject(new Error(event.message || 'The past worker could not start.'))
+    })
+    worker.postMessage(job)
+  })
 
 /* Requests */
 
@@ -219,10 +309,17 @@ async function handle(id: number, request: Request) {
     await home(id)
     return
   }
+  if (request.type === 'report') {
+    const shifts = session && findPast(session)
+    const report =
+      session && shifts ? takeReport(session, shifts, request.period, request.at) : null
+    post({ type: 'report', id, report })
+    return
+  }
   post({ type: 'result', id, result: await answer(request) })
 }
 
-async function answer(request: Exclude<Request, { type: 'home' }>): Promise<Result> {
+async function answer(request: Exclude<Request, { type: 'home' | 'report' }>): Promise<Result> {
   switch (request.type) {
     case 'open':
       return openRun(request)

@@ -125,9 +125,17 @@ function createMachine(machine: LineMachine, seed: number, product: string | nul
   }
 }
 
+/** What a repair crew finds at a machine. Monitoring is never told: a person has to enter it. */
+export interface Breakdown {
+  time: number
+  machineId: string
+  faultId: string
+}
+
 export interface Advanced {
   run: Run
   changes: StateChange[]
+  breakdowns: Breakdown[]
 }
 
 /** Both get the same signal object each time, so they must copy what they want to keep. */
@@ -149,9 +157,16 @@ export function advance(
 ): Advanced {
   const run = structuredClone(before)
   const changes: StateChange[] = []
+  const breakdowns: Breakdown[] = []
   const signal = createSignal(run)
-  for (let second = 0; second < seconds; second++) {
-    tick(line, run, changes)
+  const end = run.time + seconds
+  while (run.time < end) {
+    // Nights take no time to simulate. The plan only changes at whole minutes.
+    if (!onSecond && run.time % 60 === 0 && !isPlanned(line, run.time) && isResting(line, run)) {
+      run.time = Math.min(end, run.time + 60)
+    } else {
+      tick(line, run, changes, breakdowns)
+    }
     const minutePassed = onMinute && run.time % 60 === 0
     if (onSecond || minutePassed) updateSignal(signal, run)
     onSecond?.(signal)
@@ -160,10 +175,10 @@ export function advance(
       if (next !== undefined) changeProduct(line, run, next)
     }
   }
-  return { run, changes }
+  return { run, changes, breakdowns }
 }
 
-function tick(line: Line, run: Run, changes: StateChange[]) {
+function tick(line: Line, run: Run, changes: StateChange[], breakdowns: Breakdown[]) {
   const planned = isPlanned(line, run.time)
   const hasPower = run.powerOut === 0
 
@@ -188,7 +203,17 @@ function tick(line: Line, run: Run, changes: StateChange[]) {
 
     own.runningFor = own.state === 'running' ? own.runningFor + 1 : 0
     tickReadings(machine, own)
-    if (own.state === 'running') tickFaults(machine, own, own.good + own.rejected - madeBefore)
+    if (own.state === 'running') {
+      tickFaults(machine, own, own.good + own.rejected - madeBefore)
+      const fault = machine.faults[own.brokenBy]
+      if (fault) {
+        breakdowns.push({
+          time: run.time,
+          machineId: machine.template.id,
+          faultId: fault.template.id,
+        })
+      }
+    }
 
     // A repair can turn into a product change without leaving the setup state.
     if (own.state !== from || (changeover && own.product !== madeProduct)) {
@@ -208,6 +233,30 @@ function tick(line: Line, run: Run, changes: StateChange[]) {
   run.time++
 }
 
+/** Close enough that no display shows the difference. */
+const settledWithin = 1e-6
+
+/** Nothing can change until work starts again: every machine is idle and has cooled down. */
+const isResting = (line: Line, { crew, powerOut, materialDelayed, machines }: Run) =>
+  powerOut === 0 &&
+  materialDelayed === 0 &&
+  machines.every(
+    (own, index) =>
+      own.state === 'idle' &&
+      own.repairLeft === 0 &&
+      (own.brokenBy < 0 || crew === 'manual') &&
+      own.values.every((value, reading) => value === restingValue(line, own, index, reading)),
+  )
+
+function restingValue(line: Line, own: MachineRun, index: number, reading: number) {
+  const machine = at(line.machines, index)
+  let goal = at(machine.readings, reading).atRest
+  for (const { faultIndex, direction } of at(machine.driftsByReading, reading)) {
+    goal += direction * at(own.faults, faultIndex).drift
+  }
+  return goal
+}
+
 /** Runs for every machine in every simulated second, so it is written for speed. */
 function tickReadings(machine: LineMachine, own: MachineRun) {
   const running = own.state === 'running'
@@ -218,7 +267,10 @@ function tickReadings(machine: LineMachine, own: MachineRun) {
       goal += direction * at(own.faults, faultIndex).drift
     }
     const value = at(own.values, index)
-    const settled = value + (goal - value) / (reading.settleMinutes * 60)
+    const settled =
+      Math.abs(goal - value) < settledWithin
+        ? goal
+        : value + (goal - value) / (reading.settleMinutes * 60)
     own.values[index] = settled
     // A machine at rest gives a steady reading.
     own.readings[index] = running

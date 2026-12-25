@@ -6,7 +6,9 @@ import { advance, createRun, type Run } from '@/engine/run'
 import en from '@/i18n/en.json'
 import type { StateChange } from '@/model/signals'
 import { machineStates, type MachineState } from '@/model/state'
+import { noStates, oeeOf } from '@/monitoring/oee'
 import { findTemplate, templates } from '@/templates'
+import { rulesFor } from '@/worker/rules'
 
 /**
  * Runs a factory in the terminal and prints a summary.
@@ -182,6 +184,18 @@ for (const row of [header, ...rows]) {
         column ? cell.padStart((widths[column] ?? 0) + 3) : cell.padEnd(widths[column] ?? 0),
       )
       .join(''),
+  )
+}
+
+const rules = rulesFor(line)
+const slowest = run.machines[rules.bottleneck]
+if (slowest) {
+  const { good, rejected } = slowest
+  const states = seconds[rules.bottleneck] ?? noStates()
+  const oee = oeeOf({ states, good, rejected }, rules.fullSpeed)
+  const share = (value: number | null) => (value === null ? '-' : `${number(value * 100, 1)}%`)
+  console.log(
+    `\nLine OEE, measured at ${names[rules.bottleneck]}: ${share(oee.value)} = ${share(oee.availability)} availability x ${share(oee.performance)} performance x ${share(oee.quality)} quality`,
   )
 }
 
