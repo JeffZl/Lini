@@ -1,14 +1,188 @@
 {
   "app": {
     "name": "Lini",
+    "simulation": "Simulasi",
     "simulated": "Semua mesin di sini adalah simulasi yang berjalan di browser Anda."
   },
   "common": {
-    "close": "Tutup"
+    "close": "Tutup",
+    "loading": "Memuat…"
   },
   "nav": {
     "label": "Navigasi",
     "description": "Pindah ke halaman lain.",
-    "toggle": "Buka atau tutup navigasi"
+    "toggle": "Buka atau tutup navigasi",
+    "skip": "Langsung ke isi halaman"
+  },
+  "settings": {
+    "language": "Bahasa",
+    "theme": "Tampilan",
+    "themes": {
+      "system": "Ikuti perangkat",
+      "light": "Terang",
+      "dark": "Gelap"
+    }
+  },
+  "format": {
+    "minutes": "{{value}} menit",
+    "level": "{{level}}/{{capacity}}"
+  },
+  "pages": {
+    "start": {
+      "title": "Lini",
+      "lead": "Pilih pabrik, rusakkan satu mesin, lalu lihat masalahnya merambat di sepanjang lini.",
+      "open": "Lihat halaman lantai",
+      "soon": "Enam pabrik contoh sedang dibuat. Halaman-halamannya sudah bisa dibuka, tetapi belum berisi data."
+    },
+    "floor": {
+      "title": "Lantai",
+      "plan": "Lini produksi, isi penyangga, dan status setiap mesin akan tampil di sini."
+    },
+    "alarms": {
+      "title": "Alarm",
+      "plan": "Peringatan beserta mesin penyebabnya akan tampil di sini."
+    },
+    "downtime": {
+      "title": "Waktu henti",
+      "plan": "Setiap mesin yang berhenti, alasannya, dan perkiraan biayanya akan tampil di sini."
+    },
+    "orders": {
+      "title": "Pesanan",
+      "plan": "Antrean pesanan dan perkiraan waktu selesainya akan tampil di sini."
+    },
+    "quality": {
+      "title": "Kualitas",
+      "plan": "Produk yang ditolak, menurut mesin dan alasannya, akan tampil di sini."
+    },
+    "maintenance": {
+      "title": "Perawatan",
+      "plan": "Jadwal perawatan dan pekerjaan perbaikan akan tampil di sini."
+    },
+    "reports": {
+      "title": "Laporan",
+      "plan": "Ringkasan per shift, hari, dan minggu akan tampil di sini."
+    },
+    "more": {
+      "title": "Lainnya",
+      "start": "Pilih pabrik"
+    },
+    "notReady": "Halaman ini belum dibuat",
+    "notFound": {
+      "title": "Halaman tidak ditemukan",
+      "detail": "Alamat ini tidak ada di Lini. Periksa tautannya atau mulai dari halaman awal.",
+      "action": "Ke halaman awal"
+    },
+    "error": {
+      "title": "Halaman ini gagal dibuka",
+      "detail": "Muat ulang untuk mencoba lagi. Halaman lain tetap bisa dipakai.",
+      "action": "Muat ulang"
+    }
+  },
+  "state": {
+    "name": {
+      "running": "Berjalan",
+      "starved": "Menunggu",
+      "blocked": "Tertahan",
+      "down": "Gangguan",
+      "setup": "Penyetelan",
+      "idle": "Tidak aktif"
+    },
+    "meaning": {
+      "running": "Memproduksi seperti biasa.",
+      "starved": "Penyangga sebelumnya kosong, jadi tidak ada bahan.",
+      "blocked": "Penyangga sesudahnya penuh, jadi hasil tidak bisa keluar.",
+      "down": "Rusak atau dihentikan oleh gangguan.",
+      "setup": "Berganti produk atau sedang dirawat.",
+      "idle": "Tidak dijadwalkan: istirahat atau tidak ada pesanan."
+    }
+  },
+  "floorMap": {
+    "label": "Peta lini",
+    "machine": "{{name}}: {{state}}, {{values}}",
+    "buffer": "Penyangga {{name}}: {{level}} dari {{capacity}} {{unit}}"
+  },
+  "ribbon": {
+    "label": "Pita status mesin dari {{start}} sampai {{end}}",
+    "showTable": "Tampilkan sebagai tabel",
+    "showRibbon": "Tampilkan sebagai pita",
+    "chains": "Rantai henti",
+    "noChains": "Belum ada mesin yang menghentikan mesin lain.",
+    "cause": "Penyebab",
+    "chainTitle": "{{machine}}: {{reason}}",
+    "affectedCount": "Mesin terdampak: {{value}}",
+    "after": "{{delay}} kemudian",
+    "columns": {
+      "machine": "Mesin",
+      "state": "Status",
+      "start": "Mulai",
+      "end": "Selesai",
+      "length": "Lama",
+      "cause": "Penyebab"
+    },
+    "ongoing": "berlangsung"
+  },
+  "dev": {
+    "title": "Contoh tampilan",
+    "intro": "Data contoh tetap, bukan simulasi. Halaman ini tidak ada di situs utama.",
+    "floor": "Lantai dan pita status",
+    "time": "Waktu contoh",
+    "pause": "Jeda",
+    "resume": "Lanjutkan",
+    "paused": "Dijeda",
+    "jumps": {
+      "normal": "Normal",
+      "extruder": "Ekstruder rusak",
+      "cutter": "Pemotong macet"
+    },
+    "states": "Semua status",
+    "controls": "Tombol",
+    "pageStates": "Keadaan halaman",
+    "type": "Huruf dan ukuran",
+    "typeSample": "Lini pengemasan berhenti 12 menit",
+    "primary": "Perbaiki mesin",
+    "secondary": "Catat alasan",
+    "quiet": "Batal",
+    "disabled": "Selesaikan perawatan",
+    "loading": "Memuat",
+    "empty": "Kosong",
+    "error": "Gagal",
+    "emptyTitle": "Belum ada alarm",
+    "emptyDetail": "Alarm muncul di sini saat pembacaan melewati batasnya.",
+    "errorTitle": "Riwayat alarm gagal dimuat",
+    "errorDetail": "Data tersimpan tidak bisa dibaca. Coba lagi.",
+    "retry": "Coba lagi"
+  },
+  "sample": {
+    "machine": {
+      "extruder": "Ekstruder",
+      "printer": "Cetak",
+      "cutter": "Potong dan segel",
+      "packer": "Pengemasan"
+    },
+    "buffer": {
+      "film": "rol film",
+      "printed": "rol tercetak",
+      "bags": "kantong"
+    },
+    "unit": {
+      "rolls": "rol",
+      "thousandBags": "rb lbr",
+      "kgPerHour": "{{value}} kg/jam",
+      "metresPerMinute": "{{value}} m/mnt",
+      "bagsPerMinute": "{{value}} lbr/mnt",
+      "packsPerHour": "{{value}} pak/jam",
+      "celsius": "{{value}} °C",
+      "newton": "{{value}} N",
+      "kilowatt": "{{value}} kW"
+    },
+    "reading": {
+      "temperature": "Suhu",
+      "tension": "Tarikan",
+      "power": "Daya"
+    },
+    "reason": {
+      "overheat": "terlalu panas",
+      "jam": "pisau macet"
+    }
   }
 }

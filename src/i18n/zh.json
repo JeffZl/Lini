@@ -1,14 +1,188 @@
 {
   "app": {
     "name": "Lini",
+    "simulation": "模拟",
     "simulated": "这里的所有机器都是在您的浏览器中运行的模拟。"
   },
   "common": {
-    "close": "关闭"
+    "close": "关闭",
+    "loading": "加载中…"
   },
   "nav": {
     "label": "导航",
     "description": "前往其他页面。",
-    "toggle": "展开或收起导航"
+    "toggle": "展开或收起导航",
+    "skip": "跳到页面内容"
+  },
+  "settings": {
+    "language": "语言",
+    "theme": "外观",
+    "themes": {
+      "system": "跟随设备",
+      "light": "浅色",
+      "dark": "深色"
+    }
+  },
+  "format": {
+    "minutes": "{{value}} 分钟",
+    "level": "{{level}}/{{capacity}}"
+  },
+  "pages": {
+    "start": {
+      "title": "Lini",
+      "lead": "选择一家工厂，让一台机器出故障，看问题如何沿生产线扩散。",
+      "open": "查看车间页面",
+      "soon": "六家示例工厂正在制作中。页面已经可以打开，但还没有数据。"
+    },
+    "floor": {
+      "title": "车间",
+      "plan": "生产线、缓冲区和每台机器的状态将显示在这里。"
+    },
+    "alarms": {
+      "title": "报警",
+      "plan": "报警及其起因机器将显示在这里。"
+    },
+    "downtime": {
+      "title": "停机",
+      "plan": "每次停机、停机原因和估算成本将显示在这里。"
+    },
+    "orders": {
+      "title": "订单",
+      "plan": "订单队列和预计完成时间将显示在这里。"
+    },
+    "quality": {
+      "title": "质量",
+      "plan": "按机器和原因统计的不合格品将显示在这里。"
+    },
+    "maintenance": {
+      "title": "维护",
+      "plan": "计划维护和维修工作将显示在这里。"
+    },
+    "reports": {
+      "title": "报表",
+      "plan": "按班次、日和周的汇总将显示在这里。"
+    },
+    "more": {
+      "title": "更多",
+      "start": "选择工厂"
+    },
+    "notReady": "此页面尚未完成",
+    "notFound": {
+      "title": "找不到页面",
+      "detail": "Lini 中没有这个地址。请检查链接，或从首页开始。",
+      "action": "前往首页"
+    },
+    "error": {
+      "title": "此页面无法打开",
+      "detail": "请重新加载再试一次。其他页面仍可使用。",
+      "action": "重新加载"
+    }
+  },
+  "state": {
+    "name": {
+      "running": "运行",
+      "starved": "缺料",
+      "blocked": "堵料",
+      "down": "故障",
+      "setup": "调整",
+      "idle": "未排产"
+    },
+    "meaning": {
+      "running": "正常生产。",
+      "starved": "前面的缓冲区已空，没有物料。",
+      "blocked": "后面的缓冲区已满，产品无法送出。",
+      "down": "损坏或因故障停机。",
+      "setup": "正在换产或维护。",
+      "idle": "未安排生产：休息或没有订单。"
+    }
+  },
+  "floorMap": {
+    "label": "生产线图",
+    "machine": "{{name}}：{{state}}，{{values}}",
+    "buffer": "缓冲区，{{name}}：{{level}}/{{capacity}} {{unit}}"
+  },
+  "ribbon": {
+    "label": "机器状态带，{{start}} 至 {{end}}",
+    "showTable": "以表格显示",
+    "showRibbon": "以状态带显示",
+    "chains": "停机链",
+    "noChains": "还没有机器导致其他机器停机。",
+    "cause": "起因",
+    "chainTitle": "{{machine}}：{{reason}}",
+    "affectedCount": "受影响的机器：{{value}}",
+    "after": "{{delay}}后",
+    "columns": {
+      "machine": "机器",
+      "state": "状态",
+      "start": "开始",
+      "end": "结束",
+      "length": "时长",
+      "cause": "起因"
+    },
+    "ongoing": "进行中"
+  },
+  "dev": {
+    "title": "界面示例",
+    "intro": "固定的示例数据，不是模拟。正式网站上没有此页面。",
+    "floor": "车间与状态带",
+    "time": "示例时间",
+    "pause": "暂停",
+    "resume": "继续",
+    "paused": "已暂停",
+    "jumps": {
+      "normal": "正常",
+      "extruder": "挤出机故障",
+      "cutter": "切刀卡住"
+    },
+    "states": "全部状态",
+    "controls": "按钮",
+    "pageStates": "页面状态",
+    "type": "字体与字号",
+    "typeSample": "包装线停机 12 分钟",
+    "primary": "维修机器",
+    "secondary": "记录原因",
+    "quiet": "取消",
+    "disabled": "完成维护",
+    "loading": "加载中",
+    "empty": "空",
+    "error": "失败",
+    "emptyTitle": "还没有报警",
+    "emptyDetail": "读数超过限值时，报警会显示在这里。",
+    "errorTitle": "报警记录无法加载",
+    "errorDetail": "无法读取已保存的数据。请重试。",
+    "retry": "重试"
+  },
+  "sample": {
+    "machine": {
+      "extruder": "挤出机",
+      "printer": "印刷",
+      "cutter": "切割封口",
+      "packer": "包装"
+    },
+    "buffer": {
+      "film": "薄膜卷",
+      "printed": "印刷卷",
+      "bags": "袋子"
+    },
+    "unit": {
+      "rolls": "卷",
+      "thousandBags": "千个",
+      "kgPerHour": "{{value}} kg/h",
+      "metresPerMinute": "{{value}} m/min",
+      "bagsPerMinute": "{{value}} 个/分",
+      "packsPerHour": "{{value}} 包/时",
+      "celsius": "{{value}} °C",
+      "newton": "{{value}} N",
+      "kilowatt": "{{value}} kW"
+    },
+    "reading": {
+      "temperature": "温度",
+      "tension": "张力",
+      "power": "功率"
+    },
+    "reason": {
+      "overheat": "过热",
+      "jam": "切刀卡住"
+    }
   }
 }

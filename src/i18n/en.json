@@ -1,14 +1,188 @@
 {
   "app": {
     "name": "Lini",
+    "simulation": "Simulation",
     "simulated": "Every machine here is a simulation running in your browser."
   },
   "common": {
-    "close": "Close"
+    "close": "Close",
+    "loading": "Loading…"
   },
   "nav": {
     "label": "Navigation",
     "description": "Go to another page.",
-    "toggle": "Open or close navigation"
+    "toggle": "Open or close navigation",
+    "skip": "Skip to page content"
+  },
+  "settings": {
+    "language": "Language",
+    "theme": "Appearance",
+    "themes": {
+      "system": "Match device",
+      "light": "Light",
+      "dark": "Dark"
+    }
+  },
+  "format": {
+    "minutes": "{{value}} min",
+    "level": "{{level}}/{{capacity}}"
+  },
+  "pages": {
+    "start": {
+      "title": "Lini",
+      "lead": "Pick a factory, break a machine, and watch the problem spread down the line.",
+      "open": "See the floor page",
+      "soon": "Six example factories are being built. The pages already open, but they have no data yet."
+    },
+    "floor": {
+      "title": "Floor",
+      "plan": "The production line, its buffers, and the state of every machine will appear here."
+    },
+    "alarms": {
+      "title": "Alarms",
+      "plan": "Warnings, with the machine that caused them, will appear here."
+    },
+    "downtime": {
+      "title": "Downtime",
+      "plan": "Every stopped machine, the reason, and the estimated cost will appear here."
+    },
+    "orders": {
+      "title": "Orders",
+      "plan": "The order queue and predicted finish times will appear here."
+    },
+    "quality": {
+      "title": "Quality",
+      "plan": "Rejected products, by machine and reason, will appear here."
+    },
+    "maintenance": {
+      "title": "Maintenance",
+      "plan": "Planned maintenance and repair work will appear here."
+    },
+    "reports": {
+      "title": "Reports",
+      "plan": "Summaries by shift, day, and week will appear here."
+    },
+    "more": {
+      "title": "More",
+      "start": "Choose a factory"
+    },
+    "notReady": "This page is not built yet",
+    "notFound": {
+      "title": "Page not found",
+      "detail": "This address does not exist in Lini. Check the link or begin at the start page.",
+      "action": "Go to the start page"
+    },
+    "error": {
+      "title": "This page could not open",
+      "detail": "Reload to try again. The other pages still work.",
+      "action": "Reload"
+    }
+  },
+  "state": {
+    "name": {
+      "running": "Running",
+      "starved": "Starved",
+      "blocked": "Blocked",
+      "down": "Down",
+      "setup": "Setup",
+      "idle": "Idle"
+    },
+    "meaning": {
+      "running": "Producing as normal.",
+      "starved": "The buffer before it is empty, so there is no material.",
+      "blocked": "The buffer after it is full, so output cannot leave.",
+      "down": "Broken, or stopped by a fault.",
+      "setup": "Changing product, or under maintenance.",
+      "idle": "Not planned to run: a break, or no order."
+    }
+  },
+  "floorMap": {
+    "label": "Line map",
+    "machine": "{{name}}: {{state}}, {{values}}",
+    "buffer": "Buffer, {{name}}: {{level}} of {{capacity}} {{unit}}"
+  },
+  "ribbon": {
+    "label": "Machine state ribbon from {{start}} to {{end}}",
+    "showTable": "Show as table",
+    "showRibbon": "Show as ribbon",
+    "chains": "Stop chains",
+    "noChains": "No machine has stopped another one yet.",
+    "cause": "Cause",
+    "chainTitle": "{{machine}}: {{reason}}",
+    "affectedCount": "Machines affected: {{value}}",
+    "after": "{{delay}} later",
+    "columns": {
+      "machine": "Machine",
+      "state": "State",
+      "start": "Start",
+      "end": "End",
+      "length": "Length",
+      "cause": "Cause"
+    },
+    "ongoing": "ongoing"
+  },
+  "dev": {
+    "title": "Look and feel",
+    "intro": "Fixed sample data, not a simulation. This page is not on the live site.",
+    "floor": "Floor and state ribbon",
+    "time": "Sample time",
+    "pause": "Pause",
+    "resume": "Resume",
+    "paused": "Paused",
+    "jumps": {
+      "normal": "Normal",
+      "extruder": "Extruder down",
+      "cutter": "Cutter jammed"
+    },
+    "states": "All states",
+    "controls": "Buttons",
+    "pageStates": "Page states",
+    "type": "Type and sizes",
+    "typeSample": "The packing line stopped for 12 minutes",
+    "primary": "Repair machine",
+    "secondary": "Record reason",
+    "quiet": "Cancel",
+    "disabled": "Complete maintenance",
+    "loading": "Loading",
+    "empty": "Empty",
+    "error": "Failed",
+    "emptyTitle": "No alarms yet",
+    "emptyDetail": "Alarms appear here when a reading passes its limit.",
+    "errorTitle": "Alarm history could not load",
+    "errorDetail": "The saved data could not be read. Try again.",
+    "retry": "Try again"
+  },
+  "sample": {
+    "machine": {
+      "extruder": "Extruder",
+      "printer": "Printing",
+      "cutter": "Cut and seal",
+      "packer": "Packing"
+    },
+    "buffer": {
+      "film": "film rolls",
+      "printed": "printed rolls",
+      "bags": "bags"
+    },
+    "unit": {
+      "rolls": "rolls",
+      "thousandBags": "k bags",
+      "kgPerHour": "{{value}} kg/h",
+      "metresPerMinute": "{{value}} m/min",
+      "bagsPerMinute": "{{value}} bags/min",
+      "packsPerHour": "{{value}} packs/h",
+      "celsius": "{{value}} °C",
+      "newton": "{{value}} N",
+      "kilowatt": "{{value}} kW"
+    },
+    "reading": {
+      "temperature": "Temp",
+      "tension": "Tension",
+      "power": "Power"
+    },
+    "reason": {
+      "overheat": "overheated",
+      "jam": "blade jammed"
+    }
   }
 }

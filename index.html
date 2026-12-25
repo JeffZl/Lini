@@ -4,7 +4,21 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="description" content="Simulasi pemantauan pabrik. Semua mesin disimulasikan di browser Anda." />
+    <meta
+      name="description"
+      content="Simulasi pemantauan pabrik. Semua mesin disimulasikan di browser Anda."
+    />
+    <script>
+      // Sets the theme before the first paint, so dark mode does not flash white.
+      try {
+        var theme = localStorage.getItem('lini.theme')
+      } catch (error) {}
+      if (
+        theme === 'dark' ||
+        (theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches)
+      )
+        document.documentElement.classList.add('dark')
+    </script>
     <title>Lini</title>
   </head>
   <body>

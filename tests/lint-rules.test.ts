@@ -32,14 +32,20 @@ describe('project lint rules', { timeout: 30_000 }, () => {
     ['src/features/x.tsx', 'export const X = () => <p>Hello there</p>'],
     ['src/features/x.tsx', "export const X = () => <p>{'Hello'}</p>"],
     ['src/components/ui/x.tsx', 'export const X = () => <p>中文</p>'],
-    ['src/components/x.tsx', "export const X = (p: { on: boolean }) => <p>{p.on ? 'On' : 'Off'}</p>"],
+    [
+      'src/components/x.tsx',
+      "export const X = (p: { on: boolean }) => <p>{p.on ? 'On' : 'Off'}</p>",
+    ],
     ['src/components/x.tsx', 'export const X = (p: { n: number }) => <p>{`${p.n} rolls`}</p>'],
   ])('%s may not contain: %s', async (file, code) => {
     expect(await rulesBroken(file, code)).toContain('no-restricted-syntax')
   })
 
   it('engine may not touch the browser', async () => {
-    const broken = await rulesBroken('src/engine/x.ts', "export const x = () => localStorage.getItem('a')")
+    const broken = await rulesBroken(
+      'src/engine/x.ts',
+      "export const x = () => localStorage.getItem('a')",
+    )
     expect(broken).toContain('no-restricted-globals')
   })
 
