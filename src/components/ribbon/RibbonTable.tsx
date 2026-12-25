@@ -63,7 +63,7 @@ export function RibbonTable({ machines, chains, start, now }: RibbonTableProps) 
                 <TableCell className="text-right">
                   {format.minutes(segment.end - segment.start)}
                 </TableCell>
-                <TableCell>{causeOf(segment.chainId)?.machine.name ?? '-'}</TableCell>
+                <TableCell>{causeOf(segment.chainId ?? undefined)?.machine.name ?? '-'}</TableCell>
               </TableRow>
             )),
         )}

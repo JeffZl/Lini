@@ -3,7 +3,9 @@
 A real-time factory monitoring system with a built-in factory simulator.
 Every machine is simulated in your browser: there is no real hardware, server, or database.
 
-This is a portfolio demo and is still being built.
+This is a portfolio demo and is still being built. So far one factory runs: plastic bags.
+Break a machine on the floor page and watch the stop spread to the machines around it.
+The run is saved in your browser, so you can close the tab and continue later.
 
 ## Run it
 

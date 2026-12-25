@@ -7,7 +7,7 @@ export interface RibbonSegment {
   start: number
   end: number
   /** The stop chain this stop belongs to, if it caused or suffered one. */
-  chainId?: string
+  chainId?: string | null
 }
 
 export interface RibbonMachine {
@@ -18,8 +18,8 @@ export interface RibbonMachine {
 
 export interface StopChain {
   id: string
-  /** The segment of the machine that stopped first. */
-  causeId: string
+  /** The segment of the machine that stopped first, or null when all stopped at once. */
+  causeId: string | null
   /** Why it stopped, already translated. */
   reason: string
 }
@@ -61,13 +61,15 @@ export function nearestStop(
 
 const hour = 3600
 
-/** Whole hours, spaced so that their labels do not touch. */
-export function hourTicks(start: number, end: number, width: number, minSpacing = 56): number[] {
+/** Whole hours, or half hours in a short window, spaced so that their labels do not touch. */
+export function timeTicks(start: number, end: number, width: number, minSpacing = 56): number[] {
   if (end <= start || width <= 0) return []
   const pixelsPerHour = (width / (end - start)) * hour
-  const step = [1, 2, 3, 4, 6, 12, 24].find((hours) => hours * pixelsPerHour >= minSpacing) ?? 24
+  const steps = end - start <= 3 * hour ? [0.5, 1, 2] : [1, 2, 3, 4, 6, 12]
+  const step = steps.find((hours) => hours * pixelsPerHour >= minSpacing) ?? 24
   const ticks: number[] = []
-  for (let time = Math.ceil(start / hour) * hour; time <= end; time += step * hour) ticks.push(time)
+  for (let time = Math.ceil(start / (step * hour)) * step * hour; time <= end; time += step * hour)
+    ticks.push(time)
   return ticks
 }
 
@@ -78,5 +80,33 @@ export function upTo(machines: readonly RibbonMachine[], now: number): RibbonMac
     segments: machine.segments
       .filter((segment) => segment.start < now)
       .map((segment) => (segment.end > now ? { ...segment, end: now } : segment)),
+  }))
+}
+
+export interface Window {
+  start: number
+  end: number
+}
+
+/**
+ * The last two hours or so, where a spreading stop is wide enough to see.
+ * It moves in half-hour steps, so the picture stands still in between.
+ */
+export function recentWindow(shift: Window, now: number): Window {
+  const length = 2 * hour
+  if (shift.end - shift.start <= length) return shift
+  const step = hour / 2
+  const end = shift.start + Math.ceil((now - shift.start + 1) / step) * step
+  const start = Math.min(Math.max(shift.start, end - length), shift.end - length)
+  return { start, end: start + length }
+}
+
+/** Cuts off what happened before a moment, such as the start of the shift. */
+export function between(machines: readonly RibbonMachine[], start: number): RibbonMachine[] {
+  return machines.map((machine) => ({
+    ...machine,
+    segments: machine.segments
+      .filter((segment) => segment.end > start)
+      .map((segment) => (segment.start < start ? { ...segment, start } : segment)),
   }))
 }

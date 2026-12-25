@@ -16,6 +16,8 @@ interface BufferLevelProps {
   faded: boolean
 }
 
+/** Of the 12 px monospace font. */
+const characterWidth = 7.2
 const tank = { width: 24, height: 48 }
 
 /** The pipe between two machines, with a tank that fills from the bottom. */
@@ -47,10 +49,10 @@ export function BufferLevel({
         { d: `M${cx + tank.width / 2} ${cy}H${gap.x + gap.width}`, moving: emptying },
       ]
 
-  const amount = t('format.level', {
-    level: format.number(buffer.level),
-    capacity: format.number(buffer.capacity),
-  })
+  const level = format.number(buffer.level)
+  const full = t('format.level', { level, capacity: format.number(buffer.capacity) })
+  // Big numbers do not fit between two machines on a tablet. The tank shows the rest.
+  const amount = !upright && full.length * characterWidth > gap.width - 4 ? level : full
 
   return (
     <g
@@ -102,25 +104,26 @@ export function BufferLevel({
         strokeWidth={1.5}
       />
 
-      <g className={cn(faded && 'opacity-60')}>
-        {upright ? (
-          <text x={cx + tank.width / 2 + 12} y={cy} dominantBaseline="central" className="text-xs">
-            <tspan className="fill-foreground font-mono">{amount}</tspan>
-            <tspan className="fill-muted-foreground" dx={6}>
-              {buffer.name}
-            </tspan>
-          </text>
-        ) : (
-          <text x={cx} textAnchor="middle" className="text-xs">
-            <tspan y={top + tank.height + 16} className="fill-foreground font-mono">
-              {amount}
-            </tspan>
-            <tspan x={cx} dy={14} className="fill-muted-foreground">
-              {buffer.unit}
-            </tspan>
-          </text>
-        )}
-      </g>
+      {upright ? (
+        <text x={cx + tank.width / 2 + 12} y={cy} dominantBaseline="central" className="text-xs">
+          <tspan className={cn('fill-foreground font-mono', faded && 'opacity-75')}>{amount}</tspan>
+          <tspan className="fill-muted-foreground" dx={6}>
+            {buffer.name}
+          </tspan>
+        </text>
+      ) : (
+        <text x={cx} textAnchor="middle" className="text-xs">
+          <tspan
+            y={top + tank.height + 16}
+            className={cn('fill-foreground font-mono', faded && 'opacity-75')}
+          >
+            {amount}
+          </tspan>
+          <tspan x={cx} dy={14} className="fill-muted-foreground">
+            {buffer.unit}
+          </tspan>
+        </text>
+      )}
     </g>
   )
 }

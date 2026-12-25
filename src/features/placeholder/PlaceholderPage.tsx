@@ -4,7 +4,7 @@ import { Notice } from '@/components/states/Notice'
 import { PageHeading } from '@/components/states/PageHeading'
 
 /** Stands in for each page until its own phase builds it. */
-export function PlaceholderPage({ page }: { page: PageId }) {
+export function PlaceholderPage({ page }: { page: Exclude<PageId, 'floor'> }) {
   const { t } = useTranslation()
   return (
     <div className="flex flex-col gap-4">

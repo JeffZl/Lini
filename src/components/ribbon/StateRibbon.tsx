@@ -1,6 +1,5 @@
 import { useId, useState, type MouseEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { stateLook } from '@/components/floor/stateLook'
 import { StatePatterns } from '@/components/floor/StatePatterns'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
@@ -9,15 +8,17 @@ import { useFormat } from '@/lib/useFormat'
 import { measureWith, useFontLoads, wrapText } from '@/lib/wrapText'
 import { ChainList } from './ChainList'
 import {
-  hourTicks,
+  between,
+  timeTicks,
   nearestStop,
+  recentWindow,
   stopsInChain,
   upTo,
   type RibbonMachine,
-  type RibbonSegment,
   type StopChain,
 } from './ribbon'
 import { RibbonTable } from './RibbonTable'
+import { barHeight, Segment } from './Segment'
 
 interface StateRibbonProps {
   /** In line order, so a spreading stop reads as a diagonal step. */
@@ -32,7 +33,6 @@ interface StateRibbonProps {
 }
 
 const rowHeight = 44
-const barHeight = 18
 const axisHeight = 24
 /** How far from a stop a tap still counts, in pixels. */
 const tapReach = 22
@@ -41,16 +41,70 @@ const nameFont = '500 14px Barlow, "Noto Sans SC Variable", system-ui, sans-seri
 export function StateRibbon(props: StateRibbonProps) {
   const { t } = useTranslation()
   const [asTable, setAsTable] = useState(false)
-  const known = { ...props, machines: upTo(props.machines, props.now) }
+  const [wholeShift, setWholeShift] = useState(false)
+
+  const shift = { start: props.start, end: props.end }
+  const known = upTo(props.machines, props.now)
+  const inShift = between(known, shift.start)
+  const chains = props.chains.filter(({ id }) => stopsInChain(inShift, id).length > 0)
+
+  // Choosing an older problem from the list shows it, wherever it is.
+  const recent = recentWindow(shift, props.now)
+  const { selectedChainId } = props
+  const outside =
+    selectedChainId !== undefined &&
+    stopsInChain(between(known, recent.start), selectedChainId).length === 0
+  const window = wholeShift || outside ? shift : recent
+  const choices = [
+    { label: t('ribbon.recent'), whole: false },
+    { label: t('ribbon.wholeShift'), whole: true },
+  ]
+
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-col gap-2">
-        {asTable ? <RibbonTable {...known} /> : <RibbonChart {...known} />}
-        <Button variant="outline" className="self-start" onClick={() => setAsTable(!asTable)}>
-          {asTable ? t('ribbon.showRibbon') : t('ribbon.showTable')}
-        </Button>
+      <div className="flex flex-col gap-3">
+        <div className="flex flex-wrap items-center gap-2">
+          {!asTable && (
+            <div role="group" aria-label={t('ribbon.window')} className="flex">
+              {choices.map(({ label, whole }) => {
+                const active = (window === shift) === whole
+                return (
+                  <Button
+                    key={label}
+                    variant="outline"
+                    aria-pressed={active}
+                    className={cn(
+                      whole ? 'rounded-l-none border-l-0' : 'rounded-r-none',
+                      active &&
+                        'bg-foreground text-background hover:bg-foreground/90 hover:text-background',
+                    )}
+                    onClick={() => {
+                      setWholeShift(whole)
+                      if (!whole && outside) props.onSelectChain(undefined)
+                    }}
+                  >
+                    {label}
+                  </Button>
+                )
+              })}
+            </div>
+          )}
+          <Button variant="outline" onClick={() => setAsTable(!asTable)}>
+            {asTable ? t('ribbon.showRibbon') : t('ribbon.showTable')}
+          </Button>
+        </div>
+        {asTable ? (
+          <RibbonTable {...props} chains={chains} machines={inShift} />
+        ) : (
+          <RibbonChart
+            {...props}
+            {...window}
+            chains={chains}
+            machines={between(known, window.start)}
+          />
+        )}
       </div>
-      <ChainList {...known} />
+      <ChainList {...props} chains={chains} machines={known} />
     </div>
   )
 }
@@ -90,7 +144,8 @@ function RibbonChart({
     const secondsPerPixel = (end - start) / chartWidth
     const time = start + (event.clientX - bounds.left - nameWidth) * secondsPerPixel
     const stop = machine && nearestStop(machine.segments, time, tapReach * secondsPerPixel)
-    onSelectChain(stop?.chainId === selectedChainId ? undefined : stop?.chainId)
+    const chosen = stop?.chainId ?? undefined
+    onSelectChain(chosen === selectedChainId ? undefined : chosen)
   }
 
   return (
@@ -106,7 +161,7 @@ function RibbonChart({
         >
           <StatePatterns id={patternId} />
 
-          {hourTicks(start, end, chartWidth).map((time) => {
+          {timeTicks(start, end, chartWidth).map((time) => {
             const atStart = stacked && time === start
             return (
               <g key={time}>
@@ -128,14 +183,6 @@ function RibbonChart({
 
           {machines.map((machine, row) => (
             <g key={machine.id}>
-              <text
-                x={0}
-                y={stacked ? row * rowHeight + 15 : row * rowHeight + rowHeight / 2}
-                dominantBaseline={stacked ? undefined : 'central'}
-                className="fill-foreground text-sm font-medium"
-              >
-                {wrapText(machine.name, stacked ? width : nameWidth - 12, 1, measureName)[0]}
-              </text>
               {machine.segments.map((segment) => (
                 <Segment
                   key={segment.id}
@@ -179,53 +226,29 @@ function RibbonChart({
             </g>
           )}
 
-          <path
-            d={`M${x(now)} ${stacked ? 18 : 2}V${machines.length * rowHeight + 4}`}
-            className="stroke-foreground"
-            strokeWidth={1.5}
-          />
+          {now <= end && (
+            <path
+              d={`M${x(now)} ${stacked ? 18 : 2}V${machines.length * rowHeight + 4}`}
+              className="stroke-foreground"
+              strokeWidth={1.5}
+            />
+          )}
+
+          {/* Last, so that no line runs through a name. */}
+          {machines.map((machine, row) => (
+            <text
+              key={machine.id}
+              x={0}
+              y={stacked ? row * rowHeight + 15 : row * rowHeight + rowHeight / 2}
+              dominantBaseline={stacked ? undefined : 'central'}
+              strokeWidth={5}
+              className="fill-foreground stroke-card text-sm font-medium [paint-order:stroke]"
+            >
+              {wrapText(machine.name, stacked ? width : nameWidth - 12, 1, measureName)[0]}
+            </text>
+          ))}
         </svg>
       )}
     </div>
-  )
-}
-
-function Segment(props: {
-  segment: RibbonSegment
-  x: number
-  y: number
-  width: number
-  patternId: string
-  dimmed: boolean
-  emphasized: boolean
-}) {
-  const { state } = props.segment
-  const stopped = state !== 'running' && state !== 'idle'
-  // A short stop still has to be visible across an eight-hour shift.
-  const width = Math.max(props.width, stopped ? 3 : 0)
-  const box = { x: props.x, y: props.y, width, height: barHeight }
-  const inset = {
-    x: box.x + 0.5,
-    y: box.y + 0.5,
-    width: Math.max(width - 1, 0),
-    height: barHeight - 1,
-  }
-  return (
-    <g className={cn(props.dimmed && 'opacity-35')} data-state={state}>
-      {state !== 'idle' && <rect {...box} className={stateLook[state].segment} />}
-      {(state === 'starved' || state === 'blocked') && (
-        <rect {...box} fill={`url(#${props.patternId}-${state})`} />
-      )}
-      {state === 'idle' && (
-        <rect {...inset} strokeDasharray="3 3" className="stroke-muted-foreground fill-none" />
-      )}
-      {stopped && (
-        <rect
-          {...inset}
-          strokeWidth={props.emphasized ? 2 : 1}
-          className="stroke-foreground fill-none"
-        />
-      )}
-    </g>
   )
 }

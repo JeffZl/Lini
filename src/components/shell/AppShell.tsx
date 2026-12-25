@@ -1,9 +1,11 @@
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, Outlet, ScrollRestoration } from 'react-router'
 import { BottomNav, SideNav } from './Navigation'
 import { HeaderMenus } from './HeaderMenus'
 
-export function AppShell() {
+/** `live` sits in the header, next to the settings. */
+export function AppShell({ live }: { live?: ReactNode }) {
   const { t } = useTranslation()
   return (
     <div className="flex min-h-svh">
@@ -26,6 +28,7 @@ export function AppShell() {
             <span className="md:hidden">{t('app.simulation')}</span>
             <span className="hidden md:inline">{t('app.simulated')}</span>
           </p>
+          {live}
           <HeaderMenus />
         </header>
         <main id="content" tabIndex={-1} className="flex-1 p-4 pb-24 outline-none md:pb-8 lg:p-6">

@@ -29,14 +29,17 @@
   },
   "pages": {
     "start": {
-      "title": "Lini",
-      "lead": "选择一家工厂，让一台机器出故障，看问题如何沿生产线扩散。",
-      "open": "查看车间页面",
-      "soon": "六家示例工厂正在制作中。页面已经可以打开，但还没有数据。"
+      "title": "选择工厂",
+      "lead": "让一台机器出故障，看问题如何沿生产线扩散。",
+      "continue": "继续",
+      "savedAt": "保存于 {{day}} {{time}}",
+      "start": "启动工厂",
+      "startOver": "重新开始",
+      "soon": "即将推出",
+      "previewCaption": "一个班次中的几个问题。有颜色表示机器停机。"
     },
     "floor": {
-      "title": "车间",
-      "plan": "生产线、缓冲区和每台机器的状态将显示在这里。"
+      "title": "车间"
     },
     "alarms": {
       "title": "报警",
@@ -105,8 +108,8 @@
     "label": "机器状态带，{{start}} 至 {{end}}",
     "showTable": "以表格显示",
     "showRibbon": "以状态带显示",
-    "chains": "停机链",
-    "noChains": "还没有机器导致其他机器停机。",
+    "chains": "停机及其起因",
+    "noChains": "本班还没有机器停机。",
     "cause": "起因",
     "chainTitle": "{{machine}}：{{reason}}",
     "affectedCount": "受影响的机器：{{value}}",
@@ -119,7 +122,13 @@
       "length": "时长",
       "cause": "起因"
     },
-    "ongoing": "进行中"
+    "ongoing": "进行中",
+    "wholeLine": "整条生产线同时停机",
+    "sameTime": "同时",
+    "preview": "一个班次的状态带示例",
+    "recent": "最近 2 小时",
+    "wholeShift": "整个班次",
+    "window": "时间范围"
   },
   "dev": {
     "title": "界面示例",
@@ -217,7 +226,28 @@
         "bladeJam": "切刀卡住",
         "wrapRunsOut": "包装膜用完",
         "packJam": "包装机卡住"
-      }
+      },
+      "about": "塑料粒子制成薄膜，经印刷、切割后包装。物料流动不断，直到一台机器停下。"
+    },
+    "drinks": {
+      "name": "瓶装饮料",
+      "about": "清洗、灌装、封盖、贴标、包装。"
+    },
+    "food": {
+      "name": "饼干",
+      "about": "和面、成型、烘烤、冷却、包装。"
+    },
+    "garment": {
+      "name": "服装",
+      "about": "裁剪、多工位缝制、整理、检验、包装。"
+    },
+    "furniture": {
+      "name": "家具",
+      "about": "桌面和桌腿分别制作，在组装时汇合。"
+    },
+    "electronics": {
+      "name": "电子产品",
+      "about": "贴片、焊接、检验、测试、包装。"
     }
   },
   "shift": {
@@ -237,5 +267,104 @@
     "micrometre": "µm",
     "newton": "N",
     "kilowatt": "kW"
+  },
+  "run": {
+    "clock": "模拟时间",
+    "speed": "{{value}}x",
+    "speedLabel": "模拟速度",
+    "paused": "已暂停",
+    "pause": "暂停",
+    "resume": "继续",
+    "day": "{{day}}，{{shift}}",
+    "ribbonTitle": "状态带",
+    "goodOutput": "{{unit}}合格品（本班）",
+    "onBreak": "休息至 {{time}}。",
+    "offShift": "非工作时间，至 {{time}}。",
+    "skipBreak": "跳过休息",
+    "skipNight": "跳到下一班",
+    "status": {
+      "healthy": "所有机器运行正常",
+      "idle": "生产线未排产",
+      "stopped": "停机机器：{{count}}。起因：{{cause}}",
+      "developing": "模拟：{{machine}}的问题正在发展（{{fault}}）"
+    },
+    "none": {
+      "title": "没有正在运行的工厂",
+      "detail": "选择一家工厂，即可在此查看生产线。"
+    },
+    "crashed": {
+      "title": "模拟因错误而停止",
+      "detail": "运行每 10 秒保存一次，因此损失很少。",
+      "action": "从上次保存处继续"
+    },
+    "otherTab": "该工厂正在另一个标签页中运行。这里只能查看最近一次保存。",
+    "otherTabClosed": "另一个标签页已关闭。您可以在这里继续。",
+    "takeOver": "在此标签页继续",
+    "notSaving": "此浏览器不允许存储。工厂仍可运行，但不会被保存。",
+    "powerOut": "停电至 {{time}}。",
+    "materialLate": "原料延迟至 {{time}}。"
+  },
+  "machine": {
+    "about": "此机器的读数、最近停机和操作。",
+    "since": "自 {{time}} 起",
+    "speed": "速度",
+    "good": "本班合格",
+    "rejected": "本班不合格",
+    "recentStops": "最近停机",
+    "noStops": "尚未停机。",
+    "stopsAbove": "达到 {{limit}} 或以上时自动停机",
+    "stopsBelow": "降到 {{limit}} 或以下时自动停机",
+    "repair": "维修机器",
+    "start": "启动机器",
+    "stop": "停止机器",
+    "inspect": "检查并维修",
+    "repairing": "正在维修，约 {{time}} 完成"
+  },
+  "simulator": {
+    "title": "模拟器面板",
+    "about": "属于演示，不属于工厂。",
+    "open": "制造问题",
+    "wholeLine": "整条生产线",
+    "cutPower": "停电 10 分钟",
+    "delayMaterial": "原料延迟 30 分钟",
+    "seed": "随机编号：",
+    "restart": "重新开始",
+    "restartWarning": "当前运行将会丢失。",
+    "restartNew": "使用新编号开始",
+    "restartSame": "重复相同编号",
+    "keep": "取消"
+  },
+  "event": {
+    "title": "事件记录",
+    "none": "还没有事件。",
+    "state": "{{machine}}：{{state}}",
+    "causeFault": "{{machine}}：{{fault}}",
+    "cutPower": "停电 {{length}}",
+    "delayMaterial": "原料延迟 {{length}}",
+    "stop": "{{machine}}已停止",
+    "start": "{{machine}}已启动",
+    "repair": "开始维修{{machine}}",
+    "by": {
+      "simulation": "模拟",
+      "person": "您"
+    }
+  },
+  "refusal": {
+    "unknownMachine": "未知的机器。",
+    "unknownFault": "未知的问题。",
+    "invalidDuration": "时长无效。",
+    "alreadyStopped": "这台机器已经停止。",
+    "notStopped": "这台机器没有被人停止。",
+    "needsRepair": "这台机器需要先维修。",
+    "nothingToRepair": "已检查：无需维修。",
+    "repairInProgress": "这台机器正在维修。",
+    "alreadyFaulty": "这台机器已经有问题。",
+    "powerAlreadyOut": "已经停电。",
+    "materialAlreadyDelayed": "原料已经延迟。",
+    "paused": "模拟已暂停。请先继续。",
+    "readOnly": "该工厂正在另一个标签页中运行。",
+    "noRun": "没有正在运行的工厂。",
+    "unknownFactory": "未知的工厂。",
+    "openElsewhere": "该工厂正在另一个标签页中运行。"
   }
 }

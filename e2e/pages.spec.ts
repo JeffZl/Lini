@@ -6,6 +6,7 @@ import {
   languages,
   openWith,
   routes,
+  settle,
   themes,
 } from './helpers'
 
@@ -16,6 +17,8 @@ for (const language of languages) {
       for (const route of routes) {
         await test.step(route, async () => {
           await openWith(page, route, language, theme)
+          if (route === '/') await expect(page.locator('main button').first()).toBeEnabled()
+          await settle(page)
           await expectNoSidewaysScroll(page)
           const { violations } = await new AxeBuilder({ page })
             .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'best-practice'])

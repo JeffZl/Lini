@@ -21,7 +21,7 @@ export function ChainList({ machines, chains, selectedChainId, onSelectChain }: 
   const started = chains.filter((chain) => stopsInChain(machines, chain.id).length > 0)
 
   return (
-    <section className="flex flex-col gap-2">
+    <section className="@container flex flex-col gap-2">
       <h3 className="text-base font-semibold">{t('ribbon.chains')}</h3>
       {started.length === 0 && <p className="text-muted-foreground">{t('ribbon.noChains')}</p>}
       <ul className="divide-y border-y empty:hidden">
@@ -30,7 +30,8 @@ export function ChainList({ machines, chains, selectedChainId, onSelectChain }: 
             (a, b) => a.segment.start - b.segment.start,
           )
           const cause = stops.find(({ segment }) => segment.id === chain.causeId)
-          if (!cause) return null
+          const first = cause ?? stops[0]
+          if (!first) return null
           const selected = chain.id === selectedChainId
           return (
             <li key={chain.id}>
@@ -43,12 +44,14 @@ export function ChainList({ machines, chains, selectedChainId, onSelectChain }: 
                   selected && 'bg-accent',
                 )}
               >
-                <span className="font-mono">{format.time(cause.segment.start)}</span>
+                <span className="font-mono">{format.time(first.segment.start)}</span>
                 <span className="font-semibold">
-                  {t('ribbon.chainTitle', { machine: cause.machine.name, reason: chain.reason })}
+                  {cause
+                    ? t('ribbon.chainTitle', { machine: cause.machine.name, reason: chain.reason })
+                    : chain.reason}
                 </span>
                 <span className="text-muted-foreground">
-                  {t('ribbon.affectedCount', { value: stops.length - 1 })}
+                  {t('ribbon.affectedCount', { value: cause ? stops.length - 1 : stops.length })}
                 </span>
               </button>
               {selected && (
@@ -56,16 +59,18 @@ export function ChainList({ machines, chains, selectedChainId, onSelectChain }: 
                   {stops.map(({ machine, segment }) => (
                     <li
                       key={segment.id}
-                      className="grid min-h-8 grid-cols-[1fr_auto] items-center gap-x-4 sm:grid-cols-[10rem_9rem_1fr]"
+                      className="grid min-h-8 grid-cols-[1fr_auto] items-center gap-x-4 @md:grid-cols-[10rem_9rem_1fr]"
                     >
                       <span className="font-medium">{machine.name}</span>
                       <StateBadge state={segment.state} />
-                      <span className="text-muted-foreground max-sm:col-span-2 max-sm:pb-1">
+                      <span className="text-muted-foreground @max-md:col-span-2 @max-md:pb-1">
                         {segment.id === chain.causeId
                           ? t('ribbon.cause')
-                          : t('ribbon.after', {
-                              delay: format.minutes(segment.start - cause.segment.start),
-                            })}
+                          : segment.start === first.segment.start
+                            ? t('ribbon.sameTime')
+                            : t('ribbon.after', {
+                                delay: format.minutes(segment.start - first.segment.start),
+                              })}
                       </span>
                     </li>
                   ))}

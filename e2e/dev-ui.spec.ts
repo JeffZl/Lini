@@ -30,6 +30,7 @@ test('selecting a stop tells its whole chain', async ({ page }) => {
 })
 
 test('tapping the ribbon selects the nearest stop, tapping again clears it', async ({ page }) => {
+  await page.getByRole('button', { name: 'Seluruh sif' }).click()
   const ribbon = page.getByRole('img', { name: /^Pita status/ })
   const row = page.getByRole('button', { name: /Ekstruder: terlalu panas/ })
   const stop = ribbon.locator('[data-state=down]').first()

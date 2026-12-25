@@ -15,13 +15,21 @@ export function useFormat() {
       hourCycle: 'h23',
       timeZone: 'UTC',
     })
+    const calendar = new Intl.DateTimeFormat(tag, {
+      weekday: 'short',
+      day: 'numeric',
+      month: 'short',
+      timeZone: 'UTC',
+    })
     return {
+      /** The simulated date. */
+      day: (seconds: number) => calendar.format(seconds * 1000),
       number: (value: number, digits = 0) =>
         new Intl.NumberFormat(tag, {
           minimumFractionDigits: digits,
           maximumFractionDigits: digits,
         }).format(value),
-      /** Seconds since midnight, simulated. */
+      /** Simulated seconds, as a time of day. */
       time: (seconds: number) => clock.format(seconds * 1000),
       minutes: (seconds: number) => t('format.minutes', { value: Math.round(seconds / 60) }),
     }

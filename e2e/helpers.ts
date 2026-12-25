@@ -28,6 +28,22 @@ export async function openWith(page: Page, path: string, language: string, theme
   await expect(page.locator('h1')).toBeVisible()
 }
 
+/** Waits until nothing fades or slides, so colors and sizes are the final ones. */
+export async function settle(page: Page) {
+  await page.waitForLoadState('networkidle')
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () =>
+          document.getAnimations().filter((animation) => {
+            const end = animation.effect?.getComputedTiming().endTime
+            return animation.playState === 'running' && end !== Infinity
+          }).length,
+      ),
+    )
+    .toBe(0)
+}
+
 /** Collects anything the browser complains about while a test runs. */
 export function collectProblems(page: Page) {
   const problems: string[] = []

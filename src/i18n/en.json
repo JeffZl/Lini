@@ -29,14 +29,17 @@
   },
   "pages": {
     "start": {
-      "title": "Lini",
-      "lead": "Pick a factory, break a machine, and watch the problem spread down the line.",
-      "open": "See the floor page",
-      "soon": "Six example factories are being built. The pages already open, but they have no data yet."
+      "title": "Choose a factory",
+      "lead": "Break one machine, then watch the problem spread down the line.",
+      "continue": "Continue",
+      "savedAt": "Saved at {{day}}, {{time}}",
+      "start": "Start factory",
+      "startOver": "Start over",
+      "soon": "Coming soon",
+      "previewCaption": "One shift with a few problems. Color means a machine has stopped."
     },
     "floor": {
-      "title": "Floor",
-      "plan": "The production line, its buffers, and the state of every machine will appear here."
+      "title": "Floor"
     },
     "alarms": {
       "title": "Alarms",
@@ -105,8 +108,8 @@
     "label": "Machine state ribbon from {{start}} to {{end}}",
     "showTable": "Show as table",
     "showRibbon": "Show as ribbon",
-    "chains": "Stop chains",
-    "noChains": "No machine has stopped another one yet.",
+    "chains": "Stops and their causes",
+    "noChains": "No machine has stopped this shift.",
     "cause": "Cause",
     "chainTitle": "{{machine}}: {{reason}}",
     "affectedCount": "Machines affected: {{value}}",
@@ -119,7 +122,13 @@
       "length": "Length",
       "cause": "Cause"
     },
-    "ongoing": "ongoing"
+    "ongoing": "ongoing",
+    "wholeLine": "The whole line stopped at once",
+    "sameTime": "at the same time",
+    "preview": "Example of a state ribbon over one shift",
+    "recent": "Last 2 hours",
+    "wholeShift": "Whole shift",
+    "window": "Time range"
   },
   "dev": {
     "title": "Look and feel",
@@ -217,12 +226,33 @@
         "bladeJam": "Blade jam",
         "wrapRunsOut": "Wrap roll ran out",
         "packJam": "Packing jam"
-      }
+      },
+      "about": "Resin becomes film, then is printed, cut and packed. The flow never breaks, until one machine stops."
+    },
+    "drinks": {
+      "name": "Bottled drinks",
+      "about": "Bottles are washed, filled, capped, labeled and packed."
+    },
+    "food": {
+      "name": "Biscuits",
+      "about": "Dough is mixed, formed, baked, cooled and packed."
+    },
+    "garment": {
+      "name": "Garments",
+      "about": "Fabric is cut, sewn at several stations, finished, inspected and packed."
+    },
+    "furniture": {
+      "name": "Furniture",
+      "about": "Table tops and legs are made apart and meet at assembly."
+    },
+    "electronics": {
+      "name": "Electronics",
+      "about": "Components are placed, soldered, inspected, tested and packed."
     }
   },
   "shift": {
-    "morning": "Morning",
-    "evening": "Evening"
+    "morning": "morning",
+    "evening": "evening"
   },
   "unit": {
     "kilogram": "kg",
@@ -237,5 +267,104 @@
     "micrometre": "µm",
     "newton": "N",
     "kilowatt": "kW"
+  },
+  "run": {
+    "clock": "Simulated time",
+    "speed": "{{value}}x",
+    "speedLabel": "Simulation speed",
+    "paused": "Paused",
+    "pause": "Pause",
+    "resume": "Resume",
+    "day": "{{day}}, {{shift}} shift",
+    "ribbonTitle": "State ribbon",
+    "goodOutput": "good {{unit}} this shift",
+    "onBreak": "On a break until {{time}}.",
+    "offShift": "Outside working hours until {{time}}.",
+    "skipBreak": "Skip the break",
+    "skipNight": "Skip to the next shift",
+    "status": {
+      "healthy": "All machines are running",
+      "idle": "The line is not planned to run",
+      "stopped": "Machines stopped: {{count}}. Cause: {{cause}}",
+      "developing": "Simulation: a problem is developing at {{machine}} ({{fault}})"
+    },
+    "none": {
+      "title": "No factory is running",
+      "detail": "Choose a factory to see its line here."
+    },
+    "crashed": {
+      "title": "The simulation stopped because of an error",
+      "detail": "The run is saved every 10 seconds, so very little is lost.",
+      "action": "Continue from the last save"
+    },
+    "otherTab": "This factory is running in another tab. Here you can only see its last save.",
+    "otherTabClosed": "The other tab was closed. You can continue this factory here.",
+    "takeOver": "Continue in this tab",
+    "notSaving": "This browser does not allow storage. The factory still runs, but it will not be saved.",
+    "powerOut": "Power is out until {{time}}.",
+    "materialLate": "Raw material is late until {{time}}."
+  },
+  "machine": {
+    "about": "Readings, recent stops, and actions for this machine.",
+    "since": "since {{time}}",
+    "speed": "Speed",
+    "good": "Good this shift",
+    "rejected": "Rejected this shift",
+    "recentStops": "Recent stops",
+    "noStops": "It has not stopped yet.",
+    "stopsAbove": "Stops itself at {{limit}} or more",
+    "stopsBelow": "Stops itself at {{limit}} or less",
+    "repair": "Repair machine",
+    "start": "Start machine",
+    "stop": "Stop machine",
+    "inspect": "Inspect and repair",
+    "repairing": "Being repaired, done around {{time}}"
+  },
+  "simulator": {
+    "title": "Simulator panel",
+    "about": "Part of the demo, not of the factory.",
+    "open": "Cause a problem",
+    "wholeLine": "Whole line",
+    "cutPower": "Power cut, 10 minutes",
+    "delayMaterial": "Material late, 30 minutes",
+    "seed": "Random number:",
+    "restart": "Restart",
+    "restartWarning": "The current run will be lost.",
+    "restartNew": "Start with a new number",
+    "restartSame": "Repeat the same number",
+    "keep": "Cancel"
+  },
+  "event": {
+    "title": "Event history",
+    "none": "Nothing has happened yet.",
+    "state": "{{machine}}: {{state}}",
+    "causeFault": "{{machine}}: {{fault}}",
+    "cutPower": "Power cut for {{length}}",
+    "delayMaterial": "Material late by {{length}}",
+    "stop": "{{machine}} was stopped",
+    "start": "{{machine}} was started",
+    "repair": "Repair of {{machine}} began",
+    "by": {
+      "simulation": "Simulation",
+      "person": "You"
+    }
+  },
+  "refusal": {
+    "unknownMachine": "This machine is not known.",
+    "unknownFault": "This problem is not known.",
+    "invalidDuration": "That length of time is not valid.",
+    "alreadyStopped": "This machine has already stopped.",
+    "notStopped": "Nobody has stopped this machine.",
+    "needsRepair": "This machine has to be repaired first.",
+    "nothingToRepair": "Inspected: there is nothing to repair.",
+    "repairInProgress": "This machine is being repaired.",
+    "alreadyFaulty": "This machine already has a problem.",
+    "powerAlreadyOut": "The power is already out.",
+    "materialAlreadyDelayed": "The material is already late.",
+    "paused": "The simulation is paused. Resume it first.",
+    "readOnly": "This factory is running in another tab.",
+    "noRun": "No factory is running.",
+    "unknownFactory": "This factory is not known.",
+    "openElsewhere": "This factory is running in another tab."
   }
 }

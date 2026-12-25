@@ -18,6 +18,9 @@ interface MachineNodeProps {
 }
 
 const nameFont = '600 14px Barlow, "Noto Sans SC Variable", system-ui, sans-serif'
+const labelFont = '12px Barlow, "Noto Sans SC Variable", system-ui, sans-serif'
+/** One character of the 12 px monospace font. */
+const monoWidth = 7.2
 const padding = 10
 const bandSize = 6
 
@@ -49,13 +52,6 @@ export function MachineNode({
   const look = stateLook[machine.state]
   const stateName = t(`state.name.${machine.state}`)
   const { reading } = machine
-  const label = t('floorMap.machine', {
-    name: machine.name,
-    state: stateName,
-    values: [machine.rate, reading && `${reading.label} ${reading.value}`]
-      .filter(Boolean)
-      .join(', '),
-  })
   const upright = direction === 'vertical'
   const band = waitingBand(machine.state, box, upright)
   const left = box.x + padding + (!upright && machine.state === 'starved' ? bandSize : 0)
@@ -67,6 +63,26 @@ export function MachineNode({
     2,
     measureWith(nameFont),
   )
+
+  // Where a machine is too narrow for both, the value matters more than its name.
+  const readingWidth = box.width - padding * 2 - (band ? bandSize : 0)
+  const readingFits =
+    reading &&
+    measureWith(labelFont)(`${reading.label} `) + reading.value.length * monoWidth + 5 <=
+      readingWidth
+
+  // In the order it is drawn, so that what people see and hear match.
+  const label = t('floorMap.machine', {
+    name: machine.name,
+    state: stateName,
+    values: [
+      machine.rate,
+      reading &&
+        (readingFits ? `${reading.label} ${reading.value}` : `${reading.value} ${reading.label}`),
+    ]
+      .filter(Boolean)
+      .join(', '),
+  })
 
   const onKeyDown = (event: KeyboardEvent) => {
     if (event.key !== 'Enter' && event.key !== ' ') return
@@ -133,11 +149,11 @@ export function MachineNode({
         {`${stateName} `}
       </text>
 
-      <g className={cn(faded && 'opacity-60')} textAnchor={upright ? 'end' : 'start'}>
+      <g textAnchor={upright ? 'end' : 'start'}>
         <text
           x={upright ? right : left}
           y={upright ? box.y + 50 : box.y + box.height - 30}
-          className={cn('font-mono text-sm', look.ink)}
+          className={cn('font-mono text-sm', look.ink, faded && 'opacity-75')}
         >
           {`${machine.rate} `}
         </text>
@@ -147,8 +163,8 @@ export function MachineNode({
             y={upright ? box.y + 71 : box.y + box.height - 12}
             className={cn('text-xs', look.quietInk)}
           >
-            {`${reading.label} `}
-            <tspan dx={5} className="font-mono">
+            {readingFits && `${reading.label} `}
+            <tspan dx={readingFits ? 5 : 0} className="font-mono">
               {reading.value}
             </tspan>
           </text>

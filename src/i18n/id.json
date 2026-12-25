@@ -29,14 +29,17 @@
   },
   "pages": {
     "start": {
-      "title": "Lini",
-      "lead": "Pilih pabrik, rusakkan satu mesin, lalu lihat masalahnya merambat di sepanjang lini.",
-      "open": "Lihat halaman lantai",
-      "soon": "Enam pabrik contoh sedang dibuat. Halaman-halamannya sudah bisa dibuka, tetapi belum berisi data."
+      "title": "Pilih pabrik",
+      "lead": "Rusakkan satu mesin, lalu lihat masalahnya merambat di sepanjang lini.",
+      "continue": "Lanjutkan",
+      "savedAt": "Tersimpan pada {{day}}, {{time}}",
+      "start": "Mulai pabrik",
+      "startOver": "Mulai dari awal",
+      "soon": "Segera hadir",
+      "previewCaption": "Satu sif dengan beberapa masalah. Warna berarti mesin berhenti."
     },
     "floor": {
-      "title": "Lantai",
-      "plan": "Lini produksi, isi penyangga, dan status setiap mesin akan tampil di sini."
+      "title": "Lantai"
     },
     "alarms": {
       "title": "Alarm",
@@ -105,8 +108,8 @@
     "label": "Pita status mesin dari {{start}} sampai {{end}}",
     "showTable": "Tampilkan sebagai tabel",
     "showRibbon": "Tampilkan sebagai pita",
-    "chains": "Rantai henti",
-    "noChains": "Belum ada mesin yang menghentikan mesin lain.",
+    "chains": "Henti dan penyebabnya",
+    "noChains": "Belum ada mesin yang berhenti di sif ini.",
     "cause": "Penyebab",
     "chainTitle": "{{machine}}: {{reason}}",
     "affectedCount": "Mesin terdampak: {{value}}",
@@ -119,7 +122,13 @@
       "length": "Lama",
       "cause": "Penyebab"
     },
-    "ongoing": "berlangsung"
+    "ongoing": "berlangsung",
+    "wholeLine": "Seluruh lini berhenti bersamaan",
+    "sameTime": "bersamaan",
+    "preview": "Contoh pita status selama satu sif",
+    "recent": "2 jam terakhir",
+    "wholeShift": "Seluruh sif",
+    "window": "Rentang waktu"
   },
   "dev": {
     "title": "Contoh tampilan",
@@ -217,12 +226,33 @@
         "bladeJam": "Pisau macet",
         "wrapRunsOut": "Rol pembungkus habis",
         "packJam": "Pengemas macet"
-      }
+      },
+      "about": "Biji plastik menjadi film, dicetak, dipotong, lalu dikemas. Alirannya tidak pernah putus, sampai satu mesin berhenti."
+    },
+    "drinks": {
+      "name": "Minuman botol",
+      "about": "Botol dicuci, diisi, ditutup, diberi label, lalu dikemas."
+    },
+    "food": {
+      "name": "Biskuit",
+      "about": "Adonan dicampur, dicetak, dipanggang, didinginkan, lalu dikemas."
+    },
+    "garment": {
+      "name": "Garmen",
+      "about": "Kain dipotong, dijahit di beberapa stasiun, dirapikan, diperiksa, lalu dikemas."
+    },
+    "furniture": {
+      "name": "Furnitur",
+      "about": "Daun meja dan kaki dibuat terpisah, lalu bertemu saat dirakit."
+    },
+    "electronics": {
+      "name": "Elektronik",
+      "about": "Komponen dipasang, disolder, diperiksa, diuji, lalu dikemas."
     }
   },
   "shift": {
-    "morning": "Pagi",
-    "evening": "Sore"
+    "morning": "pagi",
+    "evening": "sore"
   },
   "unit": {
     "kilogram": "kg",
@@ -237,5 +267,104 @@
     "micrometre": "µm",
     "newton": "N",
     "kilowatt": "kW"
+  },
+  "run": {
+    "clock": "Waktu simulasi",
+    "speed": "{{value}}x",
+    "speedLabel": "Kecepatan simulasi",
+    "paused": "Dijeda",
+    "pause": "Jeda",
+    "resume": "Lanjutkan",
+    "day": "{{day}}, sif {{shift}}",
+    "ribbonTitle": "Pita status",
+    "goodOutput": "{{unit}} bagus di sif ini",
+    "onBreak": "Istirahat sampai {{time}}.",
+    "offShift": "Di luar jam kerja sampai {{time}}.",
+    "skipBreak": "Lewati istirahat",
+    "skipNight": "Lewati ke sif berikutnya",
+    "status": {
+      "healthy": "Semua mesin berjalan",
+      "idle": "Lini tidak dijadwalkan berjalan",
+      "stopped": "Mesin berhenti: {{count}}. Penyebab: {{cause}}",
+      "developing": "Simulasi: masalah mulai berkembang di {{machine}} ({{fault}})"
+    },
+    "none": {
+      "title": "Belum ada pabrik yang berjalan",
+      "detail": "Pilih pabrik untuk melihat lininya di sini."
+    },
+    "crashed": {
+      "title": "Simulasi berhenti karena kesalahan",
+      "detail": "Jalannya pabrik disimpan setiap 10 detik, jadi hanya sedikit yang hilang.",
+      "action": "Lanjutkan dari simpanan terakhir"
+    },
+    "otherTab": "Pabrik ini sedang berjalan di tab lain. Di sini Anda hanya bisa melihat simpanan terakhirnya.",
+    "otherTabClosed": "Tab lain sudah ditutup. Anda bisa melanjutkan pabrik ini di sini.",
+    "takeOver": "Lanjutkan di tab ini",
+    "notSaving": "Browser ini tidak mengizinkan penyimpanan. Pabrik tetap berjalan, tetapi tidak akan tersimpan.",
+    "powerOut": "Listrik padam sampai {{time}}.",
+    "materialLate": "Bahan baku terlambat sampai {{time}}."
+  },
+  "machine": {
+    "about": "Pembacaan, henti terakhir, dan tindakan untuk mesin ini.",
+    "since": "sejak {{time}}",
+    "speed": "Kecepatan",
+    "good": "Bagus di sif ini",
+    "rejected": "Ditolak di sif ini",
+    "recentStops": "Henti terakhir",
+    "noStops": "Belum pernah berhenti.",
+    "stopsAbove": "Berhenti sendiri pada {{limit}} ke atas",
+    "stopsBelow": "Berhenti sendiri pada {{limit}} ke bawah",
+    "repair": "Perbaiki mesin",
+    "start": "Jalankan mesin",
+    "stop": "Hentikan mesin",
+    "inspect": "Periksa dan perbaiki",
+    "repairing": "Sedang diperbaiki, selesai sekitar {{time}}"
+  },
+  "simulator": {
+    "title": "Panel simulator",
+    "about": "Bagian dari demo, bukan dari pabrik.",
+    "open": "Buat masalah",
+    "wholeLine": "Seluruh lini",
+    "cutPower": "Listrik padam 10 menit",
+    "delayMaterial": "Bahan terlambat 30 menit",
+    "seed": "Nomor acak:",
+    "restart": "Mulai ulang",
+    "restartWarning": "Jalannya pabrik sekarang akan hilang.",
+    "restartNew": "Mulai dengan nomor baru",
+    "restartSame": "Ulangi nomor yang sama",
+    "keep": "Batal"
+  },
+  "event": {
+    "title": "Riwayat kejadian",
+    "none": "Belum ada kejadian.",
+    "state": "{{machine}}: {{state}}",
+    "causeFault": "{{machine}}: {{fault}}",
+    "cutPower": "Listrik padam selama {{length}}",
+    "delayMaterial": "Bahan terlambat selama {{length}}",
+    "stop": "{{machine}} dihentikan",
+    "start": "{{machine}} dijalankan",
+    "repair": "Perbaikan {{machine}} dimulai",
+    "by": {
+      "simulation": "Simulasi",
+      "person": "Anda"
+    }
+  },
+  "refusal": {
+    "unknownMachine": "Mesin ini tidak dikenal.",
+    "unknownFault": "Masalah ini tidak dikenal.",
+    "invalidDuration": "Lama waktunya tidak berlaku.",
+    "alreadyStopped": "Mesin ini sudah berhenti.",
+    "notStopped": "Mesin ini tidak sedang dihentikan.",
+    "needsRepair": "Mesin ini harus diperbaiki dulu.",
+    "nothingToRepair": "Sudah diperiksa: tidak ada yang perlu diperbaiki.",
+    "repairInProgress": "Mesin ini sedang diperbaiki.",
+    "alreadyFaulty": "Mesin ini sudah bermasalah.",
+    "powerAlreadyOut": "Listrik sudah padam.",
+    "materialAlreadyDelayed": "Bahan sudah terlambat.",
+    "paused": "Simulasi dijeda. Lanjutkan dulu.",
+    "readOnly": "Pabrik ini berjalan di tab lain.",
+    "noRun": "Tidak ada pabrik yang berjalan.",
+    "unknownFactory": "Pabrik ini tidak dikenal.",
+    "openElsewhere": "Pabrik ini sedang berjalan di tab lain."
   }
 }
