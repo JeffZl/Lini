@@ -120,11 +120,13 @@ for (let time = start, count = 0; time < end; time += minute, count++) {
     if (!done.result.ok) fail(`Could not cause ${cause.faultId}: ${done.result.reason}.`)
     run = done.run
   }
-  const step = advance(line, run, Math.min(minute, end - time), ({ machines }) => {
-    machines.forEach(({ state }, index) => {
-      const own = seconds[index]
-      if (own) own[state]++
-    })
+  const step = advance(line, run, Math.min(minute, end - time), {
+    onSecond: ({ machines }) => {
+      machines.forEach(({ state }, index) => {
+        const own = seconds[index]
+        if (own) own[state]++
+      })
+    },
   })
   run = step.run
   step.changes.forEach(record)

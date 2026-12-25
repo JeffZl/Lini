@@ -6,6 +6,7 @@ import { envelopeSchema, type Preview, type Reply, type Request, type Result } f
 import {
   act,
   catchUp,
+  doDeskWork,
   findLine,
   makePreview,
   newSession,
@@ -13,6 +14,7 @@ import {
   skipIdle,
   step,
   takeHistory,
+  takeLedger,
   takeSnapshot,
   type Session,
 } from './session'
@@ -58,6 +60,7 @@ function postSnapshot() {
 function postAll() {
   if (!session) return
   post(takeHistory(session))
+  post(takeLedger(session))
   postSnapshot()
 }
 
@@ -83,7 +86,9 @@ function tick() {
   lastTick = now
   const seconds = Math.max(0, Math.floor(owed))
   owed -= seconds
+  const minute = Math.floor(session.run.time / 60)
   if (step(session, seconds)) post(takeHistory(session))
+  if (Math.floor(session.run.time / 60) !== minute) post(takeLedger(session))
   postSnapshot()
   if (now - lastSave > saveEvery) void save()
 }
@@ -93,7 +98,7 @@ function tick() {
 async function save() {
   if (!session || readOnly()) return
   lastSave = performance.now()
-  const { run, monitor, actions, speed, paused } = session
+  const { run, monitor, actions, speed, paused, role } = session
   // A copy, because the run goes on while the browser is still writing.
   const saved: SavedRun = structuredClone({
     version: saveVersion,
@@ -104,6 +109,7 @@ async function save() {
     actions,
     speed,
     paused,
+    role,
   })
   const before = saving
   try {
@@ -245,6 +251,12 @@ async function answer(request: Exclude<Request, { type: 'home' }>): Promise<Resu
     case 'skipIdle':
       if (session.paused) return { ok: false, reason: 'paused' }
       skipIdle(session)
+      break
+    case 'setRole':
+      session.role = request.role
+      break
+    case 'desk':
+      result = doDeskWork(session, request.action)
       break
     case 'command':
       result = act(session, request.command)

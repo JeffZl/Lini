@@ -9,23 +9,35 @@ export interface MaterialBalance {
   input: number
   good: number
   rejected: number
+  /** Leftovers from changing product. */
+  scrapped: number
   inMachines: number
   inBuffers: number
 }
 
-/** Accounts for every piece: started with + input = good + rejected + still inside. */
+/** Accounts for every piece: started with + input = good + rejected + scrapped + still inside. */
 export function materialBalance(line: Line, run: Run): MaterialBalance {
   let exact = true
   /** Raw material pieces in one piece of the material before the current machine. */
   let worth = 1
-  const total = { started: 0, input: 0, good: 0, rejected: 0, inMachines: 0, inBuffers: 0 }
+  const total = {
+    started: 0,
+    input: 0,
+    good: 0,
+    rejected: 0,
+    scrapped: 0,
+    inMachines: 0,
+    inBuffers: 0,
+  }
 
   line.machines.forEach(({ takes, makes }, index) => {
     const own = at(run.machines, index)
-    // What went in must equal what came out plus what is still loaded.
-    if ((own.taken - own.inside) * makes !== (own.good + own.rejected) * takes) exact = false
+    // What went in must equal what came out plus what is loaded or thrown away.
+    if ((own.taken - own.inside - own.scrapped) * makes !== (own.good + own.rejected) * takes)
+      exact = false
     if (index === 0) total.input = own.taken
     total.inMachines += own.inside * worth
+    total.scrapped += own.scrapped * worth
 
     worth *= takes / makes
     total.rejected += own.rejected * worth

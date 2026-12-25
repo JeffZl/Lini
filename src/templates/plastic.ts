@@ -12,7 +12,7 @@ import type { Template } from '@/engine/template'
  */
 export const plastic: Template = {
   id: 'plastic',
-  version: 1,
+  version: 2,
   name: 'factory.plastic.name',
 
   materials: [
@@ -35,6 +35,7 @@ export const plastic: Template = {
       // Assumption: a mid-size blown film line.
       speed: { amount: 180, unit: 'unit.kilogramsPerHour', pieces: 1000, per: 'hour' },
       rejectShare: 0.01, // Assumption
+      setupMinutes: 10, // Assumption: purging the old color
       wearHours: 400, // Assumption
       readings: [
         {
@@ -46,6 +47,7 @@ export const plastic: Template = {
           scatter: 0.8, // Assumption
           atRest: 172, // Assumption: the heaters stay on during a short stop
           settleMinutes: 6, // Assumption
+          warnHigh: 190, // Assumption: halfway
           high: 200, // Data sheet: the top of its 160 to 200 °C range
         },
         {
@@ -57,6 +59,7 @@ export const plastic: Template = {
           scatter: 0.4, // Assumption
           atRest: 30, // The gauge keeps showing the film it last saw
           settleMinutes: 1,
+          warnHigh: 32, // Assumption: halfway
           high: 34, // Assumption
         },
       ],
@@ -94,6 +97,7 @@ export const plastic: Template = {
       // Assumption. A metre of 45 cm wide, double, 30 µm film weighs about 25 g.
       speed: { amount: 130, unit: 'unit.metresPerMinute', pieces: 25, per: 'minute' },
       rejectShare: 0.008, // Assumption
+      setupMinutes: 12, // Assumption: another ink and plate
       wearHours: 500, // Assumption
       readings: [
         {
@@ -105,6 +109,7 @@ export const plastic: Template = {
           scatter: 1.5, // Assumption
           atRest: 0,
           settleMinutes: 0.5, // Assumption
+          warnLow: 72, // Assumption: halfway
           low: 60, // Assumption
         },
       ],
@@ -138,6 +143,7 @@ export const plastic: Template = {
       makes: { material: 'bags', pieces: 2 },
       speed: { amount: 430, unit: 'unit.bagsPerMinute', pieces: 1, per: 'minute' }, // Assumption
       rejectShare: 0.012, // Assumption
+      setupMinutes: 4, // Assumption: checking size and seal
       wearHours: 250, // Assumption: blades wear quickly
       readings: [
         {
@@ -149,6 +155,7 @@ export const plastic: Template = {
           scatter: 0.8, // Assumption
           atRest: 138, // Assumption
           settleMinutes: 4, // Assumption
+          warnLow: 135.5, // Assumption: halfway, and below its value at rest
           low: 128, // Assumption: below this the seals open
         },
       ],
@@ -181,6 +188,7 @@ export const plastic: Template = {
       makes: { material: 'packs', pieces: 1 },
       speed: { amount: 260, unit: 'unit.packsPerHour', pieces: 1, per: 'hour' }, // Assumption
       rejectShare: 0.003, // Assumption
+      setupMinutes: 2, // Assumption: another label
       wearHours: 600, // Assumption
       readings: [
         {
@@ -225,6 +233,32 @@ export const plastic: Template = {
   shifts: [
     { name: 'shift.morning', start: 7 * 60, minutes: 480, breaks: [{ after: 240, minutes: 30 }] },
     { name: 'shift.evening', start: 15 * 60, minutes: 480, breaks: [{ after: 240, minutes: 30 }] },
+  ],
+
+  // Margins are assumptions, per pack of 100 bags.
+  products: [
+    { id: 'plain', name: 'factory.plastic.product.plain', margin: 1800 },
+    { id: 'striped', name: 'factory.plastic.product.striped', margin: 2000 },
+    { id: 'logo', name: 'factory.plastic.product.logo', margin: 2600 },
+  ],
+  orderSizes: [720, 960, 480, 1200], // Assumption: two to five hours each
+  shiftTarget: 1500, // Assumption: about 85% of 7.5 hours at full speed
+
+  // Tried on 120 simulated days: no false alarms, and most drifts are seen 20 minutes ahead.
+  alarms: {
+    readingMinutes: 2,
+    stoppedMinutes: 2,
+    rejectShare: 0.05,
+    rejectMinutes: 15,
+    calmMinutes: 5,
+  },
+
+  reasons: [
+    { id: 'powerCut', name: 'reason.powerCut' },
+    { id: 'lateMaterial', name: 'reason.lateMaterial' },
+    { id: 'operatorAway', name: 'reason.operatorAway' },
+    { id: 'cleaning', name: 'reason.cleaning' },
+    { id: 'other', name: 'reason.other' },
   ],
 
   crewResponseMinutes: [2, 8], // Assumption

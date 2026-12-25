@@ -21,6 +21,7 @@ export interface LineMachine {
   /** For each reading, the faults that can move it. */
   driftsByReading: { faultIndex: number; direction: 1 | -1 }[][]
   wearSeconds: number
+  setupSeconds: number
 }
 
 export type LineFault =
@@ -96,6 +97,7 @@ function prepareMachine(template: MachineTemplate): LineMachine {
       ),
     ),
     wearSeconds: template.wearHours * 3600,
+    setupSeconds: Math.round(template.setupMinutes * 60),
   }
 }
 

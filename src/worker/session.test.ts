@@ -12,6 +12,7 @@ import {
   skipIdle,
   step,
   takeHistory,
+  takeLedger,
   takeSnapshot,
   type Session,
 } from './session'
@@ -20,7 +21,7 @@ const hour = 3600
 const today = 20_000 * 24 * hour
 const tab = { readOnly: false, canContinue: false, saving: true }
 
-const saveOf = ({ run, monitor, actions, speed, paused }: Session): SavedRun =>
+const saveOf = ({ run, monitor, actions, speed, paused, role }: Session): SavedRun =>
   JSON.parse(
     JSON.stringify({
       version: saveVersion,
@@ -31,6 +32,7 @@ const saveOf = ({ run, monitor, actions, speed, paused }: Session): SavedRun =>
       actions,
       speed,
       paused,
+      role,
     }),
   ) as SavedRun
 
@@ -47,6 +49,7 @@ describe.each(templates.map(({ id }) => id))('a session of %s', (factoryId) => {
     act(session, { type: 'cutPower', seconds: 600 })
     expect(replySchema.safeParse(takeSnapshot(session, tab)).error).toBeUndefined()
     expect(replySchema.safeParse(takeHistory(session)).error).toBeUndefined()
+    expect(replySchema.safeParse(takeLedger(session)).error).toBeUndefined()
   })
 
   it('continues from a save exactly where it was', () => {
@@ -60,6 +63,7 @@ describe.each(templates.map(({ id }) => id))('a session of %s', (factoryId) => {
     step(restored, 2 * hour)
     expect(takeSnapshot(restored, tab)).toEqual(takeSnapshot(session, tab))
     expect(takeHistory(restored)).toEqual(takeHistory(session))
+    expect(takeLedger(restored)).toEqual(takeLedger(session))
   })
 
   it.each<[string, (saved: SavedRun) => unknown]>([
@@ -129,7 +133,7 @@ describe.each(templates.map(({ id }) => id))('a session of %s', (factoryId) => {
     })
     act(session, { type: 'start', machineId })
     act(session, { type: 'causeFault', machineId, faultId })
-    expect(session.actions.map(({ by }) => by)).toEqual(['person', 'person', 'simulation'])
+    expect(session.actions.map(({ by }) => by)).toEqual(['technician', 'technician', 'simulation'])
   })
 
   it('does nothing while paused', () => {

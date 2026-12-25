@@ -1,19 +1,19 @@
 import { describe, expect, it } from 'vitest'
 import type { StateChange } from '@/model/signals'
 import type { MachineState } from '@/model/state'
-import { createMonitor, historySince, observeChanges, type Monitor } from './history'
+import { createHistory, historySince, observeChanges, type StopHistory } from './history'
 
 const ids = ['a', 'b', 'c', 'd']
 const minute = 60
 
 /** Written as [minute, machine, new state]. */
-function watch(...steps: [number, string, MachineState][]): Monitor {
-  const monitor = createMonitor(ids, 0, 0)
+function watch(...steps: [number, string, MachineState][]): StopHistory {
+  const monitor = createHistory(ids, 0, 'p')
   const now: Record<string, MachineState> = { a: 'idle', b: 'idle', c: 'idle', d: 'idle' }
   const change = ([at, machineId, to]: (typeof steps)[number]): StateChange => {
     const from = now[machineId] ?? 'idle'
     now[machineId] = to
-    return { time: at * minute, machineId, from, to }
+    return { time: at * minute, machineId, from, to, product: 'p', changeover: false }
   }
   observeChanges(
     monitor,
@@ -24,7 +24,7 @@ function watch(...steps: [number, string, MachineState][]): Monitor {
 }
 
 /** Each stop as "machine state <- machine that caused it". */
-function causes(monitor: Monitor) {
+function causes(monitor: StopHistory) {
   const all = monitor.machines.flatMap(({ machineId, segments }) =>
     segments.map((segment) => ({ machineId, ...segment })),
   )

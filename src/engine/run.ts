@@ -1,6 +1,7 @@
 import type { MachineState } from '@/model/state'
 import type { LineSignal, StateChange } from '@/model/signals'
 import { tickFaults, newFaults, rejectShareNow, type FaultRun } from './faults'
+import { changeProduct, tickChangeover, type Coming } from './changeover'
 import { flow } from './flow'
 import { at, isPlanned, type Line, type LineMachine } from './line'
 import { createStream, next, type Stream } from './random'
@@ -37,6 +38,8 @@ export interface MachineRun {
   taken: number
   good: number
   rejected: number
+  /** Input pieces thrown away when changing product. */
+  scrapped: number
   /** Rejects build up here until there is a whole piece to throw away. */
   rejectDebt: number
   /** Running seconds since it was last as good as new. */
@@ -55,6 +58,11 @@ export interface MachineRun {
   crewWait: number
   /** Seconds of repair work left. */
   repairLeft: number
+  /** What it makes, or null when there is nothing to make. */
+  product: string | null
+  coming: Coming[]
+  /** Seconds left to prepare for the product. */
+  setupLeft: number
   luck: { faults: Stream; scatter: Stream; rejects: Stream; repairs: Stream }
 }
 
@@ -63,9 +71,12 @@ export interface RunOptions {
   startTime: number
   /** `automatic` repairs by itself. `manual` waits for a repair command. */
   crew: Crew
+  /** The first one of the template if left out. */
+  product?: string | null
 }
 
-export function createRun(line: Line, { seed, startTime, crew }: RunOptions): Run {
+export function createRun(line: Line, options: RunOptions): Run {
+  const { seed, startTime, crew, product = at(line.template.products, 0).id } = options
   const { id, version } = line.template
   return {
     templateId: id,
@@ -75,12 +86,12 @@ export function createRun(line: Line, { seed, startTime, crew }: RunOptions): Ru
     crew,
     powerOut: 0,
     materialDelayed: 0,
-    machines: line.machines.map((machine) => createMachine(machine, seed)),
+    machines: line.machines.map((machine) => createMachine(machine, seed, product)),
     buffers: line.buffers.map(({ normal }) => normal),
   }
 }
 
-function createMachine(machine: LineMachine, seed: number): MachineRun {
+function createMachine(machine: LineMachine, seed: number, product: string | null): MachineRun {
   const stream = (purpose: string) => createStream(seed, `${machine.template.id}/${purpose}`)
   const luck = {
     faults: stream('faults'),
@@ -96,6 +107,7 @@ function createMachine(machine: LineMachine, seed: number): MachineRun {
     taken: 0,
     good: 0,
     rejected: 0,
+    scrapped: 0,
     rejectDebt: 0,
     wear: 0,
     runningFor: 0,
@@ -106,6 +118,9 @@ function createMachine(machine: LineMachine, seed: number): MachineRun {
     stoppedByOperator: false,
     crewWait: 0,
     repairLeft: 0,
+    product,
+    coming: [],
+    setupLeft: 0,
     luck,
   }
 }
@@ -115,25 +130,34 @@ export interface Advanced {
   changes: StateChange[]
 }
 
-/**
- * Moves the line forward and returns a new run. The given one is not changed.
- * `onSecond` sees the signals of every second. It gets the same object each
- * time, so it must copy what it wants to keep.
- */
+/** Both get the same signal object each time, so they must copy what they want to keep. */
+export interface Watchers {
+  onSecond?: (signal: LineSignal) => void
+  /**
+   * Called at every whole minute, with all state changes so far. May answer with the
+   * product to make next, or null to stop making any.
+   */
+  onMinute?: (signal: LineSignal, changes: readonly StateChange[]) => string | null | undefined
+}
+
+/** Moves the line forward and returns a new run. The given one is not changed. */
 export function advance(
   line: Line,
   before: Run,
   seconds: number,
-  onSecond?: (signal: LineSignal) => void,
+  { onSecond, onMinute }: Watchers = {},
 ): Advanced {
   const run = structuredClone(before)
   const changes: StateChange[] = []
-  const signal = onSecond && createSignal(run)
+  const signal = createSignal(run)
   for (let second = 0; second < seconds; second++) {
     tick(line, run, changes)
-    if (signal) {
-      updateSignal(signal, run)
-      onSecond(signal)
+    const minutePassed = onMinute && run.time % 60 === 0
+    if (onSecond || minutePassed) updateSignal(signal, run)
+    onSecond?.(signal)
+    if (minutePassed) {
+      const next = onMinute(signal, changes)
+      if (next !== undefined) changeProduct(line, run, next)
     }
   }
   return { run, changes }
@@ -148,6 +172,8 @@ function tick(line: Line, run: Run, changes: StateChange[]) {
     const machine = at(line.machines, index)
     const own = at(run.machines, index)
     const from = own.state
+    const madeProduct = own.product
+    let changeover = false
     const madeBefore = own.good + own.rejected
 
     tickRepair(line, run.crew, machine, own)
@@ -156,14 +182,24 @@ function tick(line: Line, run: Run, changes: StateChange[]) {
     if (!planned) own.state = 'idle'
     else if (!hasPower || stopped) own.state = 'down'
     else if (own.repairLeft > 0) own.state = 'setup'
+    else if ((changeover = tickChangeover(line, run, index))) own.state = 'setup'
+    else if (own.product === null) own.state = 'idle'
     else own.state = flow(line, run, index, rejectShareNow(machine, own))
 
     own.runningFor = own.state === 'running' ? own.runningFor + 1 : 0
     tickReadings(machine, own)
     if (own.state === 'running') tickFaults(machine, own, own.good + own.rejected - madeBefore)
 
-    if (own.state !== from) {
-      changes.push({ time: run.time, machineId: machine.template.id, from, to: own.state })
+    // A repair can turn into a product change without leaving the setup state.
+    if (own.state !== from || (changeover && own.product !== madeProduct)) {
+      changes.push({
+        time: run.time,
+        machineId: machine.template.id,
+        from,
+        to: own.state,
+        product: own.product,
+        changeover,
+      })
     }
   }
 
@@ -195,11 +231,12 @@ function tickReadings(machine: LineMachine, own: MachineRun) {
 export function createSignal(run: Run): LineSignal {
   return {
     time: run.time - 1,
-    machines: run.machines.map(({ state, speed, good, rejected, readings }) => ({
+    machines: run.machines.map(({ state, speed, good, rejected, readings, product }) => ({
       state,
       speed,
       good,
       rejected,
+      product,
       readings: [...readings],
     })),
     buffers: [...run.buffers],
@@ -214,6 +251,7 @@ function updateSignal(signal: LineSignal, run: Run) {
     target.speed = own.speed
     target.good = own.good
     target.rejected = own.rejected
+    target.product = own.product
     own.readings.forEach((value, reading) => {
       target.readings[reading] = value
     })

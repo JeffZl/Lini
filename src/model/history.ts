@@ -10,6 +10,10 @@ export interface Segment {
   end: number | null
   /** The chain this stop belongs to. Null for running and idle. */
   chainId: string | null
+  /** What the machine was set to make. */
+  product: string | null
+  /** Being set up for that product, not repaired. */
+  changeover: boolean
 }
 
 export interface MachineHistory {

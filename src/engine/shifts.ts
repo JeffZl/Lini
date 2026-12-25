@@ -32,12 +32,15 @@ export function nextPlannedTime(line: Line, time: number): number {
   return next
 }
 
-/** When the next shift begins. */
-export function nextShiftStart(line: Line, time: number): number {
-  const midnight = Math.floor(time / day) * day
-  const starts = line.template.shifts.map(({ start }) => {
-    const begins = midnight + start * 60
-    return begins > time ? begins : begins + day
-  })
-  return Math.min(...starts)
+/** When so many seconds of planned time have passed. */
+export function workDoneAt(line: Line, from: number, seconds: number): number {
+  let time = nextPlannedTime(line, from)
+  let left = seconds
+  while (left > 0) {
+    const untilMinute = 60 - (time % 60)
+    if (left <= untilMinute) return Math.round(time + left)
+    left -= untilMinute
+    time = nextPlannedTime(line, time + untilMinute)
+  }
+  return time
 }

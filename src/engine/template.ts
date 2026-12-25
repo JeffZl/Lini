@@ -42,6 +42,9 @@ const reading = z.strictObject({
   /** Safety limits. The machine stops itself when a drifting reading passes one. */
   low: z.number().optional(),
   high: z.number().optional(),
+  /** Monitoring warns here, before the safety limit is reached. */
+  warnLow: z.number().optional(),
+  warnHigh: z.number().optional(),
 })
 
 const faultBasics = { id, name, repairMinutes: minutesRange }
@@ -97,6 +100,11 @@ const machine = z.strictObject({
   rejectShare: share,
   /** Running hours until it is fully worn, which triples its chance of faults. */
   wearHours: z.number().positive(),
+  /** How long it takes to prepare for another product. */
+  setupMinutes: z
+    .number()
+    .min(0)
+    .max(24 * 60),
   readings: z.array(reading).max(4),
   faults: z.array(fault).max(8),
 })
@@ -109,6 +117,26 @@ const buffer = z.strictObject({
   normal: z.number().positive(),
   /** A starved machine restarts with this much, and a blocked one with this much room. */
   restart: z.number().positive(),
+})
+
+const product = z.strictObject({
+  id,
+  name,
+  /** Rupiah earned on one finished unit. */
+  margin: z.number().min(0),
+})
+
+/** When monitoring raises an alarm. Reading limits are with the readings. */
+const alarmRules = z.strictObject({
+  /** A reading past its warning limit for this long. */
+  readingMinutes: z.int().min(1).max(60),
+  /** A machine that stopped by itself for this long. */
+  stoppedMinutes: z.int().min(1).max(60),
+  /** More rejects than this share, measured over so many minutes. */
+  rejectShare: share,
+  rejectMinutes: z.int().min(1).max(120),
+  /** An alarm ends once everything was normal for this long. */
+  calmMinutes: z.int().min(1).max(120),
 })
 
 const minuteOfDay = z
@@ -142,6 +170,15 @@ export const templateSchema = z
     /** Line OEE is measured here. */
     bottleneck: id,
     shifts: z.array(shift).min(1).max(4),
+    /** They share the line's units and speeds, and differ in name, margin and setup. */
+    products: z.array(product).min(1).max(12),
+    /** Finished units in the orders that the demo makes up. */
+    orderSizes: z.array(wholeAmount).min(1).max(12),
+    /** Good finished units a shift should make, until a manager sets another number. */
+    shiftTarget: wholeAmount,
+    alarms: alarmRules,
+    /** Reasons for a stop besides the machine's own faults. */
+    reasons: z.array(z.strictObject({ id, name })).max(12),
     /** How long the automatic crew takes to reach a stopped machine. */
     crewResponseMinutes: minutesRange,
   })
@@ -152,12 +189,17 @@ export type MachineTemplate = Template['machines'][number]
 export type FaultTemplate = MachineTemplate['faults'][number]
 export type ReadingTemplate = MachineTemplate['readings'][number]
 
+/** Given to product changes by itself, so no template may use it. */
+export const productChangeReason = 'productChange'
+
 type Draft = {
   materials: z.infer<typeof material>[]
   machines: z.infer<typeof machine>[]
   buffers: z.infer<typeof buffer>[]
   bottleneck: string
   shifts: z.infer<typeof shift>[]
+  products: { id: string }[]
+  reasons: { id: string }[]
 }
 
 /** Checks that need more than one field at a time. */
@@ -174,6 +216,21 @@ function checkLine(line: Draft, context: z.RefinementCtx) {
   }
   reportRepeats(['materials'], line.materials)
   reportRepeats(['machines'], line.machines)
+  reportRepeats(['products'], line.products)
+  reportRepeats(['reasons'], line.reasons)
+  const faultIds = new Set<string>()
+  line.machines.forEach(({ faults }, index) => {
+    for (const { id: faultId } of faults) {
+      if (faultIds.has(faultId)) {
+        problem(['machines', index, 'faults'], `Another machine already has "${faultId}".`)
+      }
+    }
+    for (const { id: faultId } of faults) faultIds.add(faultId)
+  })
+  faultIds.add(productChangeReason)
+  line.reasons.forEach((reason, index) => {
+    if (faultIds.has(reason.id)) problem(['reasons', index], 'A fault already uses this id.')
+  })
 
   if (line.materials.length !== line.machines.length + 1) {
     problem(['materials'], 'A line needs exactly one more material than it has machines.')
@@ -201,6 +258,18 @@ function checkLine(line: Draft, context: z.RefinementCtx) {
         problem(
           [...at, 'readings', sensorIndex],
           'Its normal value and scatter must stay inside the safety limits.',
+        )
+      }
+      const { warnLow = low, warnHigh = high } = sensor
+      if (
+        warnLow < low ||
+        warnHigh > high ||
+        normal - scatter <= warnLow ||
+        normal + scatter >= warnHigh
+      ) {
+        problem(
+          [...at, 'readings', sensorIndex],
+          'A warning limit must lie between the normal value and the safety limit.',
         )
       }
     })

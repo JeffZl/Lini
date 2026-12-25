@@ -2,13 +2,20 @@ import { z } from 'zod'
 import type { Command } from '@/model/commands'
 import type { Chain, MachineHistory } from '@/model/history'
 import { speeds, type Action, type AppRefusal } from '@/model/run'
+import { roles } from '@/model/roles'
 import { machineStates } from '@/model/state'
+import {
+  alarmSchema,
+  count,
+  deskActionSchema,
+  downtimeSchema,
+  id,
+  orderSchema,
+  reasonTotalSchema,
+  time,
+} from './deskSchemas'
 
 /** Everything the app and the worker say to each other. Both sides check what they receive. */
-
-const id = z.string().min(1).max(80)
-const time = z.number()
-const count = z.number().min(0)
 
 const commandSchema = z.discriminatedUnion('type', [
   z.strictObject({ type: z.literal('stop'), machineId: id }),
@@ -30,6 +37,8 @@ const machineHistorySchema = z.strictObject({
       start: time,
       end: time.nullable(),
       chainId: id.nullable(),
+      product: id.nullable(),
+      changeover: z.boolean(),
     }),
   ),
 }) satisfies z.ZodType<MachineHistory>
@@ -38,8 +47,8 @@ const chainSchema = z.strictObject({ id, causeId: id.nullable() }) satisfies z.Z
 
 const actionSchema = z.strictObject({
   time,
-  by: z.enum(['simulation', 'person']),
-  command: commandSchema,
+  by: z.enum(['simulation', ...roles]),
+  command: z.union([commandSchema, deskActionSchema]),
 }) satisfies z.ZodType<Action>
 
 export const historySchemas = {
@@ -49,6 +58,7 @@ export const historySchemas = {
 }
 
 export const speedSchema = z.literal(speeds)
+export const roleSchema = z.enum(roles)
 
 const shiftSchema = z.strictObject({ name: z.string(), start: time, end: time })
 
@@ -78,6 +88,9 @@ const requestSchema = z.discriminatedUnion('type', [
   /** Simulate a break or a night in one go. */
   z.strictObject({ type: z.literal('skipIdle') }),
   z.strictObject({ type: z.literal('command'), command: commandSchema }),
+  /** Alarms, reasons, orders and targets. */
+  z.strictObject({ type: z.literal('desk'), action: deskActionSchema }),
+  z.strictObject({ type: z.literal('setRole'), role: roleSchema }),
   z.strictObject({ type: z.literal('setVisible'), visible: z.boolean() }),
 ])
 
@@ -97,6 +110,8 @@ const machineSnapshotSchema = z.strictObject({
   readings: z.array(z.number()),
   control: z.enum(['free', 'stopped', 'broken', 'repairing']),
   repairedAt: time.nullable(),
+  /** What it is set to make, or null when there is nothing to make. */
+  product: id.nullable(),
 })
 export type MachineSnapshot = z.infer<typeof machineSnapshotSchema>
 
@@ -107,6 +122,7 @@ const snapshotSchema = z.strictObject({
   time,
   speed: speedSchema,
   paused: z.boolean(),
+  role: roleSchema,
   /** Another tab has this run. */
   readOnly: z.boolean(),
   /** The other tab closed, so this one can take the run over. */
@@ -126,6 +142,28 @@ export type Snapshot = z.infer<typeof snapshotSchema>
 
 const historySchema = z.strictObject({ type: z.literal('history'), ...historySchemas })
 export type History = z.infer<typeof historySchema>
+
+const ledgerSchema = z.strictObject({
+  type: z.literal('ledger'),
+  /** The newest first, with the machines that wait because of it. */
+  alarms: z.array(alarmSchema.extend({ affected: z.array(id) })),
+  downtime: z.array(downtimeSchema),
+  /** Lost time by reason, the largest first. */
+  reasons: z.strictObject({ shift: z.array(reasonTotalSchema), all: z.array(reasonTotalSchema) }),
+  /** Open orders in the order they will be made, then closed ones, the newest first. */
+  orders: z.array(
+    orderSchema.extend({
+      /** Predicted from the recent speed. Null once it is closed. */
+      readyAt: time.nullable(),
+      late: z.boolean(),
+    }),
+  ),
+  /** Good finished units per shift. */
+  target: count,
+  /** Finished units an hour, from the last planned minutes. */
+  recentSpeed: count,
+})
+export type Ledger = z.infer<typeof ledgerSchema>
 
 const previewSchema = z.strictObject({
   shift: shiftSchema,
@@ -150,6 +188,8 @@ export const replySchema = z.discriminatedUnion('type', [
   snapshotSchema,
   /** Sent only when it changed, because it grows. */
   historySchema,
+  /** Sent once a simulated minute, and after every action. */
+  ledgerSchema,
   z.strictObject({ type: z.literal('result'), id: z.int(), result: resultSchema }),
   z.strictObject({
     type: z.literal('home'),

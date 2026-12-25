@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
 import { prepareLine } from './line'
-import { nextPlannedTime, nextShiftStart, shiftAt } from './shifts'
+import { nextPlannedTime, shiftAt, workDoneAt } from './shifts'
 import { testTemplate } from './testLine'
 
 const hour = 3600
@@ -31,7 +31,9 @@ it('finds when the line runs again', () => {
   expect(nextPlannedTime(line, 22 * hour)).toBe(day + 6 * hour)
 })
 
-it('finds the next shift', () => {
-  expect(nextShiftStart(line, 7 * hour)).toBe(14 * hour)
-  expect(nextShiftStart(line, 14 * hour)).toBe(day + 6 * hour)
+it('finds when work is done, leaving out breaks and nights', () => {
+  expect(workDoneAt(line, 7 * hour, 2 * hour)).toBe(9 * hour)
+  expect(workDoneAt(line, 17 * hour, 2 * hour)).toBe(19.5 * hour)
+  expect(workDoneAt(line, 21 * hour, 2 * hour)).toBe(day + 7 * hour)
+  expect(workDoneAt(line, 23 * hour, 0)).toBe(day + 6 * hour)
 })

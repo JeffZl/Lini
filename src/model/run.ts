@@ -1,4 +1,6 @@
 import type { Command, Refusal } from './commands'
+import type { DeskAction, DeskRefusal } from './desk'
+import type { Role } from './roles'
 
 export const speeds = [1, 10, 60] as const
 export type Speed = (typeof speeds)[number]
@@ -10,10 +12,17 @@ export type Control = 'free' | 'stopped' | 'broken' | 'repairing'
 export interface Action {
   time: number
   /** The demo's own controls are kept apart from work done in the factory. */
-  by: 'simulation' | 'person'
-  command: Command
+  by: 'simulation' | Role
+  command: Command | DeskAction
 }
 
 /** Why the app said no, beyond what the engine itself refuses. */
 export type AppRefusal =
-  Refusal | 'paused' | 'readOnly' | 'noRun' | 'unknownFactory' | 'openElsewhere'
+  | Refusal
+  | DeskRefusal
+  | 'wrongRole'
+  | 'paused'
+  | 'readOnly'
+  | 'noRun'
+  | 'unknownFactory'
+  | 'openElsewhere'

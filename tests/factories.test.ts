@@ -125,6 +125,31 @@ describe.each(templates.map((template) => [template.id, template] as const))(
       }
     })
 
+    it('passes a new product down the line without losing material', () => {
+      const products = template.products.map(({ id }) => id)
+      const orders = [...products.slice(1), null, ...products]
+      for (let seed = 0; seed < 8; seed++) {
+        let next = 0
+        let run = begin(line, seed)
+        const seen = machineIds.map((): (string | null)[] => [])
+        for (let part = 0; part < 60; part++) {
+          run = advance(line, run, 1200, {
+            // Every other hour, so that several changes are under way at once.
+            onMinute: ({ time }) => ((time + 1) % 7200 === 0 ? orders[next++] : undefined),
+            onSecond: ({ machines }) => {
+              machines.forEach(({ product }, index) => {
+                if (seen[index]?.at(-1) !== product) seen[index]?.push(product)
+              })
+            },
+          }).run
+          expect(materialBalance(line, run).exact, `seed ${seed}, part ${part}`).toBe(true)
+        }
+        // Every machine makes the same products in the same order, some of them later.
+        for (const made of seen) expect(seen[0]?.slice(0, made.length)).toEqual(made)
+        expect(seen.at(-1)?.length).toBeGreaterThan(orders.length - 2)
+      }
+    })
+
     it('gives the same result for the same seed, in any step size, and after saving', () => {
       const cause: Command = {
         type: 'causeFault',
@@ -227,12 +252,14 @@ describe.each(templates.map((template) => [template.id, template] as const))(
       let shortest = Infinity
       const lastChange = new Map<string, number>()
       for (let seed = 100; seed < 130; seed++) {
-        const { changes } = advance(line, begin(line, seed), shift, ({ machines }) => {
-          for (const { state } of machines) {
-            if (state === 'idle') continue
-            planned++
-            if (state === 'running') running++
-          }
+        const { changes } = advance(line, begin(line, seed), shift, {
+          onSecond: ({ machines }) => {
+            for (const { state } of machines) {
+              if (state === 'idle') continue
+              planned++
+              if (state === 'running') running++
+            }
+          },
         })
         lastChange.clear()
         for (const { machineId, from, to, time } of changes) {

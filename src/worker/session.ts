@@ -1,28 +1,38 @@
 import { execute } from '@/engine/execute'
 import { at, isPlanned, prepareLine, type Line } from '@/engine/line'
 import { advance, createRun, createSignal, type Run } from '@/engine/run'
-import { nextPlannedTime, nextShiftStart, shiftAt } from '@/engine/shifts'
+import { nextPlannedTime, shiftAt } from '@/engine/shifts'
 import type { Command } from '@/model/commands'
+import type { DeskAction } from '@/model/desk'
+import { mayDo, type Permission, type Role } from '@/model/roles'
 import type { Action, Control, Speed } from '@/model/run'
-import {
-  createMonitor,
-  historySince,
-  observeChanges,
-  observeShift,
-  type Monitor,
-} from '@/monitoring/history'
+import { listDowntime, totalByReason } from '@/monitoring/downtime'
+import { historySince } from '@/monitoring/history'
+import { createMonitor, observe, observeMinute, work, type Monitor } from '@/monitoring/monitor'
+import { forecast, recentSpeed } from '@/monitoring/orders'
+import type { Rules } from '@/monitoring/rules'
 import type { SavedRun } from '@/storage/savedRun'
 import { findTemplate } from '@/templates'
-import { longestCatchUp, type History, type Preview, type Result, type Snapshot } from './messages'
+import { rulesFor } from './rules'
+import {
+  longestCatchUp,
+  type Ledger,
+  type History,
+  type Preview,
+  type Result,
+  type Snapshot,
+} from './messages'
 
 /** One factory being run: the engine, what monitoring has seen, and what the visitor did. */
 export interface Session {
   line: Line
+  rules: Rules
   run: Run
   monitor: Monitor
   actions: Action[]
   speed: Speed
   paused: boolean
+  role: Role
 }
 
 /** A jam needs half a simulated hour to stop the whole line: half a minute at this speed. */
@@ -43,44 +53,47 @@ export function newSession(
   crew: Run['crew'] = 'manual',
 ): Session {
   const startTime = today + Math.min(...line.template.shifts.map(({ start }) => start)) * 60
+  const rules = rulesFor(line)
+  const monitor = createMonitor(rules, seed, startTime)
+  const product = monitor.orderBook.batches[0]?.productId ?? null
   return {
     line,
-    run: createRun(line, { seed, startTime, crew }),
-    monitor: createMonitor(
-      line.machines.map(({ template }) => template.id),
-      startTime,
-      shiftAt(line, startTime).start,
-    ),
+    rules,
+    run: createRun(line, { seed, startTime, crew, product }),
+    monitor,
     actions: [],
     speed: firstSpeed,
     paused: false,
+    // So a visitor can break and repair a machine right away.
+    role: 'technician',
   }
 }
 
 export const restoreSession = (line: Line, saved: SavedRun): Session => ({
   line,
+  rules: rulesFor(line),
   run: saved.run,
   monitor: saved.monitor,
   actions: saved.actions,
   speed: saved.speed,
   paused: saved.paused,
+  role: saved.role,
 })
 
 /** Simulates some seconds. Returns whether any machine changed state. */
 export function step(session: Session, seconds: number): boolean {
-  const { line, monitor } = session
-  const end = session.run.time + seconds
-  let changed = false
-  while (session.run.time < end) {
-    // Stop at every shift change, to note the counters at exactly that moment.
-    const boundary = Math.min(end, nextShiftStart(line, session.run.time))
-    const { run, changes } = advance(line, session.run, boundary - session.run.time)
-    session.run = run
-    observeChanges(monitor, changes)
-    observeShift(monitor, shiftAt(line, run.time).start, createSignal(run))
-    changed ||= changes.length > 0
-  }
-  return changed
+  const { line, rules, monitor } = session
+  let seen = 0
+  const { run, changes } = advance(line, session.run, seconds, {
+    onMinute: (signal, soFar) => {
+      observe(monitor, soFar.slice(seen))
+      seen = soFar.length
+      return observeMinute(monitor, rules, signal)
+    },
+  })
+  observe(monitor, changes.slice(seen))
+  session.run = run
+  return changes.length > 0
 }
 
 /**
@@ -97,17 +110,48 @@ export function catchUp(session: Session, seen: { seed: number; time: number }) 
 export const skipIdle = (session: Session) =>
   step(session, nextPlannedTime(session.line, session.run.time) - session.run.time)
 
+/** The demo's own controls are open to every role. */
+const commandNeeds: Partial<Record<Command['type'], Permission>> = {
+  start: 'operate',
+  stop: 'operate',
+  repair: 'repair',
+}
+
 export function act(session: Session, command: Command): Result {
+  const needed = commandNeeds[command.type]
+  if (needed && !mayDo(session.role, needed)) return { ok: false, reason: 'wrongRole' }
   if (session.paused) return { ok: false, reason: 'paused' }
   const { run, result } = execute(session.line, session.run, command)
   if (!result.ok) return result
-  const byDemo = ['causeFault', 'cutPower', 'delayMaterial'].includes(command.type)
-  session.actions.push({ time: run.time, by: byDemo ? 'simulation' : 'person', command })
-  session.actions = session.actions.slice(-keptActions)
+  note(session, needed ? session.role : 'simulation', command)
   session.run = run
   // Let it take effect now, instead of at the next tick.
   step(session, 1)
   return { ok: true }
+}
+
+const deskNeeds: Record<DeskAction['type'], Permission> = {
+  acknowledge: 'acknowledge',
+  explain: 'explain',
+  addOrder: 'plan',
+  moveOrder: 'plan',
+  cancelOrder: 'plan',
+  setTarget: 'plan',
+}
+
+/** Paper work goes on while the machines are paused. */
+export function doDeskWork(session: Session, action: DeskAction): Result {
+  if (!mayDo(session.role, deskNeeds[action.type])) return { ok: false, reason: 'wrongRole' }
+  const refusal = work(session.monitor, session.rules, action, session.run.time)
+  if (refusal) return { ok: false, reason: refusal }
+  note(session, session.role, action)
+  return { ok: true }
+}
+
+function note(session: Session, by: Action['by'], command: Action['command']) {
+  session.actions = [...session.actions, { time: session.run.time, by, command }].slice(
+    -keptActions,
+  )
 }
 
 function controlOf(own: Run['machines'][number]): Control {
@@ -117,7 +161,7 @@ function controlOf(own: Run['machines'][number]): Control {
 }
 
 export function takeSnapshot(
-  { line, run, monitor, speed, paused }: Session,
+  { line, run, monitor, speed, paused, role }: Session,
   tab: Pick<Snapshot, 'readOnly' | 'canContinue' | 'saving'>,
 ): Snapshot {
   const { time } = run
@@ -129,6 +173,7 @@ export function takeSnapshot(
     time,
     speed,
     paused,
+    role,
     ...tab,
     shift: shiftAt(line, time),
     resumesAt: isPlanned(line, time) ? null : nextPlannedTime(line, time),
@@ -152,8 +197,44 @@ export function takeHistory({ run, monitor, actions }: Session): History {
   const since = run.time - shownHistory
   return {
     type: 'history',
-    ...historySince(monitor, since),
+    ...historySince(monitor.history, since),
     actions: actions.filter(({ time }) => time >= since),
+  }
+}
+
+export function takeLedger({ run, rules, monitor }: Session): Ledger {
+  const { time } = run
+  const { history, alarmBook, orderBook, reasons, shift } = monitor
+  const downtime = listDowntime(history, reasons, rules, time)
+  const ready = forecast(orderBook, rules, time)
+  const { orders } = orderBook
+  const affected = new Map(downtime.map((stop) => [stop.chainId, stop.affected]))
+  return {
+    type: 'ledger',
+    alarms: alarmBook.alarms
+      .map((alarm) => ({
+        ...alarm,
+        affected: (affected.get(alarm.chainId ?? '') ?? []).map(({ machineId }) => machineId),
+      }))
+      .reverse(),
+    downtime,
+    reasons: {
+      shift: totalByReason(downtime.filter(({ start }) => start >= shift.start)),
+      all: totalByReason(downtime),
+    },
+    orders: [
+      ...orders.filter(({ state }) => state === 'running'),
+      ...orders.filter(({ state }) => state === 'waiting'),
+      ...orders
+        .filter(({ closedAt }) => closedAt !== null)
+        .sort((a, b) => (b.closedAt ?? 0) - (a.closedAt ?? 0)),
+    ].map((order) => {
+      const readyAt = ready.get(order.id) ?? null
+      const doneAt = order.closedAt ?? readyAt ?? 0
+      return { ...order, readyAt, late: order.state !== 'cancelled' && doneAt > order.dueAt }
+    }),
+    target: orderBook.target,
+    recentSpeed: recentSpeed(orderBook, rules) * 3600,
   }
 }
 
@@ -176,6 +257,6 @@ export function makePreview(line: Line): Preview {
   step(session, end - session.run.time)
   return {
     shift: { ...shiftAt(line, start) },
-    machines: historySince(session.monitor, start).machines,
+    machines: historySince(session.monitor.history, start).machines,
   }
 }

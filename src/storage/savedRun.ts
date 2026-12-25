@@ -3,15 +3,18 @@ import type { Line } from '@/engine/line'
 import type { Run } from '@/engine/run'
 import { speeds, type Action, type Speed } from '@/model/run'
 import { machineStates } from '@/model/state'
-import type { Monitor } from '@/monitoring/history'
-import { historySchemas } from '@/worker/messages'
+import type { Role } from '@/model/roles'
+import type { Monitor } from '@/monitoring/monitor'
+import { alarmSchema, orderSchema } from '@/worker/deskSchemas'
+import { historySchemas, roleSchema } from '@/worker/messages'
 
 /** Raise this when the shape below changes. Older saves then start fresh. */
-export const saveVersion = 1
+export const saveVersion = 2
 
 const whole = z.int()
 const positive = z.number().min(0)
 const stream = z.strictObject({ state: whole })
+const product = z.string().nullable()
 
 const runSchema = z.strictObject({
   templateId: z.string(),
@@ -30,6 +33,7 @@ const runSchema = z.strictObject({
       taken: whole.min(0),
       good: whole.min(0),
       rejected: whole.min(0),
+      scrapped: whole.min(0),
       rejectDebt: positive,
       wear: positive,
       runningFor: whole.min(0),
@@ -47,6 +51,9 @@ const runSchema = z.strictObject({
       stoppedByOperator: z.boolean(),
       crewWait: whole.min(0),
       repairLeft: whole.min(0),
+      product,
+      coming: z.array(z.strictObject({ product, after: whole.min(0) })),
+      setupLeft: whole.min(0),
       luck: z.strictObject({
         faults: stream,
         scatter: stream,
@@ -59,8 +66,34 @@ const runSchema = z.strictObject({
 }) satisfies z.ZodType<Run>
 
 const monitorSchema = z.strictObject({
-  machines: historySchemas.machines,
-  chains: historySchemas.chains,
+  history: z.strictObject({ machines: historySchemas.machines, chains: historySchemas.chains }),
+  alarmBook: z.strictObject({
+    alarms: z.array(alarmSchema),
+    watches: z.array(
+      z.strictObject({
+        runningMinutes: whole.min(0),
+        hot: z.array(whole.min(0)),
+        counters: z.array(z.tuple([z.number(), z.number()])),
+        calmMinutes: whole.min(0),
+      }),
+    ),
+  }),
+  reasons: z.record(z.string(), z.string()),
+  orderBook: z.strictObject({
+    orders: z.array(orderSchema),
+    batches: z.array(
+      z.strictObject({
+        productId: product,
+        orderIds: z.array(whole),
+        from: z.array(z.number().nullable()),
+      }),
+    ),
+    nextId: whole.min(1),
+    counted: z.number(),
+    recent: z.array(z.number()),
+    target: positive,
+    shiftStart: z.number(),
+  }),
   shift: z.strictObject({
     start: z.number(),
     good: z.array(z.number()),
@@ -78,6 +111,7 @@ export interface SavedRun {
   actions: Action[]
   speed: Speed
   paused: boolean
+  role: Role
 }
 
 const savedRunSchema = z.strictObject({
@@ -89,6 +123,7 @@ const savedRunSchema = z.strictObject({
   actions: historySchemas.actions,
   speed: z.literal(speeds),
   paused: z.boolean(),
+  role: roleSchema,
 }) satisfies z.ZodType<SavedRun>
 
 /**
@@ -101,6 +136,8 @@ export function readSavedRun(value: unknown, line: Line): SavedRun | undefined {
   const { run, monitor } = parsed.data
   const { id, version } = line.template
   const count = line.machines.length
+  const { history, alarmBook, orderBook } = monitor
+  const products = new Set<string | null>([null, ...line.template.products.map((item) => item.id)])
   const fits =
     run.templateId === id &&
     run.templateVersion === version &&
@@ -113,14 +150,20 @@ export function readSavedRun(value: unknown, line: Line): SavedRun | undefined {
         own.faults.length === machine?.faults.length &&
         own.values.length === machine.readings.length &&
         own.readings.length === machine.readings.length &&
-        own.brokenBy < machine.faults.length
+        own.brokenBy < machine.faults.length &&
+        products.has(own.product) &&
+        own.coming.every((next) => products.has(next.product))
       )
     }) &&
-    monitor.machines.length === count &&
-    monitor.machines.every(
+    history.machines.length === count &&
+    history.machines.every(
       ({ machineId, segments }, index) =>
         machineId === line.machines[index]?.template.id && segments.length > 0,
     ) &&
+    alarmBook.watches.length === count + 1 &&
+    orderBook.batches.length > 0 &&
+    orderBook.batches.every(({ from }) => from.length === count) &&
+    orderBook.orders.every((order) => products.has(order.productId)) &&
     monitor.shift.good.length === count &&
     monitor.shift.rejected.length === count
   return fits ? parsed.data : undefined

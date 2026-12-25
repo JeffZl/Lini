@@ -22,6 +22,8 @@ export interface MachineSignal {
   rejected: number
   /** In the template's order of readings. */
   readings: number[]
+  /** What it is set to make, or null when there is nothing to make. */
+  product: string | null
 }
 
 export interface StateChange {
@@ -29,4 +31,7 @@ export interface StateChange {
   machineId: string
   from: MachineState
   to: MachineState
+  product: string | null
+  /** Going into setup for another product, not for a repair. */
+  changeover: boolean
 }

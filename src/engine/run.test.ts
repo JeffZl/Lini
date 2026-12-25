@@ -51,12 +51,15 @@ describe('advance', () => {
 
   it('shows monitoring only what sensors could know', () => {
     let seen: LineSignal | undefined
-    advance(faulty, start(faulty), 1, (signal) => {
-      seen = structuredClone(signal)
+    advance(faulty, start(faulty), 1, {
+      onSecond: (signal) => {
+        seen = structuredClone(signal)
+      },
     })
     expect(Object.keys(seen ?? {}).sort()).toEqual(['buffers', 'machines', 'time'])
     expect(Object.keys(seen?.machines[0] ?? {}).sort()).toEqual([
       'good',
+      'product',
       'readings',
       'rejected',
       'speed',

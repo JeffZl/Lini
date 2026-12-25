@@ -17,14 +17,18 @@ export function flow(line: Line, run: Run, index: number, rejectShare: number): 
   const after = line.buffers[index]
   const stored = after ? at(run.buffers, index) : 0
   const room = after ? after.capacity - stored : Infinity
-  const available = before
+  const level = before
     ? at(run.buffers, index - 1)
     : run.materialDelayed > 0
       ? 0
       : Number.MAX_SAFE_INTEGER
+  // Material of the next product stays in the buffer until this one is finished.
+  const change = own.coming[0]
+  const available = change ? Math.min(level, change.after - own.taken) : level
 
   // Once stopped, wait for enough material or room instead of flickering.
-  if (own.state === 'starved' && before && available < before.restart) return 'starved'
+  // The last of a product never reaches that amount, so then every bit is used up.
+  if (own.state === 'starved' && before && !change && level < before.restart) return 'starved'
   if (own.state === 'blocked' && after && room < after.restart) return 'blocked'
 
   const reachable = own.inside + available
@@ -33,7 +37,7 @@ export function flow(line: Line, run: Run, index: number, rejectShare: number): 
     return 'starved'
   }
 
-  const factor = pace(before, available, after, stored)
+  const factor = pace(before, level, after, stored)
   const progress = own.progress + machine.cyclesPerSecond * factor
   const finished = Math.floor(progress)
   if (finished > 0 && room < makes) {
@@ -67,12 +71,12 @@ export function flow(line: Line, run: Run, index: number, rejectShare: number): 
  */
 function pace(
   before: LineBuffer | undefined,
-  available: number,
+  level: number,
   after: LineBuffer | undefined,
   stored: number,
 ): number {
   let factor = 1
-  if (before) factor = Math.min(factor, 0.45 + (0.5 * available) / before.normal)
+  if (before) factor = Math.min(factor, 0.45 + (0.5 * level) / before.normal)
   if (after) {
     const roomShare = (after.capacity - stored) / (after.capacity - after.normal)
     factor = Math.min(factor, 0.5 + 0.5 * roomShare)
