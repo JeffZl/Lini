@@ -3,11 +3,11 @@ import { useTranslation } from 'react-i18next'
 import { cn } from '@/lib/utils'
 import { useFormat } from '@/lib/useFormat'
 import type { FloorBuffer } from './FloorMap'
-import type { Box, FloorLayout } from './layout'
+import { tank, type FloorLayout, type Link } from './layout'
 
 interface BufferLevelProps {
   buffer: FloorBuffer
-  gap: Box
+  link: Link
   direction: FloorLayout['direction']
   /** Material is arriving from the machine before it. */
   filling: boolean
@@ -18,12 +18,11 @@ interface BufferLevelProps {
 
 /** Of the 12 px monospace font. */
 const characterWidth = 7.2
-const tank = { width: 24, height: 48 }
 
 /** The pipe between two machines, with a tank that fills from the bottom. */
 export function BufferLevel({
   buffer,
-  gap,
+  link,
   direction,
   filling,
   emptying,
@@ -33,26 +32,23 @@ export function BufferLevel({
   const format = useFormat()
   const clipId = useId()
 
+  const { box: gap, bends } = link
   const upright = direction === 'vertical'
   const cx = upright ? gap.x + 28 : gap.x + gap.width / 2
   const cy = gap.y + gap.height / 2
   const top = cy - tank.height / 2
   const share = buffer.capacity > 0 ? Math.min(1, Math.max(0, buffer.level / buffer.capacity)) : 0
 
-  const pipes = upright
-    ? [
-        { d: `M${cx} ${gap.y}V${top}`, moving: filling },
-        { d: `M${cx} ${top + tank.height}V${gap.y + gap.height}`, moving: emptying },
-      ]
-    : [
-        { d: `M${gap.x} ${cy}H${cx - tank.width / 2}`, moving: filling },
-        { d: `M${cx + tank.width / 2} ${cy}H${gap.x + gap.width}`, moving: emptying },
-      ]
+  const pipes = [
+    { d: link.before, moving: filling },
+    { d: link.after, moving: emptying },
+  ]
 
   const level = format.number(buffer.level)
   const full = t('format.level', { level, capacity: format.number(buffer.capacity) })
   // Big numbers do not fit between two machines on a tablet. The tank shows the rest.
-  const amount = !upright && full.length * characterWidth > gap.width - 4 ? level : full
+  const amount =
+    !upright && full.length * characterWidth > gap.width - (bends ? 22 : 4) ? level : full
 
   return (
     <g

@@ -83,12 +83,19 @@ describe.each(templates.map((template) => [template.id, template] as const))(
     })
 
     it('names the slowest machine as its bottleneck', () => {
-      let worth = 1
-      const speeds = line.machines.map(({ takes, makes, cyclesPerSecond, template: { id } }) => {
-        const speed = cyclesPerSecond * takes * worth
-        worth *= takes / makes
-        return { id, speed }
-      })
+      /** Finished pieces for each piece that a machine makes. */
+      const worth: number[] = []
+      for (let row = line.machines.length - 1; row >= 0; row--) {
+        const follower = line.machines[line.machines[row]?.to ?? -1]
+        const pieces = follower?.inputs.find(({ from }) => from === row)?.pieces ?? 1
+        worth[row] = follower
+          ? ((worth[line.machines.indexOf(follower)] ?? 0) * follower.makes) / pieces
+          : 1
+      }
+      const speeds = line.machines.map(({ makes, cyclesPerSecond, template: { id } }, row) => ({
+        id,
+        speed: cyclesPerSecond * makes * (worth[row] ?? 0),
+      }))
       speeds.sort((a, b) => a.speed - b.speed)
       expect(speeds[0]?.id).toBe(template.bottleneck)
     })
@@ -135,7 +142,11 @@ describe.each(templates.map((template) => [template.id, template] as const))(
         for (let part = 0; part < 60; part++) {
           run = advance(line, run, 1200, {
             // Every other hour, so that several changes are under way at once.
-            onMinute: ({ time }) => ((time + 1) % 7200 === 0 ? orders[next++] : undefined),
+            onMinute: ({ time }) => {
+              const product = (time + 1) % 7200 === 0 ? orders[next++] : undefined
+              if (product === undefined) return undefined
+              return line.sources.map((row) => ({ row, product }))
+            },
             onSecond: ({ machines }) => {
               machines.forEach(({ product }, index) => {
                 if (seen[index]?.at(-1) !== product) seen[index]?.push(product)
@@ -191,16 +202,24 @@ describe.each(templates.map((template) => [template.id, template] as const))(
         let run = advance(healthy, begin(healthy, 5), hour).run
         run = command(healthy, run, { type: 'stop', machineId })
         const { run: later, changes } = advance(healthy, run, 3 * hour)
+        /** The machines that are supplied by the stopped one, directly or not. */
+        const following: number[] = []
+        for (let row = healthy.machines[stopped]?.to ?? -1; row >= 0;) {
+          following.push(row)
+          row = healthy.machines[row]?.to ?? -1
+        }
+        // Everything else fills up, also a branch that only meets the stopped one later on.
         expect(later.machines.map(({ state }) => state)).toEqual(
           machineIds.map((_, index) =>
-            index === stopped ? 'down' : index > stopped ? 'starved' : 'blocked',
+            index === stopped ? 'down' : following.includes(index) ? 'starved' : 'blocked',
           ),
         )
         const order = changes.map((change) => machineIds.indexOf(change.machineId))
-        const after = order.filter((index) => index > stopped)
-        const before = order.filter((index) => index < stopped)
-        expect(after).toEqual([...after].sort((a, b) => a - b))
-        expect(before).toEqual([...before].sort((a, b) => b - a))
+        expect(order.filter((index) => following.includes(index))).toEqual(following)
+        healthy.machines.forEach(({ to }, index) => {
+          if (to < 0 || index === stopped || following.includes(index)) return
+          expect(order.indexOf(index)).toBeGreaterThan(order.indexOf(to))
+        })
 
         // Once it starts again, everything recovers without stuttering.
         run = command(healthy, later, { type: 'start', machineId })
@@ -216,35 +235,74 @@ describe.each(templates.map((template) => [template.id, template] as const))(
       ),
     )
 
-    it.each(faults)(
-      '%s stops the machine until it is repaired',
+    const stopsStation = (fault: (typeof faults)[number][3]) =>
+      fault.kind === 'sudden' && fault.stops === 'station'
+
+    it.each(faults.filter(([, , , fault]) => stopsStation(fault)))(
+      '%s only slows the machine down until the station works again',
       (_name, index, machineId, fault) => {
         const quiet = undisturbed(template)
         let run = advance(quiet, begin(quiet, 11, 'manual'), 1800).run
         run = command(quiet, run, { type: 'causeFault', machineId, faultId: fault.id })
+        const speed = (seconds: number) => {
+          const later = advance(quiet, run, seconds).run
+          const made = (later.machines[index]?.good ?? 0) - (run.machines[index]?.good ?? 0)
+          run = later
+          return made / seconds
+        }
+        const slow = speed(hour / 2)
+        expect(run.machines[index]).toMatchObject({ state: 'running', brokenBy: -1 })
+        expect(run.machines[index]?.out).toHaveLength(1)
+
+        const needs = fault.kind === 'sudden' ? fault.needs : undefined
+        run = command(quiet, run, { type: needs === 'operator' ? 'staff' : 'repair', machineId })
+        run = advance(quiet, run, Math.ceil(fault.repairMinutes[1] * 60) + 1).run
+        expect(run.machines[index]?.out).toEqual([])
+        expect(speed(hour / 2)).toBeGreaterThan(slow)
+      },
+    )
+
+    const stopping = faults.filter(([, , , fault]) => !stopsStation(fault))
+    it.each(stopping)('%s stops the machine until it is repaired', (_name, index, _id, fault) => {
+      const quiet = undisturbed(template)
+      const machineId = machineIds[index] ?? ''
+      /** Some mistakes are only found by an inspection further on. */
+      const finder =
+        fault.kind === 'drift'
+          ? template.machines.findIndex(({ defects }) =>
+              defects.some((defect) => defect.id === fault.defect),
+            )
+          : index
+      let rejected = 0
+      let made = 0
+      // Several runs, because a slow machine makes only a few pieces before it stops.
+      for (let seed = 11; seed < 17; seed++) {
+        let run = advance(quiet, begin(quiet, seed, 'manual'), 1800).run
+        run = command(quiet, run, { type: 'causeFault', machineId, faultId: fault.id })
+        const before = run.machines[finder]
         let seconds = 0
-        const rejectedBefore = run.machines[index]?.rejected ?? 0
-        const goodBefore = run.machines[index]?.good ?? 0
         while (run.machines[index]?.brokenBy === -1 && seconds < 2 * hour) {
           run = advance(quiet, run, 10).run
           seconds += 10
         }
-        const own = run.machines[index]
-        expect(own?.brokenBy).toBeGreaterThanOrEqual(0)
+        expect(run.machines[index]?.brokenBy).toBeGreaterThanOrEqual(0)
 
-        if (fault.kind === 'drift') {
-          // It gives a warning: minutes of a moving reading and rising rejects.
-          expect(seconds).toBeGreaterThan(180)
-          const rejected = (own?.rejected ?? 0) - rejectedBefore
-          const made = (own?.good ?? 0) - goodBefore + rejected
-          expect(rejected / made).toBeGreaterThan(2 * (template.machines[index]?.rejectShare ?? 0))
-        }
+        // It gives a warning: minutes of a moving reading and rising rejects.
+        if (fault.kind === 'drift') expect(seconds).toBeGreaterThan(180)
+        // What is still on its way to the inspection gets there within the hour.
+        const found = (finder === index ? run : advance(quiet, run, hour).run).machines[finder]
+        rejected += (found?.rejected ?? 0) - (before?.rejected ?? 0)
+        made += (found?.good ?? 0) - (before?.good ?? 0)
 
         run = command(quiet, run, { type: 'repair', machineId })
         run = advance(quiet, run, Math.ceil(fault.repairMinutes[1] * 60) + 1).run
         expect(run.machines[index]?.brokenBy).toBe(-1)
-      },
-    )
+      }
+      if (fault.kind === 'drift') {
+        const usual = template.machines[finder]?.rejectShare ?? 0
+        expect(rejected / (made + rejected)).toBeGreaterThan(2 * usual)
+      }
+    })
 
     it('has a believable shift: some trouble, but mostly running', () => {
       let running = 0

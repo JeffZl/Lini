@@ -37,7 +37,6 @@
       "savedAt": "Saved at {{day}}, {{time}}",
       "start": "Start factory",
       "startOver": "Start over",
-      "soon": "Coming soon",
       "previewCaption": "One shift with a few problems. Color means a machine has stopped."
     },
     "floor": {
@@ -300,19 +299,236 @@
     },
     "food": {
       "name": "Biscuits",
-      "about": "Dough is mixed, formed, baked, cooled and packed."
+      "about": "Dough is mixed in batches, formed, baked, cooled and packed. The oven temperature decides the quality.",
+      "material": {
+        "ingredients": "Ingredients",
+        "dough": "Dough",
+        "formed": "Raw biscuits",
+        "baked": "Hot biscuits",
+        "cooled": "Cooled biscuits",
+        "packs": "Biscuit packs"
+      },
+      "machine": {
+        "mixer": "Mixer",
+        "former": "Forming",
+        "oven": "Oven",
+        "cooler": "Cooling",
+        "wrapper": "Packing"
+      },
+      "reading": {
+        "mixerPower": "Power",
+        "sheetThickness": "Dough thickness",
+        "ovenTemperature": "Oven temp",
+        "exitTemperature": "Exit temp",
+        "metalSignal": "Metal signal"
+      },
+      "fault": {
+        "stiffDough": "Dough too stiff",
+        "lateBatch": "Late batch",
+        "thickSheet": "Dough too thick",
+        "stickyCutter": "Sticky cutter",
+        "ovenTooHot": "Oven too hot",
+        "ovenTooCold": "Oven too cold",
+        "weakFan": "Weak fan",
+        "beltSlips": "Belt slips",
+        "metalInPacks": "Metal detected",
+        "wrapperRunsOut": "Wrapper ran out"
+      },
+      "defect": {
+        "lumpyDough": "Lumpy dough",
+        "dryDough": "Dry dough",
+        "misshapen": "Misshapen",
+        "tornSheet": "Torn dough",
+        "burnt": "Burnt",
+        "underbaked": "Underbaked",
+        "broken": "Broken",
+        "softBiscuit": "Soft",
+        "metalFound": "Contains metal",
+        "wrongWeight": "Wrong weight"
+      },
+      "product": {
+        "butter": "Butter biscuits",
+        "coconut": "Coconut biscuits",
+        "chocolate": "Chocolate biscuits"
+      }
     },
     "garment": {
       "name": "Garments",
-      "about": "Fabric is cut, sewn at several stations, finished, inspected and packed."
+      "about": "Fabric is cut, sewn at 12 stations, finished, inspected and packed. One empty station only slows the line down.",
+      "material": {
+        "fabric": "Fabric",
+        "cutPieces": "Cut pieces",
+        "sewn": "Sewn shirts",
+        "finished": "Finished shirts",
+        "approved": "Approved shirts",
+        "packed": "Packed shirts"
+      },
+      "machine": {
+        "cutter": "Cutting",
+        "sewing": "Sewing",
+        "finisher": "Finishing",
+        "inspector": "Inspection",
+        "bagger": "Packing"
+      },
+      "reading": {
+        "bladePower": "Blade power",
+        "threadTension": "Thread tension",
+        "ironTemperature": "Iron temp",
+        "tableLight": "Table light",
+        "bagSeal": "Seal temp"
+      },
+      "fault": {
+        "dullKnife": "Dull knife",
+        "fabricFold": "Folded fabric",
+        "needleBreaks": "Needle breaks",
+        "missingOperator": "Missing operator",
+        "looseThread": "Loose thread",
+        "compressorFails": "Compressor failed",
+        "ironTooHot": "Iron too hot",
+        "steamLeak": "Steam leak",
+        "dimLight": "Dim table light",
+        "sizeMix": "Sizes mixed up",
+        "bagsRunOut": "Bags ran out",
+        "baggerJam": "Packing jam"
+      },
+      "defect": {
+        "unevenCut": "Uneven cut",
+        "fabricHole": "Hole in fabric",
+        "tornFabric": "Torn fabric",
+        "oilStain": "Oil stain",
+        "scorched": "Scorched",
+        "shinyFabric": "Shiny fabric",
+        "looseStitch": "Loose stitching",
+        "wrongSize": "Wrong size",
+        "stain": "Stain",
+        "tornBag": "Torn bag",
+        "wrongLabel": "Wrong label"
+      },
+      "product": {
+        "plainShirt": "Plain t-shirt",
+        "longSleeve": "Long-sleeve shirt",
+        "printShirt": "Printed t-shirt"
+      }
     },
     "furniture": {
       "name": "Furniture",
-      "about": "Table tops and legs are made apart and meet at assembly."
+      "about": "Table tops and legs are made on two branches that meet at assembly. When one branch stops, the other has to wait.",
+      "material": {
+        "boards": "Wooden boards",
+        "cutTops": "Cut tops",
+        "sandedTops": "Sanded tops",
+        "paintedTops": "Painted tops",
+        "timber": "Timber",
+        "cutLegs": "Cut legs",
+        "drilledLegs": "Drilled legs",
+        "tables": "Tables",
+        "packedTables": "Packed tables"
+      },
+      "machine": {
+        "topSaw": "Top cutting",
+        "sander": "Sanding",
+        "painter": "Painting",
+        "legSaw": "Leg cutting",
+        "driller": "Drilling",
+        "assembler": "Assembly",
+        "wrapper": "Packing"
+      },
+      "reading": {
+        "sawPower": "Saw power",
+        "dustPressure": "Dust suction",
+        "paintPressure": "Paint pressure",
+        "legSawPower": "Saw power",
+        "drillPower": "Drill power",
+        "screwTorque": "Screw torque",
+        "wrapForce": "Pull force"
+      },
+      "fault": {
+        "dullBlade": "Dull blade",
+        "boardStuck": "Board stuck",
+        "fullFilter": "Dust filter full",
+        "beltTears": "Sanding belt tore",
+        "paintDefects": "Paint defects",
+        "paintRunsOut": "Paint ran out",
+        "dullLegBlade": "Dull leg blade",
+        "beamStuck": "Beam stuck",
+        "bluntDrill": "Blunt drill",
+        "drillBreaks": "Drill bit broke",
+        "looseScrews": "Loose screws",
+        "screwsRunOut": "Screws ran out",
+        "boxesRunOut": "Cartons ran out",
+        "wrapperJam": "Packing jam"
+      },
+      "defect": {
+        "chippedEdge": "Chipped edge",
+        "wrongLength": "Wrong length",
+        "sandedThrough": "Sanded too deep",
+        "scratches": "Scratches",
+        "paintRuns": "Paint runs",
+        "dustInPaint": "Dust in paint",
+        "splitLeg": "Split leg",
+        "shortLeg": "Leg too short",
+        "crookedHole": "Crooked hole",
+        "wobbly": "Wobbly table",
+        "dented": "Dented",
+        "crushedCorner": "Crushed corner"
+      },
+      "product": {
+        "sideTable": "Side table",
+        "desk": "Desk",
+        "diningTable": "Dining table"
+      }
     },
     "electronics": {
       "name": "Electronics",
-      "about": "Components are placed, soldered, inspected, tested and packed."
+      "about": "Components are placed, soldered, inspected, tested and packed. Mistakes at the start are only found at inspection.",
+      "material": {
+        "bare": "Bare boards",
+        "placed": "Placed boards",
+        "soldered": "Soldered boards",
+        "inspected": "Inspected boards",
+        "tested": "Tested boards",
+        "packed": "Packed boards"
+      },
+      "machine": {
+        "placer": "Placing",
+        "solderer": "Soldering",
+        "camera": "Inspection",
+        "tester": "Testing",
+        "trayer": "Packing"
+      },
+      "reading": {
+        "vacuum": "Suction",
+        "solderTemperature": "Solder temp",
+        "brightness": "Lamp level",
+        "resistance": "Pin resistance",
+        "grip": "Air pressure"
+      },
+      "fault": {
+        "cloggedNozzle": "Clogged nozzle",
+        "reelRunsOut": "Component reel ran out",
+        "boardJam": "Board jam",
+        "coldOven": "Solder oven too cold",
+        "conveyorJam": "Conveyor jam",
+        "dimLamp": "Camera lamp too dim",
+        "wornPins": "Worn test pins",
+        "testerDown": "Tester down",
+        "traysRunOut": "Trays ran out",
+        "gripperJam": "Gripper jam"
+      },
+      "defect": {
+        "bentBoard": "Bent board",
+        "scorchedBoard": "Scorched board",
+        "badSolder": "Bad solder",
+        "wrongComponent": "Wrong component",
+        "shortCircuit": "Short circuit",
+        "noContact": "No contact",
+        "scratchedBoard": "Scratched board"
+      },
+      "product": {
+        "lamp": "LED lamp board",
+        "charger": "Charger board",
+        "sensor": "Sensor board"
+      }
     }
   },
   "shift": {
@@ -338,7 +554,23 @@
     "cartonsPerHour": "cartons/h",
     "bar": "bar",
     "millilitre": "ml",
-    "newtonMetre": "Nm"
+    "newtonMetre": "Nm",
+    "board": "boards",
+    "boardsPerHour": "boards/h",
+    "kilopascal": "kPa",
+    "percent": "%",
+    "milliohm": "mΩ",
+    "millimetre": "mm",
+    "metre": "m",
+    "piece": "pieces",
+    "piecesPerHour": "pieces/h",
+    "centinewton": "cN",
+    "lux": "lx",
+    "sheet": "sheets",
+    "beam": "beams",
+    "pascal": "Pa",
+    "table": "tables",
+    "tablesPerHour": "tables/h"
   },
   "run": {
     "clock": "Simulated time",
@@ -359,7 +591,8 @@
       "idle": "The line is not planned to run",
       "stopped": "Machines stopped: {{count}}. Cause: {{cause}}",
       "developing": "Simulation: a problem is developing at {{machine}} ({{fault}})",
-      "service": "Maintenance at {{machine}}"
+      "service": "Maintenance at {{machine}}",
+      "stations": "{{machine}}: {{out}} of {{all}} stations are standing still"
     },
     "none": {
       "title": "No factory is running",
@@ -394,7 +627,12 @@
     "inspect": "Inspect and repair",
     "repairing": "Being repaired, done around {{time}}",
     "servicing": "Under maintenance, done around {{time}}",
-    "nextService": "Next maintenance"
+    "nextService": "Next maintenance",
+    "stations": "Stations working",
+    "stationsOf": "{{working}} of {{all}}",
+    "fixStations": "Repair station",
+    "staff": "Call a replacement",
+    "stationsBusy": "The station is being dealt with."
   },
   "simulator": {
     "title": "Simulator panel",
@@ -428,7 +666,8 @@
     "cancelOrder": "Order {{id}} was cancelled",
     "setTarget": "Shift target changed to {{amount}}",
     "maintain": "Maintenance of {{machine}} began",
-    "reject": "{{machine}}: {{amount}} rejected, {{defect}}"
+    "reject": "{{machine}}: {{amount}} rejected, {{defect}}",
+    "staff": "A replacement was called to {{machine}}"
   },
   "refusal": {
     "unknownMachine": "This machine is not known.",
@@ -460,7 +699,8 @@
     "cannotMove": "This order cannot move any further.",
     "unknownDefect": "This defect is not known.",
     "invalidPieces": "Enter an amount above zero.",
-    "notEnoughPieces": "The buffer after this machine does not hold that much."
+    "notEnoughPieces": "The buffer after this machine does not hold that much.",
+    "nobodyMissing": "No operator is missing at this machine."
   },
   "reason": {
     "powerCut": "Power cut",
@@ -508,14 +748,16 @@
     "title": {
       "stopped": "{{machine}} stopped",
       "rejects": "{{machine}}: too many rejects",
-      "reading": "{{machine}}: {{reading}} out of range"
+      "reading": "{{machine}}: {{reading}} out of range",
+      "stations": "{{machine}}: station standing still"
     },
     "symptom": {
       "stopped": "The machine stopped by itself.",
       "starved": "No material is coming in.",
       "rejects": "{{share}} of its output was rejected.",
       "high": "{{reading}} reached {{value}}, warning limit {{limit}}.",
-      "low": "{{reading}} fell to {{value}}, warning limit {{limit}}."
+      "low": "{{reading}} fell to {{value}}, warning limit {{limit}}.",
+      "stations": "{{out}} of {{all}} stations stood still, so the machine is slower."
     },
     "affected": "Also stopped:",
     "since": "Since {{time}}, for {{length}} so far.",

@@ -30,7 +30,7 @@ export const plastic: Template = {
       id: 'extruder',
       name: 'factory.plastic.machine.extruder',
       kind: 'continuous',
-      takes: { material: 'resin', pieces: 1 },
+      takes: [{ material: 'resin', pieces: 1 }],
       makes: { material: 'film', pieces: 1 },
       // Assumption: a mid-size blown film line.
       speed: { amount: 180, unit: 'unit.kilogramsPerHour', pieces: 1000, per: 'hour' },
@@ -99,7 +99,7 @@ export const plastic: Template = {
       id: 'printer',
       name: 'factory.plastic.machine.printer',
       kind: 'continuous',
-      takes: { material: 'film', pieces: 1 },
+      takes: [{ material: 'film', pieces: 1 }],
       makes: { material: 'printed', pieces: 1 },
       // Assumption. A metre of 45 cm wide, double, 30 µm film weighs about 25 g.
       speed: { amount: 130, unit: 'unit.metresPerMinute', pieces: 25, per: 'minute' },
@@ -152,7 +152,7 @@ export const plastic: Template = {
       name: 'factory.plastic.machine.cutter',
       kind: 'discrete',
       // Two bags side by side. A 30 by 45 cm bag of 30 µm film weighs about 7.5 g.
-      takes: { material: 'printed', pieces: 15 },
+      takes: [{ material: 'printed', pieces: 15 }],
       makes: { material: 'bags', pieces: 2 },
       speed: { amount: 430, unit: 'unit.bagsPerMinute', pieces: 1, per: 'minute' }, // Assumption
       rejectShare: 0.012, // Assumption
@@ -203,7 +203,7 @@ export const plastic: Template = {
       id: 'packer',
       name: 'factory.plastic.machine.packer',
       kind: 'discrete',
-      takes: { material: 'bags', pieces: 100 },
+      takes: [{ material: 'bags', pieces: 100 }],
       makes: { material: 'packs', pieces: 1 },
       speed: { amount: 260, unit: 'unit.packsPerHour', pieces: 1, per: 'hour' }, // Assumption
       rejectShare: 0.003, // Assumption

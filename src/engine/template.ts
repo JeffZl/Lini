@@ -57,7 +57,10 @@ const fault = z.discriminatedUnion('kind', [
     reading: id,
     towards: z.enum(['low', 'high']),
     perMinute: z.number().positive(),
-    /** What is wrong with the rejects it causes. */
+    /**
+     * What is wrong with the rejects it causes. When an inspection machine further on
+     * has this defect, the mistake is only found there.
+     */
     defect: id,
     /** Extra rejects by the time the limit is reached. */
     rejectsAtLimit: share,
@@ -69,6 +72,10 @@ const fault = z.discriminatedUnion('kind', [
     ...faultBasics,
     kind: z.literal('sudden'),
     everyHours: z.number().positive(),
+    /** Only one of the stations side by side, while the others go on. */
+    stops: z.literal('station').optional(),
+    /** Nothing is broken: a person is missing, so an operator can solve it. */
+    needs: z.literal('operator').optional(),
   }),
   /** Something used up along the way, such as labels, runs out. */
   z.strictObject({
@@ -79,18 +86,29 @@ const fault = z.discriminatedUnion('kind', [
   }),
 ])
 
+export const machineKinds = ['continuous', 'discrete', 'batch', 'assembly', 'inspection'] as const
+export type MachineKind = (typeof machineKinds)[number]
+
 const machine = z.strictObject({
   id,
   name,
   /**
    * continuous: output flows, and slows to a trickle rather than stopping.
    * discrete: finishes one cycle at a time and holds the item it is working on.
+   * batch: loads everything at once, and then needs a fixed time.
+   * assembly: puts several different parts together.
+   * inspection: like discrete, but also finds mistakes made earlier in the line.
    */
-  kind: z.enum(['continuous', 'discrete']),
-  /** One cycle turns this much of one material into that much of the next. */
-  takes: z.strictObject({ material: id, pieces: wholeAmount }),
+  kind: z.enum(machineKinds),
+  /** One cycle turns this much of each material into that much of the next. */
+  takes: z
+    .array(z.strictObject({ material: id, pieces: wholeAmount }))
+    .min(1)
+    .max(4),
   makes: z.strictObject({ material: id, pieces: wholeAmount }),
-  /** The fastest it can run, in the unit people use for this machine. */
+  /** Stations side by side that share the work, such as sewing machines. One if left out. */
+  stations: z.int().min(1).max(50).optional(),
+  /** The fastest it can run with all stations, in the unit people use for this machine. */
   speed: z.strictObject({
     amount: z.number().positive(),
     unit: name,
@@ -144,6 +162,8 @@ const alarmRules = z.strictObject({
   /** More rejects than this share, measured over so many minutes. */
   rejectShare: share,
   rejectMinutes: z.int().min(1).max(120),
+  /** One of several stations stood still for this long. Ten minutes if left out. */
+  stationMinutes: z.int().min(1).max(120).optional(),
   /** An alarm ends once everything was normal for this long. */
   calmMinutes: z.int().min(1).max(120),
 })
@@ -170,11 +190,10 @@ export const templateSchema = z
     /** Raise this when a change makes older saved runs or reports wrong. */
     version: z.int().min(1),
     name,
-    /** In line order: the raw material first, the finished product last. */
-    materials: z.array(material).min(2).max(13),
-    /** In line order. */
+    materials: z.array(material).min(2).max(40),
+    /** In line order: each one comes after all machines that supply it, and the last one finishes. */
     machines: z.array(machine).min(1).max(12),
-    /** One between each pair of machines, in line order. */
+    /** One after each machine except the last, in the same order. */
     buffers: z.array(buffer).max(11),
     /** Line OEE is measured here. */
     bottleneck: id,
@@ -194,6 +213,20 @@ export const templateSchema = z
   .superRefine(checkLine)
 
 export type Template = z.infer<typeof templateSchema>
+
+/** What a machine makes. */
+export const outputOf = (
+  { materials, machines }: Pick<Template, 'materials' | 'machines'>,
+  row: number,
+) => materials.find(({ id }) => id === machines[row]?.makes.material)
+
+/** The rows of the machines that supply this one. Empty at the start of the line. */
+export const suppliersOf = ({ machines }: Pick<Template, 'machines'>, row: number): number[] =>
+  (machines[row]?.takes ?? []).flatMap(({ material }) => {
+    const supplier = machines.findIndex(({ makes }) => makes.material === material)
+    return supplier < 0 ? [] : [supplier]
+  })
+
 export type MachineTemplate = Template['machines'][number]
 export type FaultTemplate = MachineTemplate['faults'][number]
 export type ReadingTemplate = MachineTemplate['readings'][number]
@@ -245,11 +278,8 @@ function checkLine(line: Draft, context: z.RefinementCtx) {
     if (faultIds.has(reason.id)) problem(['reasons', index], 'A fault already uses this id.')
   })
 
-  if (line.materials.length !== line.machines.length + 1) {
-    problem(['materials'], 'A line needs exactly one more material than it has machines.')
-  }
   if (line.buffers.length !== line.machines.length - 1) {
-    problem(['buffers'], 'A line needs exactly one buffer between each pair of machines.')
+    problem(['buffers'], 'A line needs exactly one buffer after each machine except the last.')
   }
   if (!line.machines.some((candidate) => candidate.id === line.bottleneck)) {
     problem(['bottleneck'], 'The bottleneck must be one of the machines.')
@@ -257,11 +287,37 @@ function checkLine(line: Draft, context: z.RefinementCtx) {
 
   line.machines.forEach((item, index) => {
     const at = ['machines', index]
-    if (item.takes.material !== line.materials[index]?.id) {
-      problem([...at, 'takes', 'material'], 'It must take the material that comes before it.')
+    const takers = line.machines.filter(({ takes }) =>
+      takes.some(({ material: taken }) => taken === item.makes.material),
+    )
+    const known = new Set(line.materials.map((stuff) => stuff.id))
+    for (const { material: used } of [...item.takes, item.makes]) {
+      if (!known.has(used)) problem(at, `There is no material "${used}".`)
     }
-    if (item.makes.material !== line.materials[index + 1]?.id) {
-      problem([...at, 'makes', 'material'], 'It must make the material that comes after it.')
+    if (line.machines.findIndex(({ makes }) => makes.material === item.makes.material) !== index) {
+      problem([...at, 'makes'], 'Another machine already makes this material.')
+    }
+    const isLast = index === line.machines.length - 1
+    if (takers.length !== (isLast ? 0 : 1)) {
+      problem([...at, 'makes'], 'Exactly one machine must take it, or none at the end of the line.')
+    }
+    if (takers.some((taker) => line.machines.indexOf(taker) <= index)) {
+      problem([...at, 'makes'], 'It must come before the machine that takes its output.')
+    }
+    item.faults.forEach((trouble, faultIndex) => {
+      if (trouble.kind !== 'sudden') return
+      if (trouble.stops === 'station' && (item.stations ?? 1) < 2) {
+        problem([...at, 'faults', faultIndex, 'stops'], 'The machine has only one station.')
+      }
+      if (trouble.needs && trouble.stops !== 'station') {
+        problem([...at, 'faults', faultIndex, 'needs'], 'Only a station can wait for an operator.')
+      }
+    })
+    if (new Set(item.takes.map(({ material: taken }) => taken)).size !== item.takes.length) {
+      problem([...at, 'takes'], 'It takes the same material twice.')
+    }
+    if ((item.kind === 'assembly') !== item.takes.length > 1) {
+      problem([...at, 'takes'], 'Assembly needs several materials, and other machines exactly one.')
     }
     reportRepeats([...at, 'readings'], item.readings)
     reportRepeats([...at, 'faults'], item.faults)
@@ -295,15 +351,22 @@ function checkLine(line: Draft, context: z.RefinementCtx) {
           'A drift needs a reading with a safety limit on that side.',
         )
       }
-      if (!item.defects.some((defect) => defect.id === trouble.defect)) {
-        problem([...at, 'faults', faultIndex, 'defect'], 'The machine has no such defect.')
+      const finder = line.machines.findIndex(({ defects }) =>
+        defects.some((defect) => defect.id === trouble.defect),
+      )
+      const later = finder > index && line.machines[finder]?.kind === 'inspection'
+      if (finder !== index && !later) {
+        problem(
+          [...at, 'faults', faultIndex, 'defect'],
+          'Neither this machine nor an inspection after it has this defect.',
+        )
       }
     })
   })
 
   line.buffers.forEach((item, index) => {
-    const stored = line.materials[index + 1]
-    if (item.material !== stored?.id) {
+    const stored = line.materials.find((stuff) => stuff.id === item.material)
+    if (!stored || line.machines[index]?.makes.material !== item.material) {
       problem(['buffers', index, 'material'], 'It must hold the material made just before it.')
       return
     }
@@ -312,7 +375,9 @@ function checkLine(line: Draft, context: z.RefinementCtx) {
     }
     const oneCycle = Math.max(
       line.machines[index]?.makes.pieces ?? 0,
-      line.machines[index + 1]?.takes.pieces ?? 0,
+      ...line.machines.flatMap(({ takes }) =>
+        takes.filter(({ material: taken }) => taken === item.material).map(({ pieces }) => pieces),
+      ),
     )
     if (item.restart * stored.pieces < oneCycle) {
       problem(['buffers', index, 'restart'], 'It must be enough for at least one cycle.')

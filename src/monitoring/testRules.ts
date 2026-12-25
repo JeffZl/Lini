@@ -5,8 +5,12 @@ const hour = 3600
 
 /** A line of three machines with easy numbers, open all day in shifts of eight hours. */
 export const testRules = (changes: Partial<Rules> = {}): Rules => ({
-  machines: ['a', 'b', 'c'].map((id) => ({
+  machines: ['a', 'b', 'c'].map((id, row) => ({
     id,
+    before: row > 0 ? [row - 1] : [],
+    after: row < 2 ? row + 1 : null,
+    inWork: 0,
+    stations: 1,
     readings: [{ id: 'heat', normal: 100, warnLow: -Infinity, warnHigh: 110, warmUpMinutes: 1 }],
     defects: [`${id}Bent`],
     serviceEvery: 100 * hour,
@@ -19,12 +23,14 @@ export const testRules = (changes: Partial<Rules> = {}): Rules => ({
     rejectShare: 0.05,
     rejectMinutes: 5,
     calmMinutes: 3,
+    stationMinutes: 4,
   },
   products: [
     { id: 'red', margin: 10 },
     { id: 'blue', margin: 20 },
   ],
   reasons: ['other'],
+  sources: [0],
   bottleneck: 0,
   // One a second.
   fullSpeed: 1,
@@ -58,6 +64,8 @@ export function testSignal(
       rejected: 0,
       defects: [own.rejected ?? 0],
       work: null,
+      stationsOut: 0,
+      withoutOperator: 0,
       readings: [100],
       product: 'red',
       ...own,

@@ -2,6 +2,12 @@ import type { Order } from '@/model/desk'
 import type { LineSignal } from '@/model/signals'
 import type { Rules } from './rules'
 
+/** What a machine at the start of the line should make from now on. */
+export interface NextProduct {
+  row: number
+  product: string | null
+}
+
 /** Orders of one product that go down the line together. */
 interface Batch {
   /** Null while there is nothing to make. */
@@ -47,19 +53,15 @@ export function createOrderBook(rules: Rules, seed: number, time: number): Order
     shiftStart: rules.shiftAt(time).start,
   }
   topUp(book, rules, time)
-  startNext(book, rules, time, [])
+  planNext(book, rules, time)
   const first = book.batches[0]
   // Whatever is in the buffers already belongs to the first product.
   if (first) first.from = rules.machines.map((_, row) => -(rules.startLevels[row] ?? 0))
   return book
 }
 
-/** Call once for every simulated minute. Answers with the product to make next, if it changes. */
-export function observeOrders(
-  book: OrderBook,
-  rules: Rules,
-  signal: LineSignal,
-): string | null | undefined {
+/** Call once for every simulated minute. Answers with the products to make next, where they change. */
+export function observeOrders(book: OrderBook, rules: Rules, signal: LineSignal): NextProduct[] {
   const time = signal.time + 1
   deliver(book, signal, time)
   if (rules.isPlanned(signal.time)) {
@@ -67,7 +69,7 @@ export function observeOrders(
     book.recent = [...book.recent, last - book.counted].slice(-recentMinutes)
   }
   book.counted = signal.machines.at(-1)?.good ?? 0
-  followMaterial(book, signal, time)
+  followMaterial(book, rules, signal, time)
 
   const shiftStart = rules.shiftAt(time).start
   if (shiftStart !== book.shiftStart) {
@@ -76,31 +78,64 @@ export function observeOrders(
   }
   book.orders = book.orders.filter(({ closedAt }) => closedAt === null || closedAt > time - keepFor)
 
-  const newest = book.batches.at(-1)
-  if (!newest) return undefined
-  const wanted = ordersOf(book, newest).reduce((sum, { quantity }) => sum + quantity, 0)
-  if (newest.productId !== null && expectedUnits(newest, rules, signal) < wanted * allowance) {
-    return undefined
-  }
-  return startNext(
-    book,
-    rules,
-    time,
-    signal.machines.map(({ good }) => good),
-  )
+  return rules.sources.flatMap((row) => supply(book, rules, signal, row, time) ?? [])
 }
 
-/** Finished units of a batch: those that are ready, and those still on their way. */
-function expectedUnits(batch: Batch, rules: Rules, { machines, buffers }: LineSignal): number {
-  return machines.reduce((sum, { good }, row) => {
+/** Lets a branch begin the next batch once enough of this one is made or on its way. */
+function supply(
+  book: OrderBook,
+  rules: Rules,
+  signal: LineSignal,
+  row: number,
+  time: number,
+): NextProduct | undefined {
+  const current = book.batches.findLastIndex(({ from }) => typeof from[row] === 'number')
+  const batch = book.batches[current]
+  if (!batch) return undefined
+  const ordered = ordersOf(book, batch).reduce((sum, { quantity }) => sum + quantity, 0)
+  const next = book.batches[current + 1]
+  // A branch that went on to the next product may have made too little. More parts from
+  // the others would never find a counterpart.
+  const wanted = rules.sources
+    .filter((other) => typeof next?.from[other] === 'number')
+    .reduce(
+      (least, other) => Math.min(least, expectedUnits(batch, rules, signal, other, next)),
+      ordered * allowance,
+    )
+  if (batch.productId !== null && expectedUnits(batch, rules, signal, row) < wanted)
+    return undefined
+  if (current === book.batches.length - 1) planNext(book, rules, time)
+  const following = book.batches[current + 1]
+  if (!following) return undefined
+  following.from[row] = signal.machines[row]?.good ?? 0
+  return { row, product: following.productId }
+}
+
+/** Finished units of a batch that one branch is good for: ready, or still on their way. */
+function expectedUnits(
+  batch: Batch,
+  rules: Rules,
+  { machines, buffers }: LineSignal,
+  source: number,
+  next?: Batch,
+): number {
+  let units = 0
+  for (let row: number | null = source; row !== null; row = rules.machines[row]?.after ?? null) {
     const from = batch.from[row]
-    if (from === null || from === undefined) return sum
+    if (from === null || from === undefined) continue
     // Pieces taken out by hand may belong to the batch before.
-    const made = Math.max(0, good - from)
+    const good = machines[row]?.good ?? 0
+    /** What it already made of the next product, which waits behind the rest. */
+    const newer = Math.max(0, good - (next?.from[row] ?? good))
+    const made = Math.max(0, good - from - newer)
     const level = buffers[row]
-    const waiting = level === undefined ? made : Math.min(level, made)
-    return sum + waiting * (rules.machines[row]?.unitsPerPiece ?? 0)
-  }, 0)
+    const waiting = level === undefined ? made : Math.min(Math.max(0, level - newer), made)
+    const { state } = machines[row] ?? {}
+    const { inWork = 0, unitsPerPiece = 0 } = rules.machines[row] ?? {}
+    const working = newer === 0 && (state === 'running' || state === 'blocked') ? inWork : 0
+    units += (waiting + working) * unitsPerPiece
+  }
+  return units
 }
 
 const ordersOf = (book: OrderBook, batch: Batch) =>
@@ -128,8 +163,9 @@ function close(order: Order, time: number) {
 }
 
 /** Notes which machines have moved on to the next batch. */
-function followMaterial(book: OrderBook, { machines }: LineSignal, time: number) {
+function followMaterial(book: OrderBook, rules: Rules, { machines }: LineSignal, time: number) {
   machines.forEach(({ product, good }, row) => {
+    if (rules.sources.includes(row)) return
     const current = book.batches.findLastIndex(({ from }) => typeof from[row] === 'number')
     const next = book.batches.findIndex(
       ({ productId }, index) => index > current && productId === product,
@@ -149,12 +185,8 @@ function followMaterial(book: OrderBook, { machines }: LineSignal, time: number)
   }
 }
 
-function startNext(
-  book: OrderBook,
-  rules: Rules,
-  time: number,
-  counters: number[],
-): string | null | undefined {
+/** Adds the next order to the newest batch, or begins a new one when the product changes. */
+function planNext(book: OrderBook, rules: Rules, time: number) {
   const order = book.orders.find(({ state }) => state === 'waiting')
   const productId = order?.productId ?? null
   if (order) {
@@ -164,14 +196,13 @@ function startNext(
   const newest = book.batches.at(-1)
   if (newest?.productId === productId) {
     if (order) newest.orderIds.push(order.id)
-    return undefined
+    return
   }
   book.batches.push({
     productId,
     orderIds: order ? [order.id] : [],
-    from: rules.machines.map((_, row) => (row === 0 ? (counters[0] ?? null) : null)),
+    from: rules.machines.map(() => null),
   })
-  return productId
 }
 
 /* The queue */

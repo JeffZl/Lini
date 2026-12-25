@@ -34,6 +34,7 @@ const commandSchema = z.discriminatedUnion('type', [
   z.strictObject({ type: z.literal('stop'), machineId: id }),
   z.strictObject({ type: z.literal('start'), machineId: id }),
   z.strictObject({ type: z.literal('repair'), machineId: id }),
+  z.strictObject({ type: z.literal('staff'), machineId: id }),
   z.strictObject({ type: z.literal('maintain'), machineId: id }),
   z.strictObject({
     type: z.literal('reject'),
@@ -136,6 +137,12 @@ const machineSnapshotSchema = z.strictObject({
   /** What is being done to it, and when that is finished. */
   work: z.enum(workKinds).nullable(),
   workDoneAt: time.nullable(),
+  /** Stations side by side that stand still, and those among them without an operator. */
+  stationsOut: count,
+  withoutOperator: count,
+  /** Those that nobody is working on yet. */
+  stationsToRepair: count,
+  stationsToStaff: count,
   /** What it is set to make, or null when there is nothing to make. */
   product: id.nullable(),
 })

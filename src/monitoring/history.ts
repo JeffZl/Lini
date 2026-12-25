@@ -1,6 +1,7 @@
 import type { Chain, MachineHistory, Segment } from '@/model/history'
 import type { StateChange } from '@/model/signals'
 import type { MachineState } from '@/model/state'
+import type { Rules } from './rules'
 
 /** Every state of every machine, and what caused each stop. */
 export interface StopHistory {
@@ -38,7 +39,11 @@ export const createHistory = (
 })
 
 /** Adds state changes, in time order, and works out what caused each stop. */
-export function observeChanges(history: StopHistory, changes: readonly StateChange[]) {
+export function observeChanges(
+  history: StopHistory,
+  rules: Rules,
+  changes: readonly StateChange[],
+) {
   let index = 0
   while (index < changes.length) {
     const time = changes[index]?.time ?? 0
@@ -46,14 +51,14 @@ export function observeChanges(history: StopHistory, changes: readonly StateChan
     for (let change = changes[index]; change?.time === time; change = changes[++index]) {
       sameSecond.push(change)
     }
-    observeSecond(history, time, sameSecond)
+    observeSecond(history, rules, time, sameSecond)
   }
   forget(history, changes.at(-1)?.time ?? 0)
 }
 
 const isStop = (state: MachineState) => state !== 'running' && state !== 'idle'
 
-function observeSecond(history: StopHistory, time: number, changes: StateChange[]) {
+function observeSecond(history: StopHistory, rules: Rules, time: number, changes: StateChange[]) {
   const opened: { row: number; segment: Segment; earlier: Segment | undefined }[] = []
   for (const { machineId, to, product, changeover, service } of changes) {
     const row = history.machines.findIndex((machine) => machine.machineId === machineId)
@@ -95,8 +100,14 @@ function observeSecond(history: StopHistory, time: number, changes: StateChange[
   // A product change moves down the line, so each machine follows the one before it.
   for (const { row, segment } of opened) {
     if (!segment.chainId && segment.changeover) {
-      const lead = history.machines[row - 1]?.segments.findLast(({ changeover }) => changeover)
-      if (lead?.product === segment.product) segment.chainId = lead.chainId
+      const before = rules.machines[row]?.before ?? []
+      // Branches begin with a new product one by one, but it is the same change.
+      const leaders = before.length > 0 ? before : rules.sources.filter((other) => other !== row)
+      for (const other of leaders) {
+        const lead = history.machines[other]?.segments.findLast(({ changeover }) => changeover)
+        const recent = before.length > 0 || (lead && time - lead.start < memory)
+        if (recent && lead?.product === segment.product) segment.chainId ??= lead.chainId
+      }
     }
   }
 
@@ -110,7 +121,7 @@ function observeSecond(history: StopHistory, time: number, changes: StateChange[
   // Nearest to the cause first: starved down the line, blocked up the line.
   waiting.sort((a, b) => (a.segment.state === 'starved' ? a.row - b.row : b.row - a.row))
   for (const { row, segment } of waiting) {
-    segment.chainId = findCause(history, row, segment, time)?.chainId ?? null
+    segment.chainId = findCause(history, rules, row, segment, time)?.chainId ?? null
     if (!segment.chainId) startChain(history, segment)
   }
 }
@@ -121,27 +132,52 @@ function startChain(history: StopHistory, segment: Segment) {
 }
 
 /**
- * A starved machine looks up the line and a blocked one looks down it, to the
- * nearest machine that is stopped or was until recently.
+ * A starved machine looks up the line and a blocked one looks down it, to the nearest
+ * machine that is stopped or was until recently. Where branches meet it looks up all of them.
  */
 function findCause(
   history: StopHistory,
+  rules: Rules,
   row: number,
   segment: Segment,
   time: number,
 ): Segment | undefined {
-  const step = segment.state === 'starved' ? -1 : 1
-  for (let next = row + step; history.machines[next]; next += step) {
-    const segments = history.machines[next]?.segments ?? []
-    for (let index = segments.length - 1; index >= 0; index--) {
-      const candidate = segments[index]
-      if (!candidate || (candidate.end !== null && candidate.end < time - memory)) break
-      const passesOn =
-        candidate.state === 'down' ||
-        candidate.state === 'setup' ||
-        candidate.state === segment.state
-      if (passesOn && candidate.chainId) return candidate
-    }
+  const upwards = segment.state === 'starved'
+  const next = (from: number): number[] => {
+    const { before = [], after = null } = rules.machines[from] ?? {}
+    return upwards ? before : after === null ? [] : [after]
+  }
+  for (let rows = next(row); rows.length > 0; rows = rows.flatMap(next)) {
+    const found = rows.flatMap((other) => {
+      // One missing part stops an assembly, which then holds up the other branches.
+      const missesPart = !upwards && (rules.machines[other]?.before.length ?? 0) > 1
+      return lastPassingOn(history, other, time, segment.state, missesPart) ?? []
+    })
+    // A stop that is still going on is a better answer than one that is over.
+    const cause = found.sort((a, b) => (b.end ?? Infinity) - (a.end ?? Infinity))[0]
+    if (cause) return cause
+  }
+  return undefined
+}
+
+/** The last stop of a machine that can make its neighbours wait in this way. */
+function lastPassingOn(
+  history: StopHistory,
+  row: number,
+  time: number,
+  waiting: MachineState,
+  missesPart: boolean,
+): Segment | undefined {
+  const segments = history.machines[row]?.segments ?? []
+  for (let index = segments.length - 1; index >= 0; index--) {
+    const { state, end, chainId } = segments[index] ?? {}
+    if (!state || (typeof end === 'number' && end < time - memory)) return undefined
+    const passesOn =
+      state === 'down' ||
+      state === 'setup' ||
+      state === waiting ||
+      (missesPart && state === 'starved')
+    if (passesOn && chainId) return segments[index]
   }
   return undefined
 }

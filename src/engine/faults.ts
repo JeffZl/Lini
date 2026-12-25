@@ -1,6 +1,7 @@
 import { at, type LineFault, type LineMachine } from './line'
 import { next, waitingTime, type Stream } from './random'
 import type { MachineRun } from './run'
+import { stopStation } from './stations'
 
 export interface FaultRun {
   /**
@@ -36,8 +37,9 @@ export function tickFaults(machine: LineMachine, own: MachineRun, made: number) 
   own.wear++
 
   for (let index = 0; index < machine.faults.length; index++) {
-    const fault = at(machine.faults, index)
-    const progress = at(own.faults, index)
+    const fault = machine.faults[index]
+    const progress = own.faults[index]
+    if (!fault || !progress) continue
     if (progress.active && fault.kind === 'drift') {
       const speed = fault.perSecond * (progress.hurried ? hurriedFactor : 1)
       progress.drift += speed * (0.5 + next(own.luck.faults))
@@ -47,7 +49,10 @@ export function tickFaults(machine: LineMachine, own: MachineRun, made: number) 
     progress.left -= fault.kind === 'supply' ? made : aging
     if (progress.left > 0) continue
     if (fault.kind === 'drift') progress.active = true
-    else breakDown(own, index)
+    else if (stopsStation(fault)) {
+      stopStation(machine, own, index)
+      own.faults[index] = newFault(fault, own.luck.faults)
+    } else breakDown(own, index)
   }
 }
 
@@ -69,18 +74,22 @@ export function breakDown(own: MachineRun, faultIndex: number) {
 }
 
 /** Extra rejects from a drift. They climb slowly at first and steeply near the limit. */
-function extraRejects(machine: LineMachine, own: MachineRun, index: number): number {
-  const fault = at(machine.faults, index)
-  if (fault.kind !== 'drift' || !at(own.faults, index).active) return 0
-  const nearness = Math.min(1, at(own.faults, index).drift / fault.distance)
+export function extraRejects(machine: LineMachine, own: MachineRun, index: number): number {
+  const progress = own.faults[index]
+  const fault = machine.faults[index]
+  if (!progress?.active || fault?.kind !== 'drift') return 0
+  const nearness = Math.min(1, progress.drift / fault.distance)
   return fault.template.rejectsAtLimit * nearness * nearness
 }
 
+/** Whether a fault only stops one station, while the others go on. */
+export const stopsStation = (fault: LineFault) =>
+  fault.kind === 'sudden' && fault.template.stops === 'station'
+
 export function rejectShareNow(machine: LineMachine, own: MachineRun, most = 1): number {
   let share = machine.template.rejectShare
-  for (let index = 0; index < machine.faults.length; index++) {
-    share += extraRejects(machine, own, index)
-  }
+  // Mistakes that are found later still count as good here.
+  for (const { fault } of machine.spoilers) share += extraRejects(machine, own, fault)
   return Math.min(most, share)
 }
 
@@ -88,22 +97,27 @@ export function rejectShareNow(machine: LineMachine, own: MachineRun, most = 1):
  * Says what is wrong with new rejects, so that over time each defect gets its fair part.
  * Continuous machines come here almost every second, so it is written for speed.
  */
-export function nameRejects(machine: LineMachine, own: MachineRun, rejected: number) {
-  const { defectShares, faults, template } = machine
+export function nameRejects(
+  machine: LineMachine,
+  own: MachineRun,
+  rejected: number,
+  made: number,
+  caught?: readonly number[],
+) {
+  const { defectShares, spoilers, template } = machine
   const { defects, defectDebt } = own
-  const all = rejectShareNow(machine, own, Infinity)
+  let all = rejectShareNow(machine, own, Infinity)
+  if (caught) for (const pieces of caught) all += pieces / made
   let left = rejected
   for (let defect = 0; defect < defectShares.length; defect++) {
-    let share = at(defectShares, defect) * template.rejectShare
-    for (let index = 0; index < faults.length; index++) {
-      const fault = at(faults, index)
-      if (fault.kind === 'drift' && fault.defectIndex === defect) {
-        share += extraRejects(machine, own, index)
-      }
+    let share = (defectShares[defect] ?? 0) * template.rejectShare
+    if (caught) share += at(caught, defect) / made
+    for (const spoiler of spoilers) {
+      if (spoiler.defect === defect) share += extraRejects(machine, own, spoiler.fault)
     }
-    const debt = at(defectDebt, defect) + (rejected * share) / all
+    const debt = (defectDebt[defect] ?? 0) + (all > 0 ? (rejected * share) / all : 0)
     const whole = Math.min(left, Math.max(0, Math.floor(debt)))
-    defects[defect] = at(defects, defect) + whole
+    if (whole > 0) defects[defect] = (defects[defect] ?? 0) + whole
     defectDebt[defect] = debt - whole
     left -= whole
   }

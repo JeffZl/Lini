@@ -54,11 +54,11 @@ export function createMonitor(
   }
 }
 
-export const observe = (monitor: Monitor, changes: readonly StateChange[]) => {
-  observeChanges(monitor.history, changes)
+export const observe = (monitor: Monitor, rules: Rules, changes: readonly StateChange[]) => {
+  observeChanges(monitor.history, rules, changes)
 }
 
-/** Call once for every simulated minute. Answers with the product to make next, if it changes. */
+/** Call once for every simulated minute. Answers with the products to make next, where they change. */
 export function observeMinute(monitor: Monitor, rules: Rules, signal: LineSignal) {
   const start = rules.shiftAt(signal.time + 1).start
   if (start !== monitor.shift.start) {

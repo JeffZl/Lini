@@ -27,6 +27,7 @@ const symptomSchema = z.discriminatedUnion('kind', [
   }),
   z.strictObject({ kind: z.literal('rejects'), share: count }),
   z.strictObject({ kind: z.literal('stopped'), state }),
+  z.strictObject({ kind: z.literal('stations'), out: number, of: number }),
 ]) satisfies z.ZodType<Symptom>
 
 export const alarmSchema = z.strictObject({

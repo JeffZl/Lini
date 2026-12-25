@@ -8,6 +8,7 @@ import { NativeSelect } from '@/components/ui/native-select'
 import type { RunData } from '@/features/run/RunPage'
 import { useAct } from '@/features/run/useRun'
 import { useMessage } from '@/lib/useMessage'
+import { outputOf } from '@/templates'
 
 /** An operator found bad products that the machine did not notice. */
 export function RecordRejects({
@@ -30,7 +31,7 @@ export function RecordRejects({
   const [chosen, setChosen] = useState('')
   const defectId = defects.some(({ id }) => id === chosen) ? chosen : (defects[0]?.id ?? '')
   const [amount, setAmount] = useState('1')
-  const material = template.materials[row + 1]
+  const material = outputOf(template, row)
 
   const save = async () => {
     const pieces = Math.round(Number(amount) * (material?.pieces ?? 1))

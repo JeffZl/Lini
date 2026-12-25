@@ -37,7 +37,6 @@
       "savedAt": "Tersimpan pada {{day}}, {{time}}",
       "start": "Mulai pabrik",
       "startOver": "Mulai dari awal",
-      "soon": "Segera hadir",
       "previewCaption": "Satu sif dengan beberapa masalah. Warna berarti mesin berhenti."
     },
     "floor": {
@@ -300,19 +299,236 @@
     },
     "food": {
       "name": "Biskuit",
-      "about": "Adonan dicampur, dicetak, dipanggang, didinginkan, lalu dikemas."
+      "about": "Adonan dicampur per takaran, dibentuk, dipanggang, didinginkan, lalu dikemas. Suhu oven menentukan mutunya.",
+      "material": {
+        "ingredients": "Bahan",
+        "dough": "Adonan",
+        "formed": "Biskuit mentah",
+        "baked": "Biskuit panas",
+        "cooled": "Biskuit dingin",
+        "packs": "Bungkus biskuit"
+      },
+      "machine": {
+        "mixer": "Pencampur",
+        "former": "Pembentuk",
+        "oven": "Oven",
+        "cooler": "Pendingin",
+        "wrapper": "Pengemasan"
+      },
+      "reading": {
+        "mixerPower": "Daya",
+        "sheetThickness": "Tebal adonan",
+        "ovenTemperature": "Suhu oven",
+        "exitTemperature": "Suhu keluar",
+        "metalSignal": "Sinyal logam"
+      },
+      "fault": {
+        "stiffDough": "Adonan terlalu keras",
+        "lateBatch": "Takaran terlambat",
+        "thickSheet": "Adonan terlalu tebal",
+        "stickyCutter": "Pemotong lengket",
+        "ovenTooHot": "Oven terlalu panas",
+        "ovenTooCold": "Oven kurang panas",
+        "weakFan": "Kipas melemah",
+        "beltSlips": "Sabuk selip",
+        "metalInPacks": "Logam terdeteksi",
+        "wrapperRunsOut": "Plastik kemasan habis"
+      },
+      "defect": {
+        "lumpyDough": "Adonan menggumpal",
+        "dryDough": "Adonan kering",
+        "misshapen": "Bentuk tidak rata",
+        "tornSheet": "Adonan sobek",
+        "burnt": "Gosong",
+        "underbaked": "Kurang matang",
+        "broken": "Patah",
+        "softBiscuit": "Lembek",
+        "metalFound": "Mengandung logam",
+        "wrongWeight": "Berat tidak sesuai"
+      },
+      "product": {
+        "butter": "Biskuit mentega",
+        "coconut": "Biskuit kelapa",
+        "chocolate": "Biskuit cokelat"
+      }
     },
     "garment": {
       "name": "Garmen",
-      "about": "Kain dipotong, dijahit di beberapa stasiun, dirapikan, diperiksa, lalu dikemas."
+      "about": "Kain dipotong, dijahit di 12 stasiun, dirapikan, diperiksa, lalu dikemas. Satu stasiun kosong hanya memperlambat lini.",
+      "material": {
+        "fabric": "Kain",
+        "cutPieces": "Potongan kain",
+        "sewn": "Kaus terjahit",
+        "finished": "Kaus rapi",
+        "approved": "Kaus lolos periksa",
+        "packed": "Kaus terkemas"
+      },
+      "machine": {
+        "cutter": "Potong kain",
+        "sewing": "Jahit",
+        "finisher": "Setrika",
+        "inspector": "Pemeriksaan",
+        "bagger": "Pengemasan"
+      },
+      "reading": {
+        "bladePower": "Daya pisau",
+        "threadTension": "Tegangan benang",
+        "ironTemperature": "Suhu setrika",
+        "tableLight": "Terang meja",
+        "bagSeal": "Suhu segel"
+      },
+      "fault": {
+        "dullKnife": "Pisau tumpul",
+        "fabricFold": "Kain terlipat",
+        "needleBreaks": "Jarum patah",
+        "missingOperator": "Operator tidak ada",
+        "looseThread": "Benang kendur",
+        "compressorFails": "Kompresor mati",
+        "ironTooHot": "Setrika terlalu panas",
+        "steamLeak": "Uap bocor",
+        "dimLight": "Lampu meja redup",
+        "sizeMix": "Ukuran tercampur",
+        "bagsRunOut": "Kantong habis",
+        "baggerJam": "Mesin kemas macet"
+      },
+      "defect": {
+        "unevenCut": "Potongan tidak rata",
+        "fabricHole": "Kain berlubang",
+        "tornFabric": "Kain sobek",
+        "oilStain": "Noda oli",
+        "scorched": "Gosong setrika",
+        "shinyFabric": "Kain mengilap",
+        "looseStitch": "Jahitan longgar",
+        "wrongSize": "Ukuran salah",
+        "stain": "Noda",
+        "tornBag": "Kantong sobek",
+        "wrongLabel": "Label salah"
+      },
+      "product": {
+        "plainShirt": "Kaus polos",
+        "longSleeve": "Kaus lengan panjang",
+        "printShirt": "Kaus bergambar"
+      }
     },
     "furniture": {
       "name": "Furnitur",
-      "about": "Daun meja dan kaki dibuat terpisah, lalu bertemu saat dirakit."
+      "about": "Daun meja dan kaki dibuat di dua cabang, lalu bertemu di perakitan. Bila satu cabang berhenti, cabang lain ikut menunggu.",
+      "material": {
+        "boards": "Papan kayu",
+        "cutTops": "Daun terpotong",
+        "sandedTops": "Daun halus",
+        "paintedTops": "Daun bercat",
+        "timber": "Balok kayu",
+        "cutLegs": "Kaki terpotong",
+        "drilledLegs": "Kaki berlubang",
+        "tables": "Meja",
+        "packedTables": "Meja terkemas"
+      },
+      "machine": {
+        "topSaw": "Potong daun",
+        "sander": "Amplas",
+        "painter": "Cat",
+        "legSaw": "Potong kaki",
+        "driller": "Bor",
+        "assembler": "Perakitan",
+        "wrapper": "Pengemasan"
+      },
+      "reading": {
+        "sawPower": "Daya gergaji",
+        "dustPressure": "Isapan debu",
+        "paintPressure": "Tekanan cat",
+        "legSawPower": "Daya gergaji",
+        "drillPower": "Daya bor",
+        "screwTorque": "Torsi sekrup",
+        "wrapForce": "Gaya tarik"
+      },
+      "fault": {
+        "dullBlade": "Pisau tumpul",
+        "boardStuck": "Papan tersangkut",
+        "fullFilter": "Filter debu penuh",
+        "beltTears": "Sabuk amplas sobek",
+        "paintDefects": "Cat cacat",
+        "paintRunsOut": "Cat habis",
+        "dullLegBlade": "Pisau kaki tumpul",
+        "beamStuck": "Balok tersangkut",
+        "bluntDrill": "Mata bor tumpul",
+        "drillBreaks": "Mata bor patah",
+        "looseScrews": "Sekrup kendur",
+        "screwsRunOut": "Sekrup habis",
+        "boxesRunOut": "Kardus habis",
+        "wrapperJam": "Mesin kemas macet"
+      },
+      "defect": {
+        "chippedEdge": "Tepi gompal",
+        "wrongLength": "Panjang salah",
+        "sandedThrough": "Amplas terlalu dalam",
+        "scratches": "Goresan",
+        "paintRuns": "Cat meleleh",
+        "dustInPaint": "Debu pada cat",
+        "splitLeg": "Kaki retak",
+        "shortLeg": "Kaki terlalu pendek",
+        "crookedHole": "Lubang miring",
+        "wobbly": "Meja goyang",
+        "dented": "Penyok",
+        "crushedCorner": "Sudut penyok"
+      },
+      "product": {
+        "sideTable": "Meja kecil",
+        "desk": "Meja kerja",
+        "diningTable": "Meja makan"
+      }
     },
     "electronics": {
       "name": "Elektronik",
-      "about": "Komponen dipasang, disolder, diperiksa, diuji, lalu dikemas."
+      "about": "Komponen dipasang, disolder, diperiksa, diuji, lalu dikemas. Kesalahan di awal lini baru ketahuan di pemeriksaan.",
+      "material": {
+        "bare": "Papan kosong",
+        "placed": "Papan terpasang",
+        "soldered": "Papan tersolder",
+        "inspected": "Papan diperiksa",
+        "tested": "Papan lulus uji",
+        "packed": "Papan dikemas"
+      },
+      "machine": {
+        "placer": "Pasang komponen",
+        "solderer": "Solder",
+        "camera": "Pemeriksaan",
+        "tester": "Pengujian",
+        "trayer": "Pengemasan"
+      },
+      "reading": {
+        "vacuum": "Daya isap",
+        "solderTemperature": "Suhu solder",
+        "brightness": "Terang lampu",
+        "resistance": "Hambatan pin",
+        "grip": "Tekanan udara"
+      },
+      "fault": {
+        "cloggedNozzle": "Nosel tersumbat",
+        "reelRunsOut": "Gulungan komponen habis",
+        "boardJam": "Papan tersangkut",
+        "coldOven": "Oven solder kurang panas",
+        "conveyorJam": "Konveyor macet",
+        "dimLamp": "Lampu kamera redup",
+        "wornPins": "Pin uji aus",
+        "testerDown": "Alat uji mati",
+        "traysRunOut": "Baki habis",
+        "gripperJam": "Penjepit macet"
+      },
+      "defect": {
+        "bentBoard": "Papan melengkung",
+        "scorchedBoard": "Papan gosong",
+        "badSolder": "Solder buruk",
+        "wrongComponent": "Komponen salah",
+        "shortCircuit": "Hubungan singkat",
+        "noContact": "Tidak tersambung",
+        "scratchedBoard": "Papan tergores"
+      },
+      "product": {
+        "lamp": "Papan lampu LED",
+        "charger": "Papan pengisi daya",
+        "sensor": "Papan sensor"
+      }
     }
   },
   "shift": {
@@ -338,7 +554,23 @@
     "cartonsPerHour": "karton/jam",
     "bar": "bar",
     "millilitre": "ml",
-    "newtonMetre": "Nm"
+    "newtonMetre": "Nm",
+    "board": "papan",
+    "boardsPerHour": "papan/jam",
+    "kilopascal": "kPa",
+    "percent": "%",
+    "milliohm": "mΩ",
+    "millimetre": "mm",
+    "metre": "m",
+    "piece": "buah",
+    "piecesPerHour": "buah/jam",
+    "centinewton": "cN",
+    "lux": "lx",
+    "sheet": "lembar",
+    "beam": "balok",
+    "pascal": "Pa",
+    "table": "meja",
+    "tablesPerHour": "meja/jam"
   },
   "run": {
     "clock": "Waktu simulasi",
@@ -359,7 +591,8 @@
       "idle": "Lini tidak dijadwalkan berjalan",
       "stopped": "Mesin berhenti: {{count}}. Penyebab: {{cause}}",
       "developing": "Simulasi: masalah mulai berkembang di {{machine}} ({{fault}})",
-      "service": "Perawatan di {{machine}}"
+      "service": "Perawatan di {{machine}}",
+      "stations": "{{machine}}: {{out}} dari {{all}} stasiun berhenti"
     },
     "none": {
       "title": "Belum ada pabrik yang berjalan",
@@ -394,7 +627,12 @@
     "inspect": "Periksa dan perbaiki",
     "repairing": "Sedang diperbaiki, selesai sekitar {{time}}",
     "servicing": "Sedang dirawat, selesai sekitar {{time}}",
-    "nextService": "Perawatan berikutnya"
+    "nextService": "Perawatan berikutnya",
+    "stations": "Stasiun bekerja",
+    "stationsOf": "{{working}} dari {{all}}",
+    "fixStations": "Perbaiki stasiun",
+    "staff": "Panggil pengganti",
+    "stationsBusy": "Stasiun sedang ditangani."
   },
   "simulator": {
     "title": "Panel simulator",
@@ -428,7 +666,8 @@
     "cancelOrder": "Pesanan {{id}} dibatalkan",
     "setTarget": "Target sif diubah menjadi {{amount}}",
     "maintain": "Perawatan {{machine}} dimulai",
-    "reject": "{{machine}}: {{amount}} ditolak, {{defect}}"
+    "reject": "{{machine}}: {{amount}} ditolak, {{defect}}",
+    "staff": "Pengganti dipanggil ke {{machine}}"
   },
   "refusal": {
     "unknownMachine": "Mesin ini tidak dikenal.",
@@ -460,7 +699,8 @@
     "cannotMove": "Pesanan ini tidak bisa dipindah lagi.",
     "unknownDefect": "Cacat ini tidak dikenal.",
     "invalidPieces": "Isi jumlah yang lebih dari nol.",
-    "notEnoughPieces": "Penyangga setelah mesin ini tidak berisi sebanyak itu."
+    "notEnoughPieces": "Penyangga setelah mesin ini tidak berisi sebanyak itu.",
+    "nobodyMissing": "Tidak ada operator yang kurang di mesin ini."
   },
   "reason": {
     "powerCut": "Listrik padam",
@@ -508,14 +748,16 @@
     "title": {
       "stopped": "{{machine}} berhenti",
       "rejects": "{{machine}}: terlalu banyak ditolak",
-      "reading": "{{machine}}: {{reading}} di luar batas"
+      "reading": "{{machine}}: {{reading}} di luar batas",
+      "stations": "{{machine}}: stasiun berhenti"
     },
     "symptom": {
       "stopped": "Mesin berhenti sendiri.",
       "starved": "Tidak ada bahan yang masuk.",
       "rejects": "{{share}} hasilnya ditolak.",
       "high": "{{reading}} mencapai {{value}}, batas peringatan {{limit}}.",
-      "low": "{{reading}} turun ke {{value}}, batas peringatan {{limit}}."
+      "low": "{{reading}} turun ke {{value}}, batas peringatan {{limit}}.",
+      "stations": "{{out}} dari {{all}} stasiun berhenti, sehingga mesin lebih lambat."
     },
     "affected": "Ikut berhenti:",
     "since": "Sejak {{time}}, sudah {{length}}.",

@@ -11,8 +11,6 @@ import { useRun } from '@/features/run/useRun'
 import { useFormat } from '@/lib/useFormat'
 import { useMessage } from '@/lib/useMessage'
 import { templates } from '@/templates'
-import { upcoming } from '@/templates/upcoming'
-import { LineSketch } from './LineSketch'
 
 export function StartPage() {
   const { t } = useTranslation()
@@ -116,22 +114,6 @@ export function StartPage() {
           </section>
         )
       })}
-
-      <section>
-        <h2 className="mb-2 text-lg font-semibold">{t('pages.start.soon')}</h2>
-        <ul className="divide-y border-y">
-          {upcoming.map(({ id, steps }) => (
-            <li
-              key={id}
-              className="grid items-center gap-x-6 gap-y-1 py-3 md:grid-cols-[12rem_minmax(0,1fr)_10rem]"
-            >
-              <span className="text-base font-medium">{message(`factory.${id}.name`)}</span>
-              <span className="text-muted-foreground">{message(`factory.${id}.about`)}</span>
-              <LineSketch steps={steps} />
-            </li>
-          ))}
-        </ul>
-      </section>
     </div>
   )
 }

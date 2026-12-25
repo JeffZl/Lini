@@ -29,7 +29,7 @@ export const drinks: Template = {
       id: 'washer',
       name: 'factory.drinks.machine.washer',
       kind: 'discrete',
-      takes: { material: 'empty', pieces: 1 },
+      takes: [{ material: 'empty', pieces: 1 }],
       makes: { material: 'clean', pieces: 1 },
       speed: { amount: 235, unit: 'unit.bottlesPerMinute', pieces: 1, per: 'minute' }, // Assumption
       rejectShare: 0.004, // Assumption: chipped or dirty bottles
@@ -80,7 +80,7 @@ export const drinks: Template = {
       id: 'filler',
       name: 'factory.drinks.machine.filler',
       kind: 'discrete',
-      takes: { material: 'clean', pieces: 1 },
+      takes: [{ material: 'clean', pieces: 1 }],
       makes: { material: 'filled', pieces: 1 },
       // Assumption: a small rotary filler. Large ones pass 60,000 bottles an hour.
       speed: { amount: 200, unit: 'unit.bottlesPerMinute', pieces: 1, per: 'minute' },
@@ -156,7 +156,7 @@ export const drinks: Template = {
       id: 'capper',
       name: 'factory.drinks.machine.capper',
       kind: 'discrete',
-      takes: { material: 'filled', pieces: 1 },
+      takes: [{ material: 'filled', pieces: 1 }],
       makes: { material: 'capped', pieces: 1 },
       speed: { amount: 225, unit: 'unit.bottlesPerMinute', pieces: 1, per: 'minute' }, // Assumption
       rejectShare: 0.003, // Assumption
@@ -207,7 +207,7 @@ export const drinks: Template = {
       id: 'labeler',
       name: 'factory.drinks.machine.labeler',
       kind: 'discrete',
-      takes: { material: 'capped', pieces: 1 },
+      takes: [{ material: 'capped', pieces: 1 }],
       makes: { material: 'labeled', pieces: 1 },
       speed: { amount: 235, unit: 'unit.bottlesPerMinute', pieces: 1, per: 'minute' }, // Assumption
       rejectShare: 0.005, // Assumption
@@ -258,7 +258,7 @@ export const drinks: Template = {
       id: 'cartoner',
       name: 'factory.drinks.machine.cartoner',
       kind: 'discrete',
-      takes: { material: 'labeled', pieces: 24 },
+      takes: [{ material: 'labeled', pieces: 24 }],
       makes: { material: 'cartons', pieces: 1 },
       speed: { amount: 600, unit: 'unit.cartonsPerHour', pieces: 1, per: 'hour' }, // Assumption
       rejectShare: 0.002, // Assumption

@@ -1,3 +1,4 @@
+import { spawnSync } from 'node:child_process'
 import { templates } from '@/templates'
 import { pastParts, simulatePast } from '@/worker/past'
 import { findLine } from '@/worker/session'
@@ -15,9 +16,23 @@ const tries = 3
 const limit = 1250
 const today = Date.UTC(2026, 11, 25) / 1000
 
-for (const { id } of templates) {
+// Each factory gets a process of its own, as it gets workers of its own in the browser.
+const [only] = process.argv.slice(2)
+if (!only) {
+  for (const { id } of templates) {
+    const { status } = spawnSync(
+      process.execPath,
+      [...process.execArgv, ...process.argv.slice(1), id],
+      {
+        stdio: 'inherit',
+      },
+    )
+    if (status !== 0) process.exitCode = 1
+  }
+} else {
+  const id = only
   const line = findLine(id)
-  if (!line) continue
+  if (!line) throw new Error(`There is no factory "${id}".`)
   const times = pastParts(today).map((part) => {
     let best = Infinity
     for (let count = 0; count < tries; count++) {

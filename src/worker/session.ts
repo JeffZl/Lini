@@ -1,7 +1,8 @@
 import { execute } from '@/engine/execute'
-import { at, isPlanned, prepareLine, type Line } from '@/engine/line'
+import { at, isPlanned, prepareLine, type Line, type LineMachine } from '@/engine/line'
 import { advance, createRun, createSignal, type Advanced, type Run } from '@/engine/run'
 import { nextPlannedTime, shiftAt } from '@/engine/shifts'
+import { needsOperator } from '@/engine/stations'
 import type { Command } from '@/model/commands'
 import type { DeskAction } from '@/model/desk'
 import type { Report, ReportPeriod, ShiftTotals } from '@/model/report'
@@ -97,12 +98,12 @@ export function step(session: Session, seconds: number): Omit<Advanced, 'run'> {
   let seen = 0
   const { run, changes, breakdowns } = advance(line, session.run, seconds, {
     onMinute: (signal, soFar) => {
-      observe(monitor, soFar.slice(seen))
+      observe(monitor, rules, soFar.slice(seen))
       seen = soFar.length
       return observeMinute(monitor, rules, signal)
     },
   })
-  observe(monitor, changes.slice(seen))
+  observe(monitor, rules, changes.slice(seen))
   session.run = run
   return { changes, breakdowns }
 }
@@ -125,6 +126,7 @@ export const skipIdle = (session: Session) =>
 const commandNeeds: Partial<Record<Command['type'], Permission>> = {
   start: 'operate',
   stop: 'operate',
+  staff: 'operate',
   repair: 'repair',
   maintain: 'repair',
   reject: 'inspect',
@@ -173,6 +175,13 @@ function controlOf(own: Run['machines'][number]): Control {
   return own.stoppedByOperator ? 'stopped' : 'free'
 }
 
+/** Stations that nobody is working on yet. */
+function waitingStations(machine: LineMachine, own: Run['machines'][number]) {
+  const waiting = own.out.filter(({ left }) => left === 0)
+  const toStaff = waiting.filter((station) => needsOperator(machine, station)).length
+  return { stationsToStaff: toStaff, stationsToRepair: waiting.length - toStaff }
+}
+
 export function takeSnapshot(
   { line, run, monitor, speed, paused, role }: Session,
   tab: Pick<Snapshot, 'readOnly' | 'canContinue' | 'saving'>,
@@ -192,7 +201,7 @@ export function takeSnapshot(
     resumesAt: isPlanned(line, time) ? null : nextPlannedTime(line, time),
     powerBackAt: later(run.powerOut),
     materialAt: later(run.materialDelayed),
-    machines: createSignal(run).machines.map((signal, index) => {
+    machines: createSignal(line, run).machines.map((signal, index) => {
       const own = at(run.machines, index)
       return {
         ...signal,
@@ -201,6 +210,7 @@ export function takeSnapshot(
         rejected: signal.rejected - at(monitor.shift.rejected, index),
         control: controlOf(own),
         workDoneAt: later(own.repairLeft),
+        ...waitingStations(at(line.machines, index), own),
       }
     }),
     buffers: run.buffers,
@@ -216,7 +226,7 @@ export function takeHistory({ run, monitor, actions }: Session): History {
   }
 }
 
-export function takeLedger({ run, rules, monitor }: Session): Ledger {
+export function takeLedger({ line, run, rules, monitor }: Session): Ledger {
   const { time } = run
   const { history, alarmBook, orderBook, reasons, shift } = monitor
   const downtime = listDowntime(history, reasons, rules, time)
@@ -248,7 +258,7 @@ export function takeLedger({ run, rules, monitor }: Session): Ledger {
       return { ...order, readyAt, late: order.state !== 'cancelled' && doneAt > order.dueAt }
     }),
     target: orderBook.target,
-    oee: shiftOee(monitor.totals, monitor, rules, createSignal(run)),
+    oee: shiftOee(monitor.totals, monitor, rules, createSignal(line, run)),
     services: listServices(monitor.maintenance, rules),
     works: [...monitor.maintenance.works].reverse(),
     recentSpeed: recentSpeed(orderBook, rules) * 3600,
@@ -257,12 +267,12 @@ export function takeLedger({ run, rules, monitor }: Session): Ledger {
 
 /** The past belongs to the days before the run began. */
 export function takeReport(
-  { run, rules, monitor }: Session,
+  { line, run, rules, monitor }: Session,
   past: readonly ShiftTotals[],
   period: ReportPeriod,
   at: number,
 ): Report | null {
-  const own = listShifts(monitor.totals, monitor, rules, createSignal(run))
+  const own = listShifts(monitor.totals, monitor, rules, createSignal(line, run))
   const report = makeReport([...past, ...own], rules, period, at, run.time)
   if (!report) return null
   const { start, end } = report
@@ -275,12 +285,16 @@ export function takeReport(
   return { ...report, ribbon: period === 'shift' && kept ? ribbon : null }
 }
 
+/** A fault that stops the whole machine at once. */
+export const stopsAtOnce = (fault: MachineTemplate['faults'][number]) =>
+  fault.kind === 'sudden' && fault.stops !== 'station'
+
 /** The machine closest to the middle that can stop at once, so its stop spreads both ways. */
 export function suddenNearMiddle(machines: readonly MachineTemplate[]) {
   const distance = (machine: MachineTemplate) =>
     Math.abs(machines.indexOf(machine) - Math.floor(machines.length / 2))
   return machines
-    .filter(({ faults }) => faults.some(({ kind }) => kind === 'sudden'))
+    .filter(({ faults }) => faults.some(stopsAtOnce))
     .sort((a, b) => distance(a) - distance(b))[0]
 }
 
@@ -291,7 +305,7 @@ export function makePreview(line: Line): Preview {
   const machines = line.template.machines
   const middle = suddenNearMiddle(machines)
   const problems = [
-    { hour: 1.5, machine: middle, fault: middle?.faults.find(({ kind }) => kind === 'sudden') },
+    { hour: 1.5, machine: middle, fault: middle?.faults.find(stopsAtOnce) },
     { hour: 5.5, machine: machines[0], fault: machines[0]?.faults[0] },
   ]
   for (const { hour, machine, fault } of problems) {

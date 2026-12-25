@@ -1,28 +1,31 @@
 import { at, isPlanned, type Line } from '@/engine/line'
+import { outputOf, suppliersOf } from '@/engine/template'
 import { shiftAt, workDoneAt } from '@/engine/shifts'
 import type { Rules } from '@/monitoring/rules'
 
 /** Tells monitoring what an engineer would enter about this factory, and nothing more. */
 export function rulesFor(line: Line): Rules {
   const { template } = line
-  const finished = at(template.materials, template.materials.length - 1).pieces
+  const last = line.machines.length - 1
 
   /** Finished units one good piece from each machine becomes, with normal rejects on the way. */
-  const unitsPerPiece = line.machines.map((_, row) =>
-    line.machines
-      .slice(row + 1)
-      .reduce(
-        (worth, { takes, makes, template: { rejectShare } }) =>
-          (worth * makes * (1 - rejectShare)) / takes,
-        1 / finished,
-      ),
-  )
+  const unitsPerPiece = line.machines.map(() => 1 / (outputOf(template, last)?.pieces ?? 1))
+  for (let row = last - 1; row >= 0; row--) {
+    const { to } = at(line.machines, row)
+    const { inputs, makes, template: follower } = at(line.machines, to)
+    const pieces = inputs.find(({ from }) => from === row)?.pieces ?? 1
+    unitsPerPiece[row] = (at(unitsPerPiece, to) * makes * (1 - follower.rejectShare)) / pieces
+  }
   const bottleneck = template.machines.findIndex(({ id }) => id === template.bottleneck)
   const slowest = at(line.machines, bottleneck)
 
   return {
-    machines: line.machines.map(({ template: machine }, row) => ({
+    machines: line.machines.map(({ template: machine, to, stations, holds, makes }, row) => ({
       id: machine.id,
+      before: suppliersOf(template, row),
+      after: to < 0 ? null : to,
+      stations,
+      inWork: holds ? makes : 0,
       readings: machine.readings.map(
         ({ id, normal, atRest, warnLow = -Infinity, warnHigh = Infinity, settleMinutes }) => ({
           id,
@@ -39,9 +42,10 @@ export function rulesFor(line: Line): Rules {
       reasons: machine.faults.map(({ id }) => id),
       unitsPerPiece: at(unitsPerPiece, row),
     })),
-    alarms: template.alarms,
+    alarms: { ...template.alarms, stationMinutes: template.alarms.stationMinutes ?? 10 },
     products: template.products,
     reasons: template.reasons.map(({ id }) => id),
+    sources: line.sources,
     bottleneck,
     fullSpeed: slowest.cyclesPerSecond * slowest.makes,
     ratedSpeed:

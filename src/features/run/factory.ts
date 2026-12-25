@@ -2,7 +2,7 @@ import { useMemo } from 'react'
 import type { FloorBuffer, FloorMachine } from '@/components/floor/FloorMap'
 import type { RibbonMachine, StopChain } from '@/components/ribbon/ribbon'
 import { useTranslation } from 'react-i18next'
-import type { MachineTemplate, Template } from '@/templates'
+import { outputOf, type MachineTemplate, type Template } from '@/templates'
 import { useFormat } from '@/lib/useFormat'
 import { useMessage } from '@/lib/useMessage'
 import type { History, Snapshot } from '@/worker/messages'
@@ -33,7 +33,7 @@ export function useFactoryText(template: Template) {
       return { machine, index, sensor: machine?.readings[index] }
     }
 
-    const finishedUnit = message(template.materials.at(-1)?.unit ?? '')
+    const finishedUnit = message(outputOf(template, template.machines.length - 1)?.unit ?? '')
     /** Fault names double as reasons. Ids are unique within a factory. */
     const reasonKeys = new Map([
       ['productChange', 'reason.productChange'],
@@ -45,6 +45,13 @@ export function useFactoryText(template: Template) {
     ])
     const productName = (productId: string | null) =>
       message(template.products.find(({ id }) => id === productId)?.name ?? 'order.noProduct')
+
+    const supplies = template.machines.map(({ makes }) => {
+      const to = template.machines.findIndex(({ takes }) =>
+        takes.some(({ material }) => material === makes.material),
+      )
+      return to < 0 ? null : to
+    })
 
     return {
       name: message(template.name),
@@ -84,7 +91,7 @@ export function useFactoryText(template: Template) {
 
       /** An amount of what a machine makes, in the unit people count it in. */
       output: (machineIndex: number, pieces: number) => {
-        const material = template.materials[machineIndex + 1]
+        const material = outputOf(template, machineIndex)
         return {
           amount: format.number(material ? pieces / material.pieces : 0),
           unit: material ? message(material.unit) : '',
@@ -94,7 +101,7 @@ export function useFactoryText(template: Template) {
       /** Pieces that a machine made, such as "3 rolls". */
       pieces: (machineId: string, pieces: number) => {
         const index = template.machines.findIndex(({ id }) => id === machineId)
-        const material = template.materials[index + 1]
+        const material = outputOf(template, index)
         const amount = pieces / (material?.pieces ?? 1)
         const digits = Number.isInteger(amount) ? 0 : 1
         return `${format.number(amount, digits)} ${message(material?.unit ?? '')}`
@@ -107,11 +114,15 @@ export function useFactoryText(template: Template) {
           const speed = state === 'running' ? (steady.machines[index]?.speed ?? 0) : 0
           const value = steady.machines[index]?.readings[0]
           const sensor = machine.readings[0]
+          const stations = machine.stations ?? 1
+          const out = live.machines[index]?.stationsOut ?? 0
           return {
             id: machine.id,
             name: message(machine.name),
             state,
             rate: rate(machine, speed),
+            supplies: supplies[index] ?? null,
+            ...(out > 0 && { stations: `${stations - out}/${stations}` }),
             ...(sensor &&
               value !== undefined && {
                 reading: { label: message(sensor.name), value: reading(machine, 0, value) },
@@ -121,7 +132,7 @@ export function useFactoryText(template: Template) {
 
       floorBuffers: (live: Snapshot): FloorBuffer[] =>
         template.buffers.map((buffer, index) => {
-          const material = template.materials[index + 1]
+          const material = outputOf(template, index)
           return {
             id: buffer.material,
             name: material ? message(material.name).toLocaleLowerCase() : '',
@@ -135,6 +146,7 @@ export function useFactoryText(template: Template) {
         history.machines.map(({ machineId, segments }) => ({
           id: machineId,
           name: machineName(machineId),
+          supplies: supplies[template.machines.findIndex(({ id }) => id === machineId)] ?? null,
           segments: segments.map((segment) => ({ ...segment, end: segment.end ?? Infinity })),
         })),
 

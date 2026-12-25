@@ -12,6 +12,7 @@ function record(...steps: Step[]) {
   const all: Step[] = [[0, 'a', 'running'], [0, 'b', 'running'], [0, 'c', 'running'], ...steps]
   observeChanges(
     history,
+    testRules(),
     all.map(([minute, machineId, to, product]): StateChange => ({
       time: minute * 60,
       machineId,

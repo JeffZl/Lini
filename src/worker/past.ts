@@ -12,7 +12,7 @@ import { newSession, step, type Session } from './session'
  */
 
 /** Raise this when the way it is made changes, so older ones are made again. */
-export const pastVersion = 2
+export const pastVersion = 3
 
 export interface PastPart {
   start: number
@@ -21,21 +21,22 @@ export interface PastPart {
 }
 
 const weeks = 8
+const parts = 4
 const firstSeed = 2026
 const day = 24 * 3600
 
 /**
- * Eight whole weeks and the days of this week until yesterday. In two parts that do not
+ * Eight whole weeks and the days of this week until yesterday, in parts that do not
  * depend on each other, so they can be made at the same time.
  */
 export function pastParts(today: number): PastPart[] {
-  const monday = weekOf(today)
-  const start = monday - weeks * 7 * day
-  const middle = monday - (weeks / 2) * 7 * day
-  return [
-    { start, end: middle, seed: firstSeed },
-    { start: middle, end: dayOf(today), seed: firstSeed + 1 },
-  ]
+  const start = weekOf(today) - weeks * 7 * day
+  const length = (weeks / parts) * 7 * day
+  return Array.from({ length: parts }, (_, part) => ({
+    start: start + part * length,
+    end: part === parts - 1 ? dayOf(today) : start + (part + 1) * length,
+    seed: firstSeed + part,
+  }))
 }
 
 /** Yields the share that is done after each day. */
@@ -48,7 +49,7 @@ export function* simulatePast(line: Line, part: PastPart): Generator<number, Shi
     yield (midnight - start) / (end - start)
   }
   const { monitor, rules, run } = session
-  return listShifts(monitor.totals, monitor, rules, createSignal(run))
+  return listShifts(monitor.totals, monitor, rules, createSignal(line, run))
 }
 
 function explain({ monitor, rules, run }: Session, breakdowns: readonly Breakdown[]) {

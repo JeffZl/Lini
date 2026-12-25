@@ -11,7 +11,7 @@ import { historySchemas, roleSchema } from '@/worker/messages'
 import { hourTotalsSchema, shiftTotalsSchema } from '@/worker/reportSchemas'
 
 /** Raise this when the shape below changes. Older saves then start fresh. */
-export const saveVersion = 4
+export const saveVersion = 5
 
 const whole = z.int()
 const positive = z.number().min(0)
@@ -30,12 +30,13 @@ const runSchema = z.strictObject({
     z.strictObject({
       state: z.enum(machineStates),
       progress: positive,
-      inside: whole.min(0),
+      loaded: whole.min(0).max(1),
       speed: positive,
-      taken: whole.min(0),
+      drawn: whole.min(0),
       good: whole.min(0),
       rejected: whole.min(0),
-      scrapped: whole.min(0),
+      scrapped: z.array(whole.min(0)),
+      flaws: z.array(positive),
       rejectDebt: positive,
       defects: z.array(whole.min(0)),
       defectDebt: z.array(z.number()),
@@ -57,7 +58,8 @@ const runSchema = z.strictObject({
       repairLeft: whole.min(0),
       work: z.enum(workKinds).nullable(),
       product,
-      coming: z.array(z.strictObject({ product, after: whole.min(0) })),
+      coming: z.array(z.array(z.strictObject({ product, after: whole.min(0) }))),
+      out: z.array(z.strictObject({ fault: whole.min(0), wait: whole.min(0), left: whole.min(0) })),
       setupLeft: whole.min(0),
       luck: z.strictObject({
         faults: stream,
@@ -68,6 +70,7 @@ const runSchema = z.strictObject({
     }),
   ),
   buffers: z.array(whole.min(0)),
+  flaws: z.array(z.array(positive)),
 }) satisfies z.ZodType<Run>
 
 const monitorSchema = z.strictObject({
@@ -79,6 +82,7 @@ const monitorSchema = z.strictObject({
         runningMinutes: whole.min(0),
         hot: z.array(whole.min(0)),
         counters: z.array(z.tuple([z.number(), z.number()])),
+        stationMinutes: whole.min(0),
         calmMinutes: whole.min(0),
       }),
     ),
@@ -162,6 +166,8 @@ export function readSavedRun(value: unknown, line: Line): SavedRun | undefined {
     run.machines.length === count &&
     run.buffers.length === line.buffers.length &&
     run.buffers.every((level, index) => level <= (line.buffers[index]?.capacity ?? 0)) &&
+    run.flaws.length === line.buffers.length &&
+    run.flaws.every((flaws) => flaws.length === line.hidden.length) &&
     run.machines.every((own, index) => {
       const machine = line.machines[index]
       return (
@@ -172,7 +178,12 @@ export function readSavedRun(value: unknown, line: Line): SavedRun | undefined {
         own.defectDebt.length === machine.defectShares.length &&
         own.brokenBy < machine.faults.length &&
         products.has(own.product) &&
-        own.coming.every((next) => products.has(next.product))
+        own.scrapped.length === machine.inputs.length &&
+        own.coming.length === machine.inputs.length &&
+        own.coming.flat().every((next) => products.has(next.product)) &&
+        own.flaws.length === line.hidden.length &&
+        own.out.length <= machine.stations &&
+        own.out.every(({ fault }) => fault < machine.faults.length)
       )
     }) &&
     history.machines.length === count &&

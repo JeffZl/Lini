@@ -11,10 +11,14 @@ export interface Rules {
     rejectShare: number
     rejectMinutes: number
     calmMinutes: number
+    /** One of several stations stood still for this long. */
+    stationMinutes: number
   }
   products: { id: string; margin: number }[]
   /** Reasons that fit any machine. */
   reasons: string[]
+  /** The places of the machines that begin a branch. A straight line has one. */
+  sources: number[]
   /** Position in the line. */
   bottleneck: number
   /** Pieces the bottleneck makes in a second at full speed, good or not. */
@@ -39,6 +43,14 @@ export interface Rules {
 
 export interface MachineRules {
   id: string
+  /** The machines that supply it, by their place in the line. Empty at the start. */
+  before: number[]
+  /** The machine it supplies, or null at the end of the line. */
+  after: number | null
+  /** Pieces that are inside it while it works, such as a batch in an oven. */
+  inWork: number
+  /** Stations side by side. */
+  stations: number
   readings: {
     id: string
     normal: number

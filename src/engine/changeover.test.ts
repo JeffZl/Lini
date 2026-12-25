@@ -10,7 +10,7 @@ const line = prepareLine(
     machines: [
       testMachine('first', 'raw', 'cut'),
       testMachine('second', 'cut', 'done', {
-        takes: { material: 'cut', pieces: 3 },
+        takes: [{ material: 'cut', pieces: 3 }],
         speed: { amount: 2, unit: 'piecesPerMinute', pieces: 1, per: 'minute' },
       }),
     ],
@@ -21,7 +21,8 @@ const start = () => createRun(line, { seed: 1, startTime: 0, crew: 'manual' })
 
 /** Asks for a product at a minute. */
 const ask = (minute: number, product: string | null) => ({
-  onMinute: ({ time }: { time: number }) => (time + 1 === minute * 60 ? product : undefined),
+  onMinute: ({ time }: { time: number }) =>
+    time + 1 === minute * 60 ? [{ row: 0, product }] : undefined,
 })
 
 describe('changing product', () => {
@@ -42,8 +43,8 @@ describe('changing product', () => {
     for (let minute = 5; minute < 20; minute++) {
       const { run } = advance(line, start(), 3600, ask(minute, 'blue'))
       expect(materialBalance(line, run).exact).toBe(true)
-      expect(run.machines[1]?.scrapped).toBeLessThan(3)
-      scrapped += run.machines[1]?.scrapped ?? 0
+      expect(run.machines[1]?.scrapped[0]).toBeLessThan(3)
+      scrapped += run.machines[1]?.scrapped[0] ?? 0
     }
     expect(scrapped).toBeGreaterThan(0)
   })

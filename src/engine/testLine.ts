@@ -11,7 +11,7 @@ export function testMachine(
     id,
     name: id,
     kind: 'discrete',
-    takes: { material: from, pieces: 1 },
+    takes: [{ material: from, pieces: 1 }],
     makes: { material: to, pieces: 1 },
     speed: { amount: 6, unit: 'piecesPerMinute', pieces: 1, per: 'minute' },
     rejectShare: 0,

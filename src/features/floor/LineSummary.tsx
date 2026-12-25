@@ -49,7 +49,7 @@ export function LineSummary({ template, live, steady, history, ledger, text }: L
           />
         </p>
         <p role="status" className="text-base font-medium">
-          <LineStatus live={live} history={history} text={text} />
+          <LineStatus template={template} live={live} history={history} text={text} />
         </p>
         {alarms > 0 && (
           <Link
@@ -66,10 +66,11 @@ export function LineSummary({ template, live, steady, history, ledger, text }: L
 }
 
 function LineStatus({
+  template,
   live,
   history,
   text,
-}: Omit<LineSummaryProps, 'template' | 'steady' | 'ledger'>) {
+}: Omit<LineSummaryProps, 'steady' | 'ledger'>) {
   const { t } = useTranslation()
   if (live.resumesAt !== null) return t('run.status.idle')
 
@@ -84,13 +85,21 @@ function LineStatus({
     return cause?.changeover || cause?.service ? cause : undefined
   }
   const problems = stopped.filter(({ chainId }) => !planned(chainId))
+  const slowed = template.machines.findIndex((_, row) => (live.machines[row]?.stationsOut ?? 0) > 0)
   if (problems.length === 0) {
     const work = planned(stopped[0]?.chainId ?? null)
     if (work?.service) {
       return t('run.status.service', { machine: text.machineName(owner(history, work.id)) })
     }
     if (work) return t('ribbon.change', { product: text.productName(work.product) })
-    const problem = developing(history)
+    if (slowed >= 0) {
+      return t('run.status.stations', {
+        machine: text.machineName(template.machines[slowed]?.id ?? ''),
+        out: live.machines[slowed]?.stationsOut ?? 0,
+        all: template.machines[slowed]?.stations ?? 1,
+      })
+    }
+    const problem = developing(history, template)
     return problem
       ? t('run.status.developing', {
           machine: text.machineName(problem.machineId),
@@ -116,10 +125,15 @@ const owner = ({ machines }: History, segmentId: string) =>
  * A problem the visitor caused that has not stopped its machine yet. Many take a while,
  * and without this the click would seem to do nothing.
  */
-function developing({ actions, machines }: History) {
+function developing({ actions, machines }: History, template: Template) {
   const last = actions.findLast(({ command }) => command.type === 'causeFault')
   if (last?.command.type !== 'causeFault') return undefined
   const { machineId, faultId } = last.command
+  // A station that stood still is not a developing problem: it is over once it works again.
+  const fault = template.machines
+    .find(({ id }) => id === machineId)
+    ?.faults.find(({ id }) => id === faultId)
+  if (fault?.kind === 'sudden' && fault.stops === 'station') return undefined
   const stoppedSince = machines
     .find((machine) => machine.machineId === machineId)
     ?.segments.some(({ state, start }) => state === 'down' && start >= last.time)

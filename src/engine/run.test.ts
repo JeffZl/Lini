@@ -46,7 +46,7 @@ describe('advance', () => {
     const run = after(faulty, start(faulty), 601)
     expect(run.machines[0]?.good).toBeGreaterThanOrEqual(58)
     expect(run.machines[0]?.good).toBeLessThanOrEqual(60)
-    expect(run.machines[0]?.inside).toBe(1)
+    expect(run.machines[0]?.loaded).toBe(1)
   })
 
   it('shows monitoring only what sensors could know', () => {
@@ -65,6 +65,8 @@ describe('advance', () => {
       'rejected',
       'speed',
       'state',
+      'stationsOut',
+      'withoutOperator',
       'work',
     ])
   })
@@ -164,7 +166,7 @@ it('keeps a finished item inside a blocked machine', () => {
   run = after(faulty, run, 1800)
   expect(states(run)).toEqual(['blocked', 'down'])
   expect(run.buffers).toEqual([20])
-  expect(run.machines[0]?.inside).toBe(1)
+  expect(run.machines[0]?.loaded).toBe(1)
   expect(materialBalance(faulty, run).exact).toBe(true)
 })
 

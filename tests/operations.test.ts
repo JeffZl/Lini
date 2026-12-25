@@ -30,7 +30,8 @@ describe.each(templates.map(({ id }) => id))('%s in use', (factoryId) => {
     const session = newSession(line, 5, today)
     step(session, 600)
     act(session, { type: 'causeFault', machineId: middle?.id ?? '', faultId: sudden?.id ?? '' })
-    step(session, hour)
+    // The slowest factory needs an hour to feel it everywhere.
+    step(session, 1.25 * hour)
     const { alarms, downtime } = takeLedger(session)
     expect(alarms).toHaveLength(1)
     expect(alarms[0]).toMatchObject({ machineId: middle?.id, level: 'critical', state: 'active' })

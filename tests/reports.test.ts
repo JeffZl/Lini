@@ -23,7 +23,7 @@ describe.each(templates.map(({ id }) => id))('reports of %s', (factoryId) => {
     const days = simulatePast(line, part)
     for (let done = days.next(); ; done = days.next()) if (done.done) return done.value
   }
-  const [, latest] = pastParts(today)
+  const latest = pastParts(today).at(-1)
   if (!latest) throw new Error('missing part')
   // The last days are enough here. The browser tests make all of it.
   const past = make({ ...latest, start: today - 4 * day })
@@ -34,7 +34,7 @@ describe.each(templates.map(({ id }) => id))('reports of %s', (factoryId) => {
     // Long enough for the first shifts to be closed, and ending inside an hour.
     step(session, 9 * day + 1234)
     const { monitor, rules, run } = session
-    const shifts = listShifts(monitor.totals, monitor, rules, createSignal(run))
+    const shifts = listShifts(monitor.totals, monitor, rules, createSignal(line, run))
     expect(monitor.totals.shifts.length).toBeGreaterThan(0)
     const hours = shifts.flatMap((shift) => shift.hours)
     run.machines.forEach((own, row) => {
@@ -83,10 +83,10 @@ describe.each(templates.map(({ id }) => id))('reports of %s', (factoryId) => {
   })
 
   it('covers eight whole weeks and this one, without a gap', () => {
-    const [first, second] = pastParts(today)
-    expect(first?.start).toBe(Date.UTC(2026, 9, 26) / 1000)
-    expect(first?.end).toBe(second?.start)
-    expect(second?.end).toBe(today)
+    const parts = pastParts(today)
+    expect(parts[0]?.start).toBe(Date.UTC(2026, 9, 26) / 1000)
+    parts.slice(1).forEach(({ start }, before) => expect(start).toBe(parts[before]?.end))
+    expect(parts.at(-1)?.end).toBe(today)
   })
 
   it('uses saved past data only for the same day and factory version', () => {

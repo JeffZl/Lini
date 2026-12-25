@@ -32,6 +32,9 @@ export interface MachineSignal {
   product: string | null
   /** What a technician has set the maintenance switch to. */
   work: WorkKind | null
+  /** Of the stations side by side, those that stand still, and those of them without a person. */
+  stationsOut: number
+  withoutOperator: number
 }
 
 export interface StateChange {

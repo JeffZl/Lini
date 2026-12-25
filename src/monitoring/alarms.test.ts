@@ -21,6 +21,7 @@ function play(
     const machines = ids.map((id) => special[id] ?? {})
     observeChanges(
       history,
+      testRules(),
       ids.flatMap((machineId, row): StateChange[] => {
         const to = machines[row]?.state ?? 'running'
         const from = now[machineId] ?? 'idle'

@@ -24,19 +24,20 @@ export async function cause(page: Page, problem: string) {
   await page.getByRole('button', { name: problem }).click()
 }
 
-/** A plastic run that has been going for a while, as the app would have saved it. */
+/** A run that has been going for a while, as the app would have saved it. */
 export function savedAfter(
   seconds: number,
   jamAt?: number,
   factoryId = 'plastic',
   seed = 5,
+  jam = { machineId: 'cutter', faultId: 'bladeJam' },
 ): SavedRun {
   const line = findLine(factoryId)
   if (!line) throw new Error('missing factory')
   const session = newSession(line, seed, Date.UTC(2026, 0, 5) / 1000)
   if (jamAt !== undefined) {
     step(session, jamAt)
-    act(session, { type: 'causeFault', machineId: 'cutter', faultId: 'bladeJam' })
+    act(session, { type: 'causeFault', ...jam })
     step(session, seconds - jamAt)
   } else {
     step(session, seconds)

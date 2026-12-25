@@ -37,7 +37,6 @@
       "savedAt": "保存于 {{day}} {{time}}",
       "start": "启动工厂",
       "startOver": "重新开始",
-      "soon": "即将推出",
       "previewCaption": "一个班次中的几个问题。有颜色表示机器停机。"
     },
     "floor": {
@@ -300,19 +299,236 @@
     },
     "food": {
       "name": "饼干",
-      "about": "和面、成型、烘烤、冷却、包装。"
+      "about": "面团分批搅拌，再成型、烘烤、冷却和包装。烤箱温度决定质量。",
+      "material": {
+        "ingredients": "原料",
+        "dough": "面团",
+        "formed": "生坯",
+        "baked": "热饼干",
+        "cooled": "冷却饼干",
+        "packs": "包装饼干"
+      },
+      "machine": {
+        "mixer": "搅拌机",
+        "former": "成型",
+        "oven": "烤箱",
+        "cooler": "冷却",
+        "wrapper": "包装"
+      },
+      "reading": {
+        "mixerPower": "功率",
+        "sheetThickness": "面皮厚度",
+        "ovenTemperature": "烤箱温度",
+        "exitTemperature": "出口温度",
+        "metalSignal": "金属信号"
+      },
+      "fault": {
+        "stiffDough": "面团过硬",
+        "lateBatch": "批次延迟",
+        "thickSheet": "面皮过厚",
+        "stickyCutter": "切刀粘面",
+        "ovenTooHot": "烤箱过热",
+        "ovenTooCold": "烤箱温度过低",
+        "weakFan": "风扇变弱",
+        "beltSlips": "传送带打滑",
+        "metalInPacks": "检出金属",
+        "wrapperRunsOut": "包装膜用完"
+      },
+      "defect": {
+        "lumpyDough": "面团结块",
+        "dryDough": "面团过干",
+        "misshapen": "形状不良",
+        "tornSheet": "面皮破裂",
+        "burnt": "烤焦",
+        "underbaked": "未烤熟",
+        "broken": "破碎",
+        "softBiscuit": "变软",
+        "metalFound": "含金属",
+        "wrongWeight": "重量不符"
+      },
+      "product": {
+        "butter": "黄油饼干",
+        "coconut": "椰子饼干",
+        "chocolate": "巧克力饼干"
+      }
     },
     "garment": {
       "name": "服装",
-      "about": "裁剪、多工位缝制、整理、检验、包装。"
+      "about": "布料裁剪后，由12个工位缝制，再整理、检查和包装。一个工位空缺只会让产线变慢。",
+      "material": {
+        "fabric": "布料",
+        "cutPieces": "裁片",
+        "sewn": "已缝制T恤",
+        "finished": "已整理T恤",
+        "approved": "合格T恤",
+        "packed": "已包装T恤"
+      },
+      "machine": {
+        "cutter": "裁剪",
+        "sewing": "缝制",
+        "finisher": "整烫",
+        "inspector": "检查",
+        "bagger": "包装"
+      },
+      "reading": {
+        "bladePower": "刀片功率",
+        "threadTension": "线张力",
+        "ironTemperature": "熨斗温度",
+        "tableLight": "台面照度",
+        "bagSeal": "封口温度"
+      },
+      "fault": {
+        "dullKnife": "刀片变钝",
+        "fabricFold": "布料折叠",
+        "needleBreaks": "断针",
+        "missingOperator": "操作员缺席",
+        "looseThread": "线张力过低",
+        "compressorFails": "空压机故障",
+        "ironTooHot": "熨斗过热",
+        "steamLeak": "蒸汽泄漏",
+        "dimLight": "台灯变暗",
+        "sizeMix": "尺码混淆",
+        "bagsRunOut": "包装袋用完",
+        "baggerJam": "包装机卡住"
+      },
+      "defect": {
+        "unevenCut": "裁剪不齐",
+        "fabricHole": "布料破洞",
+        "tornFabric": "布料撕裂",
+        "oilStain": "油渍",
+        "scorched": "烫焦",
+        "shinyFabric": "布面发亮",
+        "looseStitch": "缝线松脱",
+        "wrongSize": "尺码错误",
+        "stain": "污渍",
+        "tornBag": "包装袋破损",
+        "wrongLabel": "标签错误"
+      },
+      "product": {
+        "plainShirt": "素色T恤",
+        "longSleeve": "长袖T恤",
+        "printShirt": "印花T恤"
+      }
     },
     "furniture": {
       "name": "家具",
-      "about": "桌面和桌腿分别制作，在组装时汇合。"
+      "about": "桌面和桌腿在两条支线上制作，在组装处汇合。一条支线停下，另一条也得等待。",
+      "material": {
+        "boards": "木板",
+        "cutTops": "已切桌面",
+        "sandedTops": "已打磨桌面",
+        "paintedTops": "已喷漆桌面",
+        "timber": "木方",
+        "cutLegs": "已切桌腿",
+        "drilledLegs": "已钻孔桌腿",
+        "tables": "桌子",
+        "packedTables": "已包装桌子"
+      },
+      "machine": {
+        "topSaw": "桌面切割",
+        "sander": "打磨",
+        "painter": "喷漆",
+        "legSaw": "桌腿切割",
+        "driller": "钻孔",
+        "assembler": "组装",
+        "wrapper": "包装"
+      },
+      "reading": {
+        "sawPower": "锯功率",
+        "dustPressure": "吸尘压力",
+        "paintPressure": "喷漆压力",
+        "legSawPower": "锯功率",
+        "drillPower": "钻孔功率",
+        "screwTorque": "螺丝扭矩",
+        "wrapForce": "拉力"
+      },
+      "fault": {
+        "dullBlade": "锯片变钝",
+        "boardStuck": "木板卡住",
+        "fullFilter": "集尘滤网堵塞",
+        "beltTears": "砂带断裂",
+        "paintDefects": "漆面缺陷",
+        "paintRunsOut": "油漆用完",
+        "dullLegBlade": "桌腿锯片变钝",
+        "beamStuck": "木方卡住",
+        "bluntDrill": "钻头变钝",
+        "drillBreaks": "钻头折断",
+        "looseScrews": "螺丝松动",
+        "screwsRunOut": "螺丝用完",
+        "boxesRunOut": "纸箱用完",
+        "wrapperJam": "包装机卡住"
+      },
+      "defect": {
+        "chippedEdge": "边缘崩裂",
+        "wrongLength": "长度错误",
+        "sandedThrough": "打磨过度",
+        "scratches": "划痕",
+        "paintRuns": "流漆",
+        "dustInPaint": "漆面有灰",
+        "splitLeg": "桌腿开裂",
+        "shortLeg": "桌腿过短",
+        "crookedHole": "孔位歪斜",
+        "wobbly": "桌子摇晃",
+        "dented": "凹痕",
+        "crushedCorner": "边角压坏"
+      },
+      "product": {
+        "sideTable": "边几",
+        "desk": "书桌",
+        "diningTable": "餐桌"
+      }
     },
     "electronics": {
       "name": "电子产品",
-      "about": "贴片、焊接、检验、测试、包装。"
+      "about": "元件依次经过贴装、焊接、检查、测试和包装。前面的错误要到检查时才会发现。",
+      "material": {
+        "bare": "空板",
+        "placed": "已贴装板",
+        "soldered": "已焊接板",
+        "inspected": "已检查板",
+        "tested": "已测试板",
+        "packed": "已包装板"
+      },
+      "machine": {
+        "placer": "贴装",
+        "solderer": "焊接",
+        "camera": "检查",
+        "tester": "测试",
+        "trayer": "包装"
+      },
+      "reading": {
+        "vacuum": "吸力",
+        "solderTemperature": "焊接温度",
+        "brightness": "灯光亮度",
+        "resistance": "探针电阻",
+        "grip": "气压"
+      },
+      "fault": {
+        "cloggedNozzle": "吸嘴堵塞",
+        "reelRunsOut": "元件料盘用完",
+        "boardJam": "电路板卡住",
+        "coldOven": "焊接炉温度过低",
+        "conveyorJam": "输送带卡住",
+        "dimLamp": "相机灯过暗",
+        "wornPins": "测试探针磨损",
+        "testerDown": "测试仪停机",
+        "traysRunOut": "托盘用完",
+        "gripperJam": "夹爪卡住"
+      },
+      "defect": {
+        "bentBoard": "电路板弯曲",
+        "scorchedBoard": "电路板烧焦",
+        "badSolder": "焊接不良",
+        "wrongComponent": "元件错误",
+        "shortCircuit": "短路",
+        "noContact": "接触不良",
+        "scratchedBoard": "电路板划伤"
+      },
+      "product": {
+        "lamp": "LED灯板",
+        "charger": "充电器板",
+        "sensor": "传感器板"
+      }
     }
   },
   "shift": {
@@ -338,7 +554,23 @@
     "cartonsPerHour": "箱/小时",
     "bar": "bar",
     "millilitre": "ml",
-    "newtonMetre": "Nm"
+    "newtonMetre": "Nm",
+    "board": "块",
+    "boardsPerHour": "块/时",
+    "kilopascal": "kPa",
+    "percent": "%",
+    "milliohm": "mΩ",
+    "millimetre": "mm",
+    "metre": "米",
+    "piece": "件",
+    "piecesPerHour": "件/时",
+    "centinewton": "cN",
+    "lux": "lx",
+    "sheet": "张",
+    "beam": "根",
+    "pascal": "Pa",
+    "table": "张",
+    "tablesPerHour": "张/时"
   },
   "run": {
     "clock": "模拟时间",
@@ -359,7 +591,8 @@
       "idle": "生产线未排产",
       "stopped": "停机机器：{{count}}。起因：{{cause}}",
       "developing": "模拟：{{machine}}的问题正在发展（{{fault}}）",
-      "service": "{{machine}}正在维护"
+      "service": "{{machine}}正在维护",
+      "stations": "{{machine}}：{{all}}个工位中有{{out}}个停止"
     },
     "none": {
       "title": "没有正在运行的工厂",
@@ -394,7 +627,12 @@
     "inspect": "检查并维修",
     "repairing": "正在维修，约 {{time}} 完成",
     "servicing": "正在维护，预计{{time}}完成",
-    "nextService": "下次维护"
+    "nextService": "下次维护",
+    "stations": "运行工位",
+    "stationsOf": "{{working}}/{{all}}",
+    "fixStations": "维修工位",
+    "staff": "安排替补",
+    "stationsBusy": "工位正在处理中。"
   },
   "simulator": {
     "title": "模拟器面板",
@@ -428,7 +666,8 @@
     "cancelOrder": "订单 {{id}} 已取消",
     "setTarget": "本班目标改为 {{amount}}",
     "maintain": "{{machine}}开始维护",
-    "reject": "{{machine}}：{{amount}}不合格，{{defect}}"
+    "reject": "{{machine}}：{{amount}}不合格，{{defect}}",
+    "staff": "已为{{machine}}安排替补"
   },
   "refusal": {
     "unknownMachine": "未知的机器。",
@@ -460,7 +699,8 @@
     "cannotMove": "此订单无法再移动。",
     "unknownDefect": "未知的缺陷。",
     "invalidPieces": "请输入大于零的数量。",
-    "notEnoughPieces": "该机器后面的缓冲区没有这么多。"
+    "notEnoughPieces": "该机器后面的缓冲区没有这么多。",
+    "nobodyMissing": "这台机器不缺操作员。"
   },
   "reason": {
     "powerCut": "停电",
@@ -508,14 +748,16 @@
     "title": {
       "stopped": "{{machine}}已停机",
       "rejects": "{{machine}}：不合格品过多",
-      "reading": "{{machine}}：{{reading}}超出范围"
+      "reading": "{{machine}}：{{reading}}超出范围",
+      "stations": "{{machine}}：工位停止"
     },
     "symptom": {
       "stopped": "机器自行停机。",
       "starved": "没有材料进入。",
       "rejects": "{{share}} 的产出不合格。",
       "high": "{{reading}}达到 {{value}}，警告限值 {{limit}}。",
-      "low": "{{reading}}降至 {{value}}，警告限值 {{limit}}。"
+      "low": "{{reading}}降至 {{value}}，警告限值 {{limit}}。",
+      "stations": "{{all}}个工位中有{{out}}个停止，机器变慢。"
     },
     "affected": "同时停机：",
     "since": "自 {{time}} 起，已持续 {{length}}。",

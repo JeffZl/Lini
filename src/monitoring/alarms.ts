@@ -11,6 +11,8 @@ export interface Watch {
   hot: number[]
   /** Good and rejected counters of the last running minutes. */
   counters: [number, number][]
+  /** Minutes in a row in which a station stood still while the others worked. */
+  stationMinutes: number
   calmMinutes: number
 }
 
@@ -28,6 +30,7 @@ export const createAlarmBook = (rules: Rules): AlarmBook => ({
     runningMinutes: 0,
     hot: machine?.readings.map(() => 0) ?? [],
     counters: [],
+    stationMinutes: 0,
     calmMinutes: 0,
   })),
 })
@@ -47,6 +50,7 @@ export function observeAlarms(
     const symptoms = [
       ...readingSymptoms(machine, own, watch, rules),
       ...rejectSymptoms(own, watch, rules),
+      ...stationSymptoms(machine, own, watch, rules),
     ]
     const stop = ownStop(history, row, time, rules)
     if (stop) symptoms.push({ kind: 'stopped', state: stop.state })
@@ -109,6 +113,19 @@ function rejectSymptoms(own: MachineSignal, watch: Watch, rules: Rules): Symptom
   const made = own.good - good + thrownAway
   const share = made > 0 ? thrownAway / made : 0
   return share > rejectShare ? [{ kind: 'rejects', share }] : []
+}
+
+function stationSymptoms(
+  { stations }: MachineRules,
+  { stationsOut }: MachineSignal,
+  watch: Watch,
+  rules: Rules,
+): Symptom[] {
+  // When all of them stand still the machine itself has stopped.
+  watch.stationMinutes = stationsOut > 0 && stationsOut < stations ? watch.stationMinutes + 1 : 0
+  return watch.stationMinutes >= rules.alarms.stationMinutes
+    ? [{ kind: 'stations', out: stationsOut, of: stations }]
+    : []
 }
 
 const isPlanned = ({ changeover, service }: Segment) => changeover || service
@@ -211,6 +228,9 @@ function worse(before: Symptom, now: Symptom): Symptom {
   }
   if (before.kind === 'rejects' && now.kind === 'rejects') {
     return now.share > before.share ? now : before
+  }
+  if (before.kind === 'stations' && now.kind === 'stations') {
+    return now.out > before.out ? now : before
   }
   return before
 }

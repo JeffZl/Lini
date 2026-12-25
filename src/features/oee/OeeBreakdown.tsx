@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import type { FactoryText } from '@/features/run/factory'
 import { useFormat } from '@/lib/useFormat'
 import type { Oee } from '@/model/report'
-import type { Template } from '@/templates'
+import { outputOf, type Template } from '@/templates'
 
 const lostStates = ['down', 'setup', 'starved', 'blocked'] as const
 
@@ -20,7 +20,7 @@ export function OeeBreakdown({
   const { t } = useTranslation()
   const format = useFormat()
   const row = template.machines.findIndex(({ id }) => id === template.bottleneck)
-  const pieces = template.materials[row + 1]?.pieces ?? 1
+  const pieces = outputOf(template, row)?.pieces ?? 1
   const amount = (value: number) => {
     const { amount: number, unit } = text.output(row, value)
     return `${number} ${unit}`

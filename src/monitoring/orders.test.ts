@@ -57,8 +57,8 @@ describe('the order queue', () => {
         ),
       )
     expect(quantity).toBe(100)
-    expect(minute(1, 81)).toBeUndefined()
-    expect(minute(2, 82)).toBe(next)
+    expect(minute(1, 81)).toEqual([])
+    expect(minute(2, 82)).toEqual([{ row: 0, product: next }])
   })
 
   it('closes an order when the quantity is ready, and one that fell short when the line moves on', () => {

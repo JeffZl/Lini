@@ -2,11 +2,22 @@
 
 A real-time factory monitoring system with a built-in factory simulator.
 
-**Everything here is a simulation.** There is no real hardware, server, or database: the whole factory runs in your browser. This is a portfolio demo, and it is still being built. Two of six planned factories run so far, plastic bags and bottled drinks.
+**Everything here is a simulation.** There is no real hardware, server, or database: the whole factory runs in your browser. This is a portfolio demo, and it is still being built.
 
 ![A bottle jam at the filler starves the machines after it and blocks the one before it](docs/floor.png)
 
 Pick a factory, break a machine, and watch the problem spread. The state ribbon shows it as a diagonal step: the machines after the broken one run out of material, and the ones before it have nowhere to put theirs.
+
+## Six factories, one engine
+
+| Factory        | What makes it different                                                       |
+| -------------- | ----------------------------------------------------------------------------- |
+| Plastic bags   | Continuous flow, then cut and counted                                         |
+| Bottled drinks | Fast counting, so a short jam is felt within minutes                          |
+| Biscuits       | Dough and trays move in batches, and the oven decides the quality             |
+| Garments       | Twelve sewing stations side by side: a missing operator only slows the line   |
+| Furniture      | Table tops and legs are two branches that meet at assembly                    |
+| Electronics    | Mistakes at the start of the line are only found by the camera and the tester |
 
 ## What it does
 
@@ -27,7 +38,7 @@ Pick a factory, break a machine, and watch the problem spread. The state ribbon 
 
 ## How the simulation works
 
-A factory is plain data: machines, buffers, speeds, faults, products, and shifts. One engine runs them all, and there is no factory-specific code. The bottled drinks factory was added as one data file and its translations, without changing a page.
+A factory is plain data: machines, buffers, speeds, faults, products, and shifts. One engine runs them all, and there is no factory-specific code. Each factory is one data file and its translations.
 
 - The engine moves in steps of one simulated second, at 1x, 10x, or 60x.
 - Machines are joined by buffers with limited room. That is what makes a stop spread, and what hides a short one.
@@ -47,7 +58,7 @@ flowchart LR
   monitoring -- snapshots --> pages[React pages]
   pages -- commands --> engine
   worker <-- save and resume --> storage[(IndexedDB)]
-  past[Two more workers] -- eight weeks of past data --> worker
+  past[Four more workers] -- eight weeks of past data --> worker
 ```
 
 - **Monitoring never sees the engine's inner state.** It gets the readings and state changes that real machines would send, and works out causes, alarms, and OEE from those. A lint rule enforces it, so the engine could later be replaced by real machine data.
@@ -85,7 +96,7 @@ pnpm dev
 
 - `pnpm check`: types, lint, and unit tests
 - `pnpm test:e2e`: browser tests at phone, tablet, and desktop sizes
-- `pnpm sim drinks --hours 8 --seed 1`: runs a factory in the terminal
+- `pnpm sim furniture --hours 8 --seed 1`: runs a factory in the terminal
 - `pnpm bench`: times the past data of every factory
 
 Built with React, TypeScript, Vite, Tailwind CSS, shadcn/ui, Zod, Vitest, and Playwright.

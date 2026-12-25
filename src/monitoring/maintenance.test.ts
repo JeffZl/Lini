@@ -28,7 +28,9 @@ function play(steps: [at: number, state: MachineState, work: MachineSignal['work
       const [, to, next] = step
       const change = { time: now * minute, machineId: 'b', from: state, to, product: 'red' }
       if (to !== state) {
-        observeChanges(history, [{ ...change, changeover: false, service: next === 'service' }])
+        observeChanges(history, testRules(), [
+          { ...change, changeover: false, service: next === 'service' },
+        ])
       }
       state = to
       work = next

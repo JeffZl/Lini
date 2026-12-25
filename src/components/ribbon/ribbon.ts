@@ -13,6 +13,8 @@ export interface RibbonSegment {
 export interface RibbonMachine {
   id: string
   name: string
+  /** The row of the machine it supplies, or null at the end. The next one if left out. */
+  supplies?: number | null
   segments: readonly RibbonSegment[]
 }
 
@@ -49,6 +51,27 @@ export function mainStops(machines: readonly RibbonMachine[], chainId: string): 
     const own = stops.filter((stop) => stop.row === row)
     const main = own.find(({ segment }) => segment.state === 'down' || segment.state === 'setup')
     return main ?? own[0] ?? []
+  })
+}
+
+/**
+ * Pairs of stops to connect: from each machine to the next one down the line that also
+ * stopped. Branches are followed separately, because they do not affect each other directly.
+ */
+export function linkedStops(
+  machines: readonly RibbonMachine[],
+  stops: readonly ChainStop[],
+): [ChainStop, ChainStop][] {
+  const next = (row: number) => {
+    const { supplies } = machines[row] ?? {}
+    return supplies === undefined ? row + 1 : (supplies ?? machines.length)
+  }
+  return stops.flatMap((from): [ChainStop, ChainStop][] => {
+    for (let row = next(from.row); row < machines.length; row = next(row)) {
+      const to = stops.find((stop) => stop.row === row)
+      if (to) return [[from, to]]
+    }
+    return []
   })
 }
 

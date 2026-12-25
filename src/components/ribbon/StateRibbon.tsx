@@ -10,6 +10,7 @@ import { ChainList } from './ChainList'
 import {
   between,
   timeTicks,
+  linkedStops,
   mainStops,
   nearestStop,
   recentWindow,
@@ -187,12 +188,16 @@ function RibbonChart({
           {chain && (
             <g className="pointer-events-none">
               <path
-                d={chainStops
-                  .map(({ row, segment }, index) => {
-                    const at = x(segment.start)
-                    return `${index ? 'L' : 'M'}${at} ${barTop(row)}V${barTop(row) + barHeight}`
-                  })
-                  .join('')}
+                d={[
+                  ...chainStops.map(
+                    ({ row, segment }) => `M${x(segment.start)} ${barTop(row)}v${barHeight}`,
+                  ),
+                  ...linkedStops(machines, chainStops).map(
+                    ([from, to]) =>
+                      `M${x(from.segment.start)} ${barTop(from.row) + barHeight}` +
+                      `L${x(to.segment.start)} ${barTop(to.row)}`,
+                  ),
+                ].join('')}
                 className="stroke-foreground fill-none"
                 strokeWidth={2}
                 strokeLinejoin="round"

@@ -12,6 +12,8 @@ export type Symptom =
   /** The largest share seen. */
   | { kind: 'rejects'; share: number }
   | { kind: 'stopped'; state: MachineState }
+  /** The largest number of stations that stood still at once. */
+  | { kind: 'stations'; out: number; of: number }
 
 /**
  * One problem on one machine. Everything that goes wrong with the machine while

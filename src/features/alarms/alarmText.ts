@@ -23,6 +23,8 @@ export function useAlarmText(text: FactoryText) {
           machine,
           reading: text.readingName(machineId, main.readingId),
         })
+      case 'stations':
+        return t('alarm.title.stations', { machine })
       default:
         return machine
     }
@@ -34,6 +36,8 @@ export function useAlarmText(text: FactoryText) {
         return t(item.state === 'starved' ? 'alarm.symptom.starved' : 'alarm.symptom.stopped')
       case 'rejects':
         return t('alarm.symptom.rejects', { share: format.percent(item.share) })
+      case 'stations':
+        return t('alarm.symptom.stations', { out: item.out, all: item.of })
       case 'reading':
         return t(item.value > item.limit ? 'alarm.symptom.high' : 'alarm.symptom.low', {
           reading: text.readingName(machineId ?? '', item.readingId),

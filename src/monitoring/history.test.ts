@@ -2,15 +2,35 @@ import { describe, expect, it } from 'vitest'
 import type { StateChange } from '@/model/signals'
 import type { MachineState } from '@/model/state'
 import { createHistory, historySince, observeChanges, type StopHistory } from './history'
+import type { Rules } from './rules'
+import { testRules } from './testRules'
 
 const ids = ['a', 'b', 'c', 'd']
 const minute = 60
+/** The same line with a fourth machine. */
+const rules = testRules({
+  machines: ids.map((id, row) => ({
+    unitsPerPiece: 1,
+    stations: 1,
+    inWork: 0,
+    readings: [],
+    reasons: [],
+    defects: [],
+    serviceEvery: 1e6,
+    id,
+    before: row > 0 ? [row - 1] : [],
+    after: row < 3 ? row + 1 : null,
+  })),
+})
 
 /** Written as [minute, machine, new state]. */
-function watch(...steps: [number, string, MachineState][]): StopHistory {
+type Step = [number, string, MachineState]
+const watch = (...steps: Step[]) => watchLine(rules, ...steps)
+
+function watchLine(line: Rules, ...steps: Step[]): StopHistory {
   const monitor = createHistory(ids, 0, 'p')
   const now: Record<string, MachineState> = { a: 'idle', b: 'idle', c: 'idle', d: 'idle' }
-  const change = ([at, machineId, to]: (typeof steps)[number]): StateChange => {
+  const change = ([at, machineId, to]: Step): StateChange => {
     const from = now[machineId] ?? 'idle'
     now[machineId] = to
     return {
@@ -25,9 +45,10 @@ function watch(...steps: [number, string, MachineState][]): StopHistory {
   }
   observeChanges(
     monitor,
+    line,
     ids.map((id) => change([0, id, 'running'])),
   )
-  observeChanges(monitor, steps.map(change))
+  observeChanges(monitor, line, steps.map(change))
   return monitor
 }
 
@@ -138,4 +159,30 @@ it('shows only the history since a moment', () => {
   const { machines, chains } = historySince(monitor, 25 * minute)
   expect(machines[0]?.segments.map(({ state }) => state)).toEqual(['running'])
   expect(chains).toEqual([{ id: 'c-1800', causeId: 'c-1800' }])
+})
+
+describe('where two branches meet', () => {
+  /** a and b both supply c, which supplies d. */
+  const joined: Rules = {
+    ...rules,
+    sources: [0, 1],
+    machines: rules.machines.map((machine, row) => ({
+      ...machine,
+      before: [[], [], [0, 1], [2]][row] ?? [],
+      after: [2, 2, 3, null][row] ?? null,
+    })),
+  }
+
+  it('blames a broken branch for the wait of the other one', () => {
+    const history = watchLine(joined, [10, 'b', 'down'], [15, 'c', 'starved'], [20, 'a', 'blocked'])
+    const [chain] = history.chains
+    expect(history.chains).toHaveLength(1)
+    expect(chain?.causeId).toBe(history.machines[1]?.segments.at(-1)?.id)
+  })
+
+  it('looks at both branches when the join has nothing to do', () => {
+    const history = watchLine(joined, [10, 'a', 'down'], [15, 'c', 'starved'], [18, 'd', 'starved'])
+    expect(history.chains).toHaveLength(1)
+    expect(history.chains[0]?.causeId).toBe(history.machines[0]?.segments.at(-1)?.id)
+  })
 })

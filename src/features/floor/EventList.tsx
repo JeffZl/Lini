@@ -44,6 +44,7 @@ export function EventList({ history, ledger, text }: EventListProps) {
       case 'start':
       case 'repair':
       case 'maintain':
+      case 'staff':
         return t(`event.${command.type}`, { machine: text.machineName(command.machineId) })
       case 'reject':
         return t('event.reject', {

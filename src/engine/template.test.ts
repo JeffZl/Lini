@@ -15,11 +15,11 @@ describe('template checks', () => {
 
   it.each<[string, Partial<Template>, RegExp]>([
     ['an unknown bottleneck', { bottleneck: 'ghost' }, /bottleneck/],
-    ['a missing buffer', { buffers: [] }, /one buffer between/],
+    ['a missing buffer', { buffers: [] }, /one buffer after/],
     [
       'machines that do not fit together',
       { machines: [testMachine('first', 'raw', 'cut'), testMachine('second', 'raw', 'done')] },
-      /material that comes before/,
+      /Exactly one machine/,
     ],
     [
       'two machines with one id',

@@ -5,6 +5,8 @@ export type Command =
   | { type: 'start'; machineId: string }
   /** A technician repairs a stopped machine, or takes a drifting one out for repair. */
   | { type: 'repair'; machineId: string }
+  /** Finds someone for the stations where an operator is missing. */
+  | { type: 'staff'; machineId: string }
   /** Preventive work. */
   | { type: 'maintain'; machineId: string }
   /** Bad pieces found by hand are taken out of the buffer after the machine. */
@@ -26,6 +28,7 @@ export type Refusal =
   | 'needsRepair'
   | 'nothingToRepair'
   | 'repairInProgress'
+  | 'nobodyMissing'
   | 'alreadyFaulty'
   | 'powerAlreadyOut'
   | 'materialAlreadyDelayed'

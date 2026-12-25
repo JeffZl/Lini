@@ -1,19 +1,41 @@
-import type { FaultTemplate, MachineTemplate, ReadingTemplate, Template } from './template'
-import { templateSchema } from './template'
+import {
+  outputOf,
+  templateSchema,
+  type FaultTemplate,
+  type MachineKind,
+  type MachineTemplate,
+  type ReadingTemplate,
+  type Template,
+} from './template'
 
 /** A checked template with everything worked out that every simulated second needs. */
 export interface Line {
   template: Template
   machines: LineMachine[]
   buffers: LineBuffer[]
+  /** The machines that begin a branch. A straight line has one. */
+  sources: number[]
+  /** Mistakes that only an inspection machine further on finds, by its place and defect. */
+  hidden: { machine: number; defect: number }[]
   /** For each minute of the day, whether the line is planned to run. */
   planned: boolean[]
 }
 
 export interface LineMachine {
   template: MachineTemplate
-  takes: number
+  kind: MachineKind
+  /** What one cycle takes. `from` is the machine that makes it, or -1 for raw material. */
+  inputs: { from: number; pieces: number }[]
+  /** The inputs that bring a new product: all branches, or the raw material at the start. */
+  gates: number[]
+  /** The machine it supplies, or -1 at the end of the line. */
+  to: number
   makes: number
+  /** The drifts that spoil its own output, by their place in `faults` and `defects`. */
+  spoilers: { fault: number; defect: number }[]
+  /** Keeps the item it works on inside. */
+  holds: boolean
+  stations: number
   /** Cycles per second at full speed. */
   cyclesPerSecond: number
   readings: ReadingTemplate[]
@@ -39,7 +61,9 @@ export type LineFault =
       distance: number
       perSecond: number
       averageSeconds: number
+      /** Its place in this machine's own defects, or else in the line's hidden ones. */
       defectIndex: number
+      hiddenIndex: number
     }
   | {
       kind: 'sudden'
@@ -67,11 +91,17 @@ export function at<T>(list: readonly T[], index: number): T {
 /** Throws a ZodError when the template is broken. */
 export function prepareLine(input: unknown): Line {
   const template = templateSchema.parse(input)
+  const hidden = hiddenDefects(template)
+  const machines = template.machines.map((_, row) => prepareMachine(template, row, hidden))
   return {
     template,
-    machines: template.machines.map(prepareMachine),
+    machines,
+    sources: machines.flatMap(({ inputs }, row) =>
+      inputs.every(({ from }) => from < 0) ? [row] : [],
+    ),
+    hidden,
     buffers: template.buffers.map((buffer, index) => {
-      const { pieces } = at(template.materials, index + 1)
+      const pieces = outputOf(template, index)?.pieces ?? 1
       return {
         capacity: Math.round(buffer.capacity * pieces),
         normal: Math.round(buffer.normal * pieces),
@@ -82,15 +112,50 @@ export function prepareLine(input: unknown): Line {
   }
 }
 
-function prepareMachine(template: MachineTemplate): LineMachine {
-  const { speed, takes, makes, service, defects } = template
-  const faults = template.faults.map((fault) => prepareFault(fault, template))
+const defectPlace = ({ machines }: Template, defect: string) => {
+  const machine = machines.findIndex(({ defects }) => defects.some(({ id }) => id === defect))
+  return { machine, defect: at(machines, machine).defects.findIndex(({ id }) => id === defect) }
+}
+
+function hiddenDefects(template: Template) {
+  const found = new Map<string, Line['hidden'][number]>()
+  template.machines.forEach(({ faults }, row) => {
+    for (const fault of faults) {
+      if (fault.kind !== 'drift') continue
+      const place = defectPlace(template, fault.defect)
+      if (place.machine !== row) found.set(fault.defect, place)
+    }
+  })
+  return [...found.values()]
+}
+
+function prepareMachine(line: Template, row: number, hidden: Line['hidden']): LineMachine {
+  const template = at(line.machines, row)
+  const { speed, takes, makes, service, defects, kind } = template
+  const faults = template.faults.map((fault) => prepareFault(fault, line, row, hidden))
+  const inputs = takes.map(({ material, pieces }) => ({
+    from: line.machines.findIndex((other) => other.makes.material === material),
+    pieces,
+  }))
+  const branches = inputs.flatMap(({ from }, input) => (from < 0 ? [] : [input]))
   const weights = defects.reduce((sum, { weight }) => sum + weight, 0)
   const piecesPerSecond = (speed.amount * speed.pieces) / (speed.per === 'hour' ? 3600 : 60)
   return {
     template,
-    takes: takes.pieces,
+    kind,
+    inputs,
+    gates: branches.length > 0 ? branches : [0],
+    to: line.machines.findIndex((other) =>
+      other.takes.some(({ material }) => material === makes.material),
+    ),
     makes: makes.pieces,
+    spoilers: faults.flatMap((fault, index) =>
+      fault.kind === 'drift' && fault.defectIndex >= 0
+        ? [{ fault: index, defect: fault.defectIndex }]
+        : [],
+    ),
+    holds: kind !== 'continuous',
+    stations: template.stations ?? 1,
     cyclesPerSecond: piecesPerSecond / makes.pieces,
     readings: template.readings,
     faults,
@@ -108,11 +173,18 @@ function prepareMachine(template: MachineTemplate): LineMachine {
   }
 }
 
-function prepareFault(fault: FaultTemplate, { readings, defects }: MachineTemplate): LineFault {
+function prepareFault(
+  fault: FaultTemplate,
+  line: Template,
+  row: number,
+  hidden: Line['hidden'],
+): LineFault {
   if (fault.kind === 'supply') return { kind: 'supply', template: fault, lasts: fault.lasts }
   const averageSeconds = fault.everyHours * 3600
   if (fault.kind === 'sudden') return { kind: 'sudden', template: fault, averageSeconds }
 
+  const { readings } = at(line.machines, row)
+  const place = defectPlace(line, fault.defect)
   const readingIndex = readings.findIndex(({ id }) => id === fault.reading)
   const reading = at(readings, readingIndex)
   const limit = reading[fault.towards]
@@ -126,7 +198,10 @@ function prepareFault(fault: FaultTemplate, { readings, defects }: MachineTempla
     distance: Math.abs(limit - reading.normal),
     perSecond: fault.perMinute / 60,
     averageSeconds,
-    defectIndex: defects.findIndex(({ id }) => id === fault.defect),
+    defectIndex: place.machine === row ? place.defect : -1,
+    hiddenIndex: hidden.findIndex(
+      ({ machine, defect }) => machine === place.machine && defect === place.defect,
+    ),
   }
 }
 

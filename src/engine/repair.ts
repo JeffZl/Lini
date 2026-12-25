@@ -1,7 +1,7 @@
 import { newFault } from './faults'
 import { at, type Line, type LineMachine } from './line'
-import { between } from './random'
 import type { MachineRun } from './run'
+import { seconds, tickStations } from './stations'
 
 export type Crew = 'automatic' | 'manual'
 
@@ -15,6 +15,7 @@ export function tickRepair(
   machine: LineMachine,
   own: MachineRun,
 ) {
+  if (own.out.length > 0) tickStations(line, crew, machine, own)
   if (own.repairLeft > 0) {
     own.repairLeft--
     if (own.repairLeft > 0) return
@@ -74,6 +75,3 @@ function finishRepair(machine: LineMachine, own: MachineRun) {
   })
   own.brokenBy = -1
 }
-
-const seconds = (own: MachineRun, range: readonly [number, number]) =>
-  Math.max(1, Math.round(between(own.luck.repairs, range) * 60))

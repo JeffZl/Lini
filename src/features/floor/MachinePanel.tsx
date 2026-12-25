@@ -66,6 +66,15 @@ export function MachinePanel(props: MachinePanelProps) {
           label={t('machine.speed')}
           value={text.rate(machine, now.state === 'running' ? numbers.speed : 0)}
         />
+        {machine.stations && (
+          <Row
+            label={t('machine.stations')}
+            value={t('machine.stationsOf', {
+              working: machine.stations - now.stationsOut,
+              all: machine.stations,
+            })}
+          />
+        )}
         {machine.readings.map((reading, sensor) => (
           <Reading
             key={reading.id}
@@ -163,7 +172,7 @@ function Actions(props: { machine: MachineTemplate; now: MachineSnapshot; live: 
   const disabled = live.paused || live.readOnly
   const canOperate = mayDo(live.role, 'operate')
   const canRepair = mayDo(live.role, 'repair')
-  const order = (type: 'start' | 'stop' | 'repair') => () =>
+  const order = (type: 'start' | 'stop' | 'repair' | 'staff') => () =>
     void send({ type: 'command', command: { type, machineId } })
 
   return (
@@ -182,6 +191,16 @@ function Actions(props: { machine: MachineTemplate; now: MachineSnapshot; live: 
                 {t('machine.repair')}
               </Button>
             )}
+            {now.stationsToStaff > 0 && canOperate && (
+              <Button disabled={disabled} onClick={order('staff')}>
+                {t('machine.staff')}
+              </Button>
+            )}
+            {now.control !== 'broken' && now.stationsToRepair > 0 && canRepair && (
+              <Button disabled={disabled} onClick={order('repair')}>
+                {t('machine.fixStations')}
+              </Button>
+            )}
             {now.control === 'stopped' && canOperate && (
               <Button disabled={disabled} onClick={order('start')}>
                 {t('machine.start')}
@@ -192,13 +211,19 @@ function Actions(props: { machine: MachineTemplate; now: MachineSnapshot; live: 
                 {t('machine.stop')}
               </Button>
             )}
-            {now.control === 'free' && canRepair && (
+            {now.control === 'free' && now.stationsToRepair === 0 && canRepair && (
               <Button variant="outline" disabled={disabled} onClick={order('repair')}>
                 {t('machine.inspect')}
               </Button>
             )}
           </div>
-          <RoleNote permission={now.control === 'broken' ? 'repair' : 'operate'} role={live.role} />
+          {now.stationsOut > now.stationsToRepair + now.stationsToStaff && (
+            <p className="font-medium">{t('machine.stationsBusy')}</p>
+          )}
+          <RoleNote
+            permission={now.control === 'broken' || now.stationsToRepair > 0 ? 'repair' : 'operate'}
+            role={live.role}
+          />
         </>
       )}
       {live.paused && <p className="text-muted-foreground">{t('refusal.paused')}</p>}

@@ -3,6 +3,7 @@ import { materialBalance } from '@/engine/balance'
 import { execute } from '@/engine/execute'
 import { prepareLine, type Line } from '@/engine/line'
 import { advance, createRun, type Run } from '@/engine/run'
+import { outputOf } from '@/engine/template'
 import en from '@/i18n/en.json'
 import type { StateChange } from '@/model/signals'
 import { machineStates, type MachineState } from '@/model/state'
@@ -164,7 +165,7 @@ function stateName(state: MachineState) {
 }
 const rows = line.machines.map((_, index) => {
   const own = run.machines[index]
-  const output = line.template.materials[index + 1]
+  const output = outputOf(line.template, index)
   if (!own || !output) return []
   const made = own.good + own.rejected
   return [
@@ -211,14 +212,15 @@ if (shown.length > 40) console.log(`  and ${shown.length - 40} more`)
 
 const balance = materialBalance(line, run)
 const raw = template.materials[0]
-if (raw) {
+// With several raw materials there is no single unit to add them up in.
+if (raw && line.sources.length === 1) {
   const amount = (pieces: number) => `${number(pieces / raw.pieces, 1)} ${text(raw.unit)}`
   console.log(`\nMaterial, as ${text(raw.name).toLowerCase()}`)
   console.log(`  In:  ${amount(balance.input)} new + ${amount(balance.started)} already in buffers`)
   console.log(
     `  Out: ${amount(balance.good)} good + ${amount(balance.rejected)} rejected + ${amount(balance.inBuffers + balance.inMachines)} still in the line`,
   )
-  console.log(`  ${balance.exact ? 'Every piece accounted for' : 'DOES NOT ADD UP'}`)
 }
+console.log(`  ${balance.exact ? 'Every piece accounted for' : 'DOES NOT ADD UP'}`)
 console.log(`\nTook ${number(took / 1000, 2)} s\n`)
 if (!balance.exact) process.exitCode = 1

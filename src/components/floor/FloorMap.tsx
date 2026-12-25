@@ -14,6 +14,10 @@ export interface FloorMachine {
   state: MachineState
   rate: string
   reading?: { label: string; value: string }
+  /** How many stations work, such as 11/12, while some stand still. */
+  stations?: string
+  /** The place of the machine it supplies, or null at the end. The next one if left out. */
+  supplies?: number | null
 }
 
 export interface FloorBuffer {
@@ -27,7 +31,7 @@ export interface FloorBuffer {
 interface FloorMapProps {
   /** In line order. */
   machines: readonly FloorMachine[]
-  /** buffers[i] sits between machines[i] and machines[i + 1]. */
+  /** buffers[i] sits after machines[i]. */
   buffers: readonly FloorBuffer[]
   selectedId?: string | undefined
   onSelect?: (id: string) => void
@@ -48,11 +52,14 @@ export function FloorMap({
   const { t } = useTranslation()
   const patternId = useId()
   const [ref, width] = useElementWidth()
-  const layout = layoutLine(
-    machines.length,
-    width,
-    width < verticalBelow ? 'vertical' : 'horizontal',
+  const supplies = machines.map((machine, row) =>
+    machine.supplies === undefined
+      ? row < machines.length - 1
+        ? row + 1
+        : null
+      : machine.supplies,
   )
+  const layout = layoutLine(supplies, width, width < verticalBelow ? 'vertical' : 'horizontal')
 
   return (
     <div ref={ref} className="overflow-x-auto" style={{ minHeight: layout.height }}>
@@ -65,17 +72,17 @@ export function FloorMap({
           className="block"
         >
           <StatePatterns id={patternId} />
-          {layout.gaps.map((gap, index) => {
+          {layout.links.map((link, index) => {
             const buffer = buffers[index]
             if (!buffer) return null
             return (
               <BufferLevel
                 key={buffer.id}
                 buffer={buffer}
-                gap={gap}
+                link={link}
                 direction={layout.direction}
                 filling={!paused && machines[index]?.state === 'running'}
-                emptying={!paused && machines[index + 1]?.state === 'running'}
+                emptying={!paused && machines[supplies[index] ?? -1]?.state === 'running'}
                 faded={paused}
               />
             )

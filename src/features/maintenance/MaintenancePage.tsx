@@ -86,7 +86,12 @@ function repairsNeeded({ alarms, works }: Ledger, live: Snapshot, machineIds: st
     const repaired = works.some(
       (work) => work.machineId === machineId && work.end !== null && work.end > openedAt,
     )
-    return own?.control === 'free' && !repaired && symptoms.some(({ kind }) => kind !== 'stopped')
+    if (own && own.stationsToRepair + own.stationsToStaff > 0) return true
+    return (
+      own?.control === 'free' &&
+      !repaired &&
+      symptoms.some(({ kind }) => kind === 'reading' || kind === 'rejects')
+    )
   })
 }
 
@@ -96,6 +101,8 @@ function Repair({ alarm, live, text }: RunData & { alarm: Alarm }) {
   const describe = useAlarmText(text)
   const machineId = alarm.machineId ?? ''
   const own = live.machines[text.machineIds.indexOf(machineId)]
+  const { control, stationsToRepair = 0, stationsToStaff = 0 } = own ?? {}
+  const staff = control !== 'broken' && stationsToRepair === 0 && stationsToStaff > 0
   return (
     <li className="grid gap-x-6 gap-y-3 p-4 md:grid-cols-[minmax(0,1fr)_auto] md:items-center">
       <div>
@@ -108,8 +115,16 @@ function Repair({ alarm, live, text }: RunData & { alarm: Alarm }) {
         machineId={machineId}
         live={live}
         text={text}
-        type="repair"
-        label={t(own?.control === 'broken' ? 'machine.repair' : 'machine.inspect')}
+        type={staff ? 'staff' : 'repair'}
+        label={t(
+          staff
+            ? 'machine.staff'
+            : control === 'broken'
+              ? 'machine.repair'
+              : stationsToRepair > 0
+                ? 'machine.fixStations'
+                : 'machine.inspect',
+        )}
       />
     </li>
   )
@@ -161,7 +176,7 @@ function Service({ service, live, text, template }: RunData & { service: Service
 
 interface WorkButtonProps extends Pick<RunData, 'live' | 'text'> {
   machineId: string
-  type: 'repair' | 'maintain'
+  type: 'repair' | 'maintain' | 'staff'
   label: string
   quiet?: boolean
 }
@@ -182,7 +197,7 @@ function WorkButton({ machineId, live, text, type, label, quiet }: WorkButtonPro
       </p>
     )
   }
-  if (!mayDo(live.role, 'repair')) return null
+  if (!mayDo(live.role, type === 'staff' ? 'operate' : 'repair')) return null
   return (
     <div className="flex flex-col items-start gap-1 md:items-end">
       <Button

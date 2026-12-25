@@ -52,6 +52,7 @@ export function MachineNode({
 
   const look = stateLook[machine.state]
   const stateName = t(`state.name.${machine.state}`)
+  const name = [machine.name, machine.stations].filter(Boolean).join(' ')
   const { reading } = machine
   const upright = direction === 'vertical'
   const band = waitingBand(machine.state, box, upright)
@@ -59,7 +60,7 @@ export function MachineNode({
   const right = box.x + box.width - padding
 
   const nameLines = wrapText(
-    machine.name,
+    name,
     upright ? box.width / 2 - padding : box.width - padding * 1.5 - (band ? bandSize : 0),
     2,
     measureWith(nameFont),
@@ -81,7 +82,7 @@ export function MachineNode({
 
   // In the order it is drawn, so that what people see and hear match.
   const label = t('floorMap.machine', {
-    name: machine.name,
+    name,
     state: stateName,
     values: [
       machine.rate,

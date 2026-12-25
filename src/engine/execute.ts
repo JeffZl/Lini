@@ -1,8 +1,9 @@
 import type { Command, CommandResult, Refusal } from '@/model/commands'
-import { breakDown } from './faults'
+import { breakDown, stopsStation } from './faults'
 import { at, type Line } from './line'
 import { faultToRepair, startRepair, startService } from './repair'
 import type { Run } from './run'
+import { fixStations, stopStation } from './stations'
 
 const refuse = (reason: Refusal) => ({ ok: false, reason }) as const
 
@@ -51,9 +52,13 @@ function apply(line: Line, run: Run, command: Command): CommandResult {
 
     case 'repair':
       if (own.repairLeft > 0) return refuse('repairInProgress')
+      if (!broken && fixStations(machine, own, false)) return { ok: true }
       if (faultToRepair(own) < 0) return refuse('nothingToRepair')
       startRepair(machine, own)
       return { ok: true }
+
+    case 'staff':
+      return fixStations(machine, own, true) ? { ok: true } : refuse('nobodyMissing')
 
     case 'maintain':
       if (broken) return refuse('needsRepair')
@@ -83,6 +88,11 @@ function apply(line: Line, run: Run, command: Command): CommandResult {
       const progress = at(own.faults, faultIndex)
       if (own.repairLeft > 0) return refuse('repairInProgress')
       if (broken || progress.active) return refuse('alreadyFaulty')
+      if (stopsStation(fault)) {
+        if (own.out.length >= machine.stations) return refuse('alreadyFaulty')
+        stopStation(machine, own, faultIndex)
+        return { ok: true }
+      }
       progress.left = 0
       if (fault.kind === 'drift') {
         progress.active = true
