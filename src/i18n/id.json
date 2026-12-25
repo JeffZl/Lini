@@ -236,7 +236,48 @@
     },
     "drinks": {
       "name": "Minuman botol",
-      "about": "Botol dicuci, diisi, ditutup, diberi label, lalu dikemas."
+      "about": "Botol dicuci, diisi, ditutup, diberi label, lalu dikemas. Lini ini cepat, jadi satu botol macet terasa dalam beberapa menit.",
+      "material": {
+        "empty": "Botol kosong",
+        "clean": "Botol bersih",
+        "filled": "Botol terisi",
+        "capped": "Botol tertutup",
+        "labeled": "Botol berlabel",
+        "cartons": "Karton"
+      },
+      "machine": {
+        "washer": "Pencuci",
+        "filler": "Pengisi",
+        "capper": "Penutup botol",
+        "labeler": "Pelabel",
+        "cartoner": "Pengemasan"
+      },
+      "reading": {
+        "waterPressure": "Tekanan air",
+        "fillVolume": "Isi botol",
+        "drinkTemperature": "Suhu minuman",
+        "torque": "Kekencangan tutup",
+        "glueTemperature": "Suhu lem",
+        "airPressure": "Tekanan udara"
+      },
+      "fault": {
+        "lowPressure": "Tekanan air turun",
+        "washerJam": "Pencuci macet",
+        "underfill": "Isi kurang",
+        "foaming": "Minuman berbusa",
+        "bottleJam": "Botol macet",
+        "looseCaps": "Tutup longgar",
+        "capsRunOut": "Tutup habis",
+        "coldGlue": "Lem kurang panas",
+        "labelsRunOut": "Label habis",
+        "cartonJam": "Karton macet",
+        "cartonsRunOut": "Karton habis"
+      },
+      "product": {
+        "tea": "Teh melati",
+        "orange": "Minuman jeruk",
+        "water": "Air mineral"
+      }
     },
     "food": {
       "name": "Biskuit",
@@ -271,7 +312,14 @@
     "celsius": "°C",
     "micrometre": "µm",
     "newton": "N",
-    "kilowatt": "kW"
+    "kilowatt": "kW",
+    "bottle": "botol",
+    "carton": "karton",
+    "bottlesPerMinute": "btl/mnt",
+    "cartonsPerHour": "karton/jam",
+    "bar": "bar",
+    "millilitre": "ml",
+    "newtonMetre": "Nm"
   },
   "run": {
     "clock": "Waktu simulasi",

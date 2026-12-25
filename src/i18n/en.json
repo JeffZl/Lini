@@ -236,7 +236,48 @@
     },
     "drinks": {
       "name": "Bottled drinks",
-      "about": "Bottles are washed, filled, capped, labeled and packed."
+      "about": "Bottles are washed, filled, capped, labeled, and packed. This line is fast, so one jammed bottle is felt within minutes.",
+      "material": {
+        "empty": "Empty bottles",
+        "clean": "Clean bottles",
+        "filled": "Filled bottles",
+        "capped": "Capped bottles",
+        "labeled": "Labeled bottles",
+        "cartons": "Cartons"
+      },
+      "machine": {
+        "washer": "Washer",
+        "filler": "Filler",
+        "capper": "Capper",
+        "labeler": "Labeler",
+        "cartoner": "Packing"
+      },
+      "reading": {
+        "waterPressure": "Water pressure",
+        "fillVolume": "Fill volume",
+        "drinkTemperature": "Drink temp",
+        "torque": "Cap torque",
+        "glueTemperature": "Glue temp",
+        "airPressure": "Air pressure"
+      },
+      "fault": {
+        "lowPressure": "Low water pressure",
+        "washerJam": "Washer jam",
+        "underfill": "Underfilled bottles",
+        "foaming": "Drink is foaming",
+        "bottleJam": "Bottle jam",
+        "looseCaps": "Loose caps",
+        "capsRunOut": "Caps ran out",
+        "coldGlue": "Glue too cold",
+        "labelsRunOut": "Labels ran out",
+        "cartonJam": "Carton jam",
+        "cartonsRunOut": "Cartons ran out"
+      },
+      "product": {
+        "tea": "Jasmine tea",
+        "orange": "Orange drink",
+        "water": "Mineral water"
+      }
     },
     "food": {
       "name": "Biscuits",
@@ -271,7 +312,14 @@
     "celsius": "°C",
     "micrometre": "µm",
     "newton": "N",
-    "kilowatt": "kW"
+    "kilowatt": "kW",
+    "bottle": "bottles",
+    "carton": "cartons",
+    "bottlesPerMinute": "bottles/min",
+    "cartonsPerHour": "cartons/h",
+    "bar": "bar",
+    "millilitre": "ml",
+    "newtonMetre": "Nm"
   },
   "run": {
     "clock": "Simulated time",

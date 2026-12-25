@@ -236,7 +236,48 @@
     },
     "drinks": {
       "name": "瓶装饮料",
-      "about": "清洗、灌装、封盖、贴标、包装。"
+      "about": "瓶子经过清洗、灌装、旋盖、贴标，然后装箱。这条生产线速度快，一个瓶子卡住，几分钟内就会影响全线。",
+      "material": {
+        "empty": "空瓶",
+        "clean": "干净瓶",
+        "filled": "已灌装瓶",
+        "capped": "已旋盖瓶",
+        "labeled": "已贴标瓶",
+        "cartons": "纸箱"
+      },
+      "machine": {
+        "washer": "洗瓶机",
+        "filler": "灌装机",
+        "capper": "旋盖机",
+        "labeler": "贴标机",
+        "cartoner": "装箱"
+      },
+      "reading": {
+        "waterPressure": "水压",
+        "fillVolume": "灌装量",
+        "drinkTemperature": "饮料温度",
+        "torque": "瓶盖扭矩",
+        "glueTemperature": "胶水温度",
+        "airPressure": "气压"
+      },
+      "fault": {
+        "lowPressure": "水压过低",
+        "washerJam": "洗瓶机卡瓶",
+        "underfill": "灌装不足",
+        "foaming": "饮料起泡",
+        "bottleJam": "卡瓶",
+        "looseCaps": "瓶盖松动",
+        "capsRunOut": "瓶盖用完",
+        "coldGlue": "胶水温度过低",
+        "labelsRunOut": "标签用完",
+        "cartonJam": "纸箱卡住",
+        "cartonsRunOut": "纸箱用完"
+      },
+      "product": {
+        "tea": "茉莉花茶",
+        "orange": "橙味饮料",
+        "water": "矿泉水"
+      }
     },
     "food": {
       "name": "饼干",
@@ -271,7 +312,14 @@
     "celsius": "°C",
     "micrometre": "µm",
     "newton": "N",
-    "kilowatt": "kW"
+    "kilowatt": "kW",
+    "bottle": "瓶",
+    "carton": "箱",
+    "bottlesPerMinute": "瓶/分钟",
+    "cartonsPerHour": "箱/小时",
+    "bar": "bar",
+    "millilitre": "ml",
+    "newtonMetre": "Nm"
   },
   "run": {
     "clock": "模拟时间",
