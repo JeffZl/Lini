@@ -228,3 +228,29 @@ describe('assembly', () => {
     expect(() => prepareLine({ ...template, machines: [join, tops, legs] })).toThrow(/come before/)
   })
 })
+
+it('loses nothing when a very fast machine finishes an item that has nowhere to go', () => {
+  const material = (id: string) => ({ id, name: id, unit: 'x', pieces: 1 })
+  // The middle one is quick enough to take an item and finish it within one second.
+  const line = prepareLine(
+    testTemplate({
+      materials: ['raw', 'cut', 'bent', 'done'].map(material),
+      machines: [
+        testMachine('first', 'raw', 'cut', { speed: perMinute(20) }),
+        testMachine('middle', 'cut', 'bent', { speed: perMinute(600) }),
+        testMachine('last', 'bent', 'done', { speed: perMinute(20) }),
+      ],
+      buffers: [
+        { material: 'cut', capacity: 20, normal: 8, restart: 2 },
+        { material: 'bent', capacity: 20, normal: 8, restart: 2 },
+      ],
+      bottleneck: 'first',
+    }),
+  )
+  let run = execute(line, start(line), { type: 'stop', machineId: 'last' }).run
+  for (let second = 0; second < 600; second++) {
+    run = after(line, 1, run)
+    expect(materialBalance(line, run).exact, `second ${second}`).toBe(true)
+  }
+  expect(run.machines[1]?.state).toBe('blocked')
+})

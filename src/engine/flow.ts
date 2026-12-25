@@ -72,7 +72,10 @@ export function flow(
   if (finished > 0 && room < makes) {
     // A finished item waits in the machine until there is somewhere to put it.
     own.progress = 1
-    if (holds) draw(line, run, index, machine, own, 1 - own.loaded)
+    if (holds) {
+      draw(line, run, index, machine, own, 1 - own.loaded)
+      own.loaded = 1
+    }
     return 'blocked'
   }
 
