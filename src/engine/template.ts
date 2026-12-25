@@ -1,0 +1,251 @@
+import { z } from 'zod'
+
+/**
+ * A factory as data. Material is counted in whole pieces, so nothing is ever
+ * lost to rounding: film might be counted in grams and shown in rolls.
+ *
+ * Names are message keys, translated by the app.
+ */
+
+const id = z.string().regex(/^[a-z][a-zA-Z0-9]*$/, 'Use a short id such as "sealTemperature".')
+const name = z.string().min(1).max(80)
+const share = z.number().min(0).max(1)
+const wholeAmount = z.int().min(1).max(1_000_000)
+const minutes = z
+  .number()
+  .positive()
+  .max(24 * 60)
+const minutesRange = z
+  .tuple([minutes, minutes])
+  .refine(([low, high]) => low <= high, 'The shortest time must come first.')
+
+const material = z.strictObject({
+  id,
+  name,
+  /** The unit people read, such as "roll", and how many pieces it holds. */
+  unit: name,
+  pieces: wholeAmount,
+})
+
+const reading = z.strictObject({
+  id,
+  name,
+  unit: name,
+  digits: z.int().min(0).max(3),
+  /** The value while running well. */
+  normal: z.number(),
+  /** Measurements scatter by up to this much either way. */
+  scatter: z.number().min(0),
+  /** The value it settles to while the machine stands still. */
+  atRest: z.number(),
+  settleMinutes: minutes,
+  /** Safety limits. The machine stops itself when a drifting reading passes one. */
+  low: z.number().optional(),
+  high: z.number().optional(),
+})
+
+const faultBasics = { id, name, repairMinutes: minutesRange }
+
+const fault = z.discriminatedUnion('kind', [
+  /** Develops slowly: a reading moves, rejects rise, then the safety limit stops the machine. */
+  z.strictObject({
+    ...faultBasics,
+    kind: z.literal('drift'),
+    reading: id,
+    towards: z.enum(['low', 'high']),
+    perMinute: z.number().positive(),
+    /** Extra rejects by the time the limit is reached. */
+    rejectsAtLimit: share,
+    /** Average running hours before it starts, for a machine without wear. */
+    everyHours: z.number().positive(),
+  }),
+  /** Stops the machine at once. */
+  z.strictObject({
+    ...faultBasics,
+    kind: z.literal('sudden'),
+    everyHours: z.number().positive(),
+  }),
+  /** Something used up along the way, such as labels, runs out. */
+  z.strictObject({
+    ...faultBasics,
+    kind: z.literal('supply'),
+    /** Pieces of output that one supply lasts for. */
+    lasts: wholeAmount,
+  }),
+])
+
+const machine = z.strictObject({
+  id,
+  name,
+  /**
+   * continuous: output flows, and slows to a trickle rather than stopping.
+   * discrete: finishes one cycle at a time and holds the item it is working on.
+   */
+  kind: z.enum(['continuous', 'discrete']),
+  /** One cycle turns this much of one material into that much of the next. */
+  takes: z.strictObject({ material: id, pieces: wholeAmount }),
+  makes: z.strictObject({ material: id, pieces: wholeAmount }),
+  /** The fastest it can run, in the unit people use for this machine. */
+  speed: z.strictObject({
+    amount: z.number().positive(),
+    unit: name,
+    /** Pieces of output in one of that unit. */
+    pieces: wholeAmount,
+    per: z.enum(['minute', 'hour']),
+  }),
+  /** Rejects while everything is well. */
+  rejectShare: share,
+  /** Running hours until it is fully worn, which triples its chance of faults. */
+  wearHours: z.number().positive(),
+  readings: z.array(reading).max(4),
+  faults: z.array(fault).max(8),
+})
+
+/** Amounts are in the unit people read, not in pieces. */
+const buffer = z.strictObject({
+  material: id,
+  capacity: z.number().positive(),
+  /** Where it settles on a healthy line. Machines ease off to keep it near here. */
+  normal: z.number().positive(),
+  /** A starved machine restarts with this much, and a blocked one with this much room. */
+  restart: z.number().positive(),
+})
+
+const minuteOfDay = z
+  .int()
+  .min(0)
+  .max(24 * 60 - 1)
+
+const shift = z.strictObject({
+  name,
+  /** Minutes after midnight. A shift may run past midnight. */
+  start: minuteOfDay,
+  minutes: z
+    .int()
+    .min(1)
+    .max(24 * 60),
+  breaks: z.array(z.strictObject({ after: z.int().min(0), minutes: z.int().min(1) })).max(6),
+})
+
+export const templateSchema = z
+  .strictObject({
+    id,
+    /** Raise this when a change makes older saved runs or reports wrong. */
+    version: z.int().min(1),
+    name,
+    /** In line order: the raw material first, the finished product last. */
+    materials: z.array(material).min(2).max(13),
+    /** In line order. */
+    machines: z.array(machine).min(1).max(12),
+    /** One between each pair of machines, in line order. */
+    buffers: z.array(buffer).max(11),
+    /** Line OEE is measured here. */
+    bottleneck: id,
+    shifts: z.array(shift).min(1).max(4),
+    /** How long the automatic crew takes to reach a stopped machine. */
+    crewResponseMinutes: minutesRange,
+  })
+  .superRefine(checkLine)
+
+export type Template = z.infer<typeof templateSchema>
+export type MachineTemplate = Template['machines'][number]
+export type FaultTemplate = MachineTemplate['faults'][number]
+export type ReadingTemplate = MachineTemplate['readings'][number]
+
+type Draft = {
+  materials: z.infer<typeof material>[]
+  machines: z.infer<typeof machine>[]
+  buffers: z.infer<typeof buffer>[]
+  bottleneck: string
+  shifts: z.infer<typeof shift>[]
+}
+
+/** Checks that need more than one field at a time. */
+function checkLine(line: Draft, context: z.RefinementCtx) {
+  const problem = (path: (string | number)[], message: string) =>
+    context.addIssue({ code: 'custom', path, message })
+
+  const reportRepeats = (path: (string | number)[], items: { id: string }[]) => {
+    const seen = new Set<string>()
+    items.forEach((item, index) => {
+      if (seen.has(item.id)) problem([...path, index, 'id'], `"${item.id}" is used twice.`)
+      seen.add(item.id)
+    })
+  }
+  reportRepeats(['materials'], line.materials)
+  reportRepeats(['machines'], line.machines)
+
+  if (line.materials.length !== line.machines.length + 1) {
+    problem(['materials'], 'A line needs exactly one more material than it has machines.')
+  }
+  if (line.buffers.length !== line.machines.length - 1) {
+    problem(['buffers'], 'A line needs exactly one buffer between each pair of machines.')
+  }
+  if (!line.machines.some((candidate) => candidate.id === line.bottleneck)) {
+    problem(['bottleneck'], 'The bottleneck must be one of the machines.')
+  }
+
+  line.machines.forEach((item, index) => {
+    const at = ['machines', index]
+    if (item.takes.material !== line.materials[index]?.id) {
+      problem([...at, 'takes', 'material'], 'It must take the material that comes before it.')
+    }
+    if (item.makes.material !== line.materials[index + 1]?.id) {
+      problem([...at, 'makes', 'material'], 'It must make the material that comes after it.')
+    }
+    reportRepeats([...at, 'readings'], item.readings)
+    reportRepeats([...at, 'faults'], item.faults)
+    item.readings.forEach((sensor, sensorIndex) => {
+      const { low = -Infinity, high = Infinity, normal, scatter } = sensor
+      if (normal - scatter <= low || normal + scatter >= high) {
+        problem(
+          [...at, 'readings', sensorIndex],
+          'Its normal value and scatter must stay inside the safety limits.',
+        )
+      }
+    })
+    item.faults.forEach((trouble, faultIndex) => {
+      if (trouble.kind !== 'drift') return
+      const sensor = item.readings.find((candidate) => candidate.id === trouble.reading)
+      if (sensor?.[trouble.towards] === undefined) {
+        problem(
+          [...at, 'faults', faultIndex],
+          'A drift needs a reading with a safety limit on that side.',
+        )
+      }
+    })
+  })
+
+  line.buffers.forEach((item, index) => {
+    const stored = line.materials[index + 1]
+    if (item.material !== stored?.id) {
+      problem(['buffers', index, 'material'], 'It must hold the material made just before it.')
+      return
+    }
+    if (item.normal >= item.capacity || item.restart >= item.normal) {
+      problem(['buffers', index], 'Restart must be below normal, and normal below capacity.')
+    }
+    const oneCycle = Math.max(
+      line.machines[index]?.makes.pieces ?? 0,
+      line.machines[index + 1]?.takes.pieces ?? 0,
+    )
+    if (item.restart * stored.pieces < oneCycle) {
+      problem(['buffers', index, 'restart'], 'It must be enough for at least one cycle.')
+    }
+  })
+
+  const used = new Set<number>()
+  line.shifts.forEach((item, index) => {
+    for (let minute = item.start; minute < item.start + item.minutes; minute++) {
+      const ofDay = minute % (24 * 60)
+      if (used.has(ofDay)) {
+        problem(['shifts', index], 'Shifts must not overlap.')
+        break
+      }
+      used.add(ofDay)
+    }
+    if (item.breaks.some((pause) => pause.after + pause.minutes > item.minutes)) {
+      problem(['shifts', index, 'breaks'], 'A break must end before its shift does.')
+    }
+  })
+}

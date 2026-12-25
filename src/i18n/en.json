@@ -184,5 +184,58 @@
       "overheat": "overheated",
       "jam": "blade jammed"
     }
+  },
+  "factory": {
+    "plastic": {
+      "name": "Plastic bags",
+      "material": {
+        "resin": "Resin",
+        "film": "Film rolls",
+        "printed": "Printed rolls",
+        "bags": "Bags",
+        "packs": "Packs"
+      },
+      "machine": {
+        "extruder": "Extruder",
+        "printer": "Printing",
+        "cutter": "Cut and seal",
+        "packer": "Packing"
+      },
+      "reading": {
+        "meltTemperature": "Melt temp",
+        "thickness": "Film thickness",
+        "tension": "Film tension",
+        "sealTemperature": "Seal temp",
+        "power": "Power"
+      },
+      "fault": {
+        "overheat": "Overheating",
+        "unevenFilm": "Uneven film thickness",
+        "slackFilm": "Slack film",
+        "filmBreak": "Film break",
+        "coldSeal": "Seal too cold",
+        "bladeJam": "Blade jam",
+        "wrapRunsOut": "Wrap roll ran out",
+        "packJam": "Packing jam"
+      }
+    }
+  },
+  "shift": {
+    "morning": "Morning",
+    "evening": "Evening"
+  },
+  "unit": {
+    "kilogram": "kg",
+    "roll": "rolls",
+    "bag": "bags",
+    "pack": "packs",
+    "kilogramsPerHour": "kg/h",
+    "metresPerMinute": "m/min",
+    "bagsPerMinute": "bags/min",
+    "packsPerHour": "packs/h",
+    "celsius": "°C",
+    "micrometre": "µm",
+    "newton": "N",
+    "kilowatt": "kW"
   }
 }

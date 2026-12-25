@@ -184,5 +184,58 @@
       "overheat": "过热",
       "jam": "切刀卡住"
     }
+  },
+  "factory": {
+    "plastic": {
+      "name": "塑料袋",
+      "material": {
+        "resin": "塑料粒子",
+        "film": "薄膜卷",
+        "printed": "印刷卷",
+        "bags": "袋子",
+        "packs": "包"
+      },
+      "machine": {
+        "extruder": "挤出机",
+        "printer": "印刷",
+        "cutter": "切割封口",
+        "packer": "包装"
+      },
+      "reading": {
+        "meltTemperature": "熔体温度",
+        "thickness": "薄膜厚度",
+        "tension": "薄膜张力",
+        "sealTemperature": "封口温度",
+        "power": "功率"
+      },
+      "fault": {
+        "overheat": "过热",
+        "unevenFilm": "薄膜厚度不均",
+        "slackFilm": "薄膜松弛",
+        "filmBreak": "薄膜断裂",
+        "coldSeal": "封口温度过低",
+        "bladeJam": "切刀卡住",
+        "wrapRunsOut": "包装膜用完",
+        "packJam": "包装机卡住"
+      }
+    }
+  },
+  "shift": {
+    "morning": "早班",
+    "evening": "晚班"
+  },
+  "unit": {
+    "kilogram": "kg",
+    "roll": "卷",
+    "bag": "个",
+    "pack": "包",
+    "kilogramsPerHour": "kg/h",
+    "metresPerMinute": "m/min",
+    "bagsPerMinute": "个/分",
+    "packsPerHour": "包/时",
+    "celsius": "°C",
+    "micrometre": "µm",
+    "newton": "N",
+    "kilowatt": "kW"
   }
 }

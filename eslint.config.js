@@ -99,6 +99,7 @@ export default tseslint.config(
     languageOptions: { globals: { ...globals.browser, ...globals.node } },
     rules: { eqeqeq: 'error', 'no-console': ['error', { allow: ['warn', 'error'] }] },
   },
+  { files: ['tools/**/*.ts'], rules: { 'no-console': 'off' } },
   {
     files: ['src/**/*.tsx'],
     ...reactHooks.configs.flat.recommended,

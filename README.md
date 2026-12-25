@@ -16,3 +16,5 @@ pnpm dev
 
 - `pnpm check`: types, lint, and unit tests
 - `pnpm test:e2e`: browser tests at phone, tablet, and desktop sizes
+- `pnpm sim plastic --hours 8 --seed 1`: runs a factory in the terminal
+- `pnpm bench`: times eight simulated weeks of every factory

@@ -184,5 +184,58 @@
       "overheat": "terlalu panas",
       "jam": "pisau macet"
     }
+  },
+  "factory": {
+    "plastic": {
+      "name": "Kantong plastik",
+      "material": {
+        "resin": "Biji plastik",
+        "film": "Rol film",
+        "printed": "Rol tercetak",
+        "bags": "Kantong",
+        "packs": "Pak"
+      },
+      "machine": {
+        "extruder": "Ekstruder",
+        "printer": "Cetak",
+        "cutter": "Potong dan segel",
+        "packer": "Pengemasan"
+      },
+      "reading": {
+        "meltTemperature": "Suhu leleh",
+        "thickness": "Tebal film",
+        "tension": "Tarikan film",
+        "sealTemperature": "Suhu segel",
+        "power": "Daya"
+      },
+      "fault": {
+        "overheat": "Terlalu panas",
+        "unevenFilm": "Tebal film tidak rata",
+        "slackFilm": "Film kendur",
+        "filmBreak": "Film putus",
+        "coldSeal": "Segel kurang panas",
+        "bladeJam": "Pisau macet",
+        "wrapRunsOut": "Rol pembungkus habis",
+        "packJam": "Pengemas macet"
+      }
+    }
+  },
+  "shift": {
+    "morning": "Pagi",
+    "evening": "Sore"
+  },
+  "unit": {
+    "kilogram": "kg",
+    "roll": "rol",
+    "bag": "lembar",
+    "pack": "pak",
+    "kilogramsPerHour": "kg/jam",
+    "metresPerMinute": "m/mnt",
+    "bagsPerMinute": "lbr/mnt",
+    "packsPerHour": "pak/jam",
+    "celsius": "°C",
+    "micrometre": "µm",
+    "newton": "N",
+    "kilowatt": "kW"
   }
 }

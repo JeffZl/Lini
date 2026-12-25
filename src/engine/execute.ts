@@ -1,0 +1,75 @@
+import type { Command, CommandResult, Refusal } from '@/model/commands'
+import { breakDown } from './faults'
+import { at, type Line } from './line'
+import { faultToRepair, startRepair } from './repair'
+import type { Run } from './run'
+
+const refuse = (reason: Refusal) => ({ ok: false, reason }) as const
+
+/** Carries out a command, or refuses it with a reason. The given run is not changed. */
+export function execute(
+  line: Line,
+  before: Run,
+  command: Command,
+): { run: Run; result: CommandResult } {
+  const run = structuredClone(before)
+  const result = apply(line, run, command)
+  return { run: result.ok ? run : before, result }
+}
+
+function apply(line: Line, run: Run, command: Command): CommandResult {
+  if (command.type === 'cutPower' || command.type === 'delayMaterial') {
+    const { seconds } = command
+    if (!Number.isInteger(seconds) || seconds < 1) return refuse('invalidDuration')
+    if (command.type === 'cutPower') {
+      if (run.powerOut > 0) return refuse('powerAlreadyOut')
+      run.powerOut = seconds
+    } else {
+      if (run.materialDelayed > 0) return refuse('materialAlreadyDelayed')
+      run.materialDelayed = seconds
+    }
+    return { ok: true }
+  }
+
+  const index = line.machines.findIndex(({ template }) => template.id === command.machineId)
+  if (index < 0) return refuse('unknownMachine')
+  const machine = at(line.machines, index)
+  const own = at(run.machines, index)
+  const broken = own.brokenBy >= 0
+
+  switch (command.type) {
+    case 'stop':
+      if (broken || own.stoppedByOperator) return refuse('alreadyStopped')
+      own.stoppedByOperator = true
+      return { ok: true }
+
+    case 'start':
+      if (broken) return refuse('needsRepair')
+      if (!own.stoppedByOperator) return refuse('notStopped')
+      own.stoppedByOperator = false
+      return { ok: true }
+
+    case 'repair':
+      if (own.repairLeft > 0) return refuse('repairInProgress')
+      if (faultToRepair(own) < 0) return refuse('nothingToRepair')
+      startRepair(machine, own)
+      return { ok: true }
+
+    case 'causeFault': {
+      const faultIndex = machine.faults.findIndex(({ template }) => template.id === command.faultId)
+      if (faultIndex < 0) return refuse('unknownFault')
+      const fault = at(machine.faults, faultIndex)
+      const progress = at(own.faults, faultIndex)
+      if (own.repairLeft > 0) return refuse('repairInProgress')
+      if (broken || progress.active) return refuse('alreadyFaulty')
+      progress.left = 0
+      if (fault.kind === 'drift') {
+        progress.active = true
+        progress.hurried = true
+      } else {
+        breakDown(own, faultIndex)
+      }
+      return { ok: true }
+    }
+  }
+}
