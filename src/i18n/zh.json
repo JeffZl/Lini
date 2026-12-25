@@ -37,7 +37,12 @@
       "savedAt": "保存于 {{day}} {{time}}",
       "start": "启动工厂",
       "startOver": "重新开始",
-      "previewCaption": "一个班次中的几个问题。有颜色表示机器停机。"
+      "previewCaption": "一个班次中的几个问题。有颜色表示机器停机。",
+      "own": "您的工厂",
+      "ownAbout": "自己布置机器，看看问题如何在您的产线上扩散。",
+      "build": "设计工厂",
+      "edit": "编辑",
+      "view": "查看"
     },
     "floor": {
       "title": "车间"
@@ -73,6 +78,12 @@
       "title": "此页面无法打开",
       "detail": "请重新加载再试一次。其他页面仍可使用。",
       "action": "重新加载"
+    },
+    "builder": {
+      "title": "设计工厂"
+    },
+    "shared": {
+      "title": "分享的工厂"
     }
   },
   "state": {
@@ -570,7 +581,15 @@
     "beam": "根",
     "pascal": "Pa",
     "table": "张",
-    "tablesPerHour": "张/时"
+    "tablesPerHour": "张/时",
+    "litre": "升",
+    "litresPerHour": "升/时",
+    "metresPerHour": "米/时",
+    "rollsPerHour": "卷/时",
+    "sheetsPerHour": "张/时",
+    "beamsPerHour": "根/时",
+    "bottlesPerHour": "瓶/时",
+    "bagsPerHour": "个/时"
   },
   "run": {
     "clock": "模拟时间",
@@ -700,7 +719,10 @@
     "unknownDefect": "未知的缺陷。",
     "invalidPieces": "请输入大于零的数量。",
     "notEnoughPieces": "该机器后面的缓冲区没有这么多。",
-    "nobodyMissing": "这台机器不缺操作员。"
+    "nobodyMissing": "这台机器不缺操作员。",
+    "unfinishedFactory": "这个工厂还有问题，请先在工厂设计器中解决。",
+    "tooManyFactories": "此浏览器已保存30个工厂，请先删除一个。",
+    "notStored": "此浏览器不允许存储。关闭页面后工厂会丢失，请下载文件保存。"
   },
   "reason": {
     "powerCut": "停电",
@@ -979,6 +1001,140 @@
       "repair": "维修",
       "service": "维护",
       "refill": "补料"
+    }
+  },
+  "builder": {
+    "machines": "机器：{{value}}台",
+    "choose": "从哪里开始？",
+    "empty": "空白车间",
+    "emptyAbout": "逐台放置机器。",
+    "copyOf": "复制{{name}}",
+    "copyAbout": "复制现有工厂后可随意修改，原工厂不变。",
+    "copyName": "{{name}}副本",
+    "newName": "新工厂",
+    "newProduct": "产品",
+    "openFile": "打开工厂文件",
+    "openAbout": "由您或他人从此设计器下载的文件。",
+    "phone": "手机上只能查看和运行工厂。请用平板或电脑进行修改。",
+    "notFound": "此浏览器中没有这个工厂",
+    "notFoundDetail": "它可能已被删除，或在其他浏览器中创建。",
+    "back": "前往工厂设计器",
+    "floor": "工厂车间",
+    "floorHelp": "拖动机器可移动位置。把机器右侧的圆点拖到下一台机器即可连接。键盘操作：方向键移动，Delete键删除。",
+    "floorEmpty": "请从上方选择一台机器开始。",
+    "linking": "现在选择接收{{machine}}产出的机器。",
+    "stopLinking": "取消连接",
+    "connect": "将{{machine}}连接到下一台机器",
+    "machine": "{{name}}，{{rate}}",
+    "machineProblem": "{{name}}，{{rate}}。问题：{{problem}}",
+    "palette": "添加机器",
+    "paletteFrom": "机器类型",
+    "generalGroup": "通用",
+    "paletteFull": "工厂已有12台机器，达到上限。",
+    "add": "添加{{name}}",
+    "undo": "撤销",
+    "tidy": "整理布局",
+    "save": "保存",
+    "saved": "已保存",
+    "run": "运行工厂",
+    "share": "分享",
+    "delete": "删除工厂",
+    "runRestarts": "这些更改会开始新的运行，已保存的运行将丢失。",
+    "ready": "工厂可以运行了。",
+    "problems": "需要解决的问题：{{value}}",
+    "pace": "最慢的机器：{{machine}}。产线每小时约可生产{{amount}}，其他机器会等待它。",
+    "deleteSure": "删除{{name}}？",
+    "deleteDetail": "其设计、运行和报告也会删除，且无法撤销。",
+    "leaveSure": "更改尚未保存",
+    "leaveDetail": "如果现在离开，最近的更改将丢失。",
+    "leaveDrop": "放弃更改",
+    "leaveStay": "留在此页",
+    "form": {
+      "factory": "工厂",
+      "name": "工厂名称",
+      "products": "产品",
+      "productName": "产品{{number}}名称",
+      "margin": "单件利润（Rp）",
+      "addProduct": "添加产品",
+      "removeProduct": "删除产品{{number}}",
+      "selectHint": "请选择车间中的机器进行设置。",
+      "machineName": "机器名称",
+      "kind": "类型：{{name}}",
+      "takes": "输入",
+      "takesPart": "部件{{number}}",
+      "makes": "产出",
+      "amount": "数量",
+      "unit": "单位",
+      "batchHelp": "每一批的量。",
+      "ratioHelp": "投入与产出的比例，例如1卷变成400个。",
+      "addPart": "添加部件",
+      "removePart": "删除部件{{number}}",
+      "speed": "速度（{{unit}}）",
+      "stations": "并行工位",
+      "rejects": "不良率（%）",
+      "failures": "每100运行小时故障次数",
+      "setup": "换产时间（分钟）",
+      "buffer": "其后缓冲容量（{{unit}}）",
+      "to": "产出送往",
+      "nowhere": "无（最后一台机器）",
+      "toPart": "{{machine}}，部件{{number}}",
+      "remove": "删除机器",
+      "done": "完成",
+      "range": "请输入{{min}}到{{max}}之间的数字。"
+    },
+    "problem": {
+      "noMachines": "还没有机器。",
+      "noName": "请填写工厂名称。",
+      "noProductName": "请填写每个产品的名称。",
+      "unknownType": "未知的机器类型。",
+      "twoEnds": "只有最后一台机器可以不连接。请连接这台机器。",
+      "loop": "连接形成了循环。",
+      "noSuchMachine": "连接的机器不存在。",
+      "inputTaken": "另一台机器已占用同一输入。",
+      "wrongInputs": "输入数量与机器类型不符。",
+      "unitMismatch": "产出为{{makes}}，但{{next}}接收{{takes}}。",
+      "amountTooSmall": "数量太小，不足一个整件。",
+      "amountTooLarge": "单次加工数量过大。",
+      "cycleTooLong": "单次加工超过2小时。请提高速度或减少数量。",
+      "bufferTooSmall": "其后的缓冲至少要能容纳{{least}}。",
+      "lineTooSlow": "产线每小时完成不足1件。请提高速度或更改数量。",
+      "cannotRun": "此工厂无法运行。请检查过大或过小的数字。"
+    },
+    "general": {
+      "flow": "连续机器",
+      "counting": "单件机器",
+      "batch": "批次机器",
+      "assembly": "组装",
+      "inspection": "检查"
+    },
+    "reading": {
+      "power": "功率"
+    },
+    "fault": {
+      "overload": "电机过载",
+      "jam": "卡住"
+    },
+    "defect": {
+      "damaged": "损坏",
+      "wrongSize": "尺寸错误"
+    },
+    "sharing": {
+      "title": "分享工厂",
+      "about": "链接包含整个设计，不会发送到服务器。",
+      "link": "链接",
+      "copy": "复制链接",
+      "copied": "链接已复制",
+      "copyFailed": "无法复制。请选中上方链接手动复制。",
+      "tooLong": "工厂太大，无法生成链接。请下载文件。",
+      "download": "下载文件",
+      "received": "有人与您分享了这个工厂。保存后即可修改或运行。",
+      "keep": "保存到我的工厂",
+      "broken": "无法打开此工厂",
+      "reason": {
+        "notFactory": "内容不是Lini工厂，或链接不完整。",
+        "tooLarge": "内容过大。",
+        "outOfRange": "其中的数字、名称或机器数量超出允许范围。"
+      }
     }
   }
 }

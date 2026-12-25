@@ -33,8 +33,8 @@ interface RunPageProps {
 /** What every page about a running factory shows while there is none. */
 export function RunPage({ title, ownHeading = false, children }: RunPageProps) {
   const { t } = useTranslation()
-  const { status, live, steady, history, ledger } = useRun()
-  const template = live && findTemplate(live.factoryId)
+  const { status, live, steady, history, ledger, drawn } = useRun()
+  const template = live && (drawn?.id === live.factoryId ? drawn : findTemplate(live.factoryId))
   const factoryId = factoryOfTab()
 
   if (status.phase === 'crashed') {
@@ -78,7 +78,10 @@ export function RunPage({ title, ownHeading = false, children }: RunPageProps) {
     )
   }
   const content = (
-    <WithText {...{ template, live, steady, history, ledger }} key={template.id}>
+    <WithText
+      {...{ template, live, steady, history, ledger }}
+      key={`${template.id}-${template.version}`}
+    >
       {children}
     </WithText>
   )

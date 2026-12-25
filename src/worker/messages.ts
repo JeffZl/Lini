@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { blueprintSchema } from '@/templates/custom'
 import type { Command } from '@/model/commands'
 import type { Chain, MachineHistory } from '@/model/history'
 import type { Report } from '@/model/report'
@@ -103,6 +104,9 @@ const requestSchema = z.discriminatedUnion('type', [
     /** Where the page last saw the run, in case the final save was cut off. */
     seen: z.strictObject({ seed: z.int(), time }).optional(),
   }),
+  /** Keep a factory from the builder. It may still have problems. */
+  z.strictObject({ type: z.literal('saveFactory'), blueprint: blueprintSchema }),
+  z.strictObject({ type: z.literal('deleteFactory'), factoryId: id }),
   /** Save and close, because the visitor went back to the start page. */
   z.strictObject({ type: z.literal('leave') }),
   z.strictObject({ type: z.literal('setSpeed'), speed: speedSchema }),
@@ -254,7 +258,13 @@ export const replySchema = z.discriminatedUnion('type', [
     /** Newest first. */
     saves: z.array(saveSummarySchema),
     previews: z.record(z.string(), previewSchema),
+    /** Factories from the builder. */
+    custom: z.array(blueprintSchema),
+    /** Whether this browser keeps them. */
+    saving: z.boolean(),
   }),
+  /** The drawing of the factory that is opening, when it is one from the builder. */
+  z.strictObject({ type: z.literal('drawing'), blueprint: blueprintSchema }),
   /** Null while the past data is still being made. */
   z.strictObject({ type: z.literal('report'), id: z.int(), report: reportSchema.nullable() }),
   /** How far the past data is. At 1 a report can be asked for. */

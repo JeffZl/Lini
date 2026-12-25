@@ -37,7 +37,12 @@
       "savedAt": "Tersimpan pada {{day}}, {{time}}",
       "start": "Mulai pabrik",
       "startOver": "Mulai dari awal",
-      "previewCaption": "Satu sif dengan beberapa masalah. Warna berarti mesin berhenti."
+      "previewCaption": "Satu sif dengan beberapa masalah. Warna berarti mesin berhenti.",
+      "own": "Pabrik buatan Anda",
+      "ownAbout": "Susun mesin sendiri, lalu lihat bagaimana masalah menyebar di lini Anda.",
+      "build": "Rancang pabrik",
+      "edit": "Ubah",
+      "view": "Lihat"
     },
     "floor": {
       "title": "Lantai"
@@ -73,6 +78,12 @@
       "title": "Halaman ini gagal dibuka",
       "detail": "Muat ulang untuk mencoba lagi. Halaman lain tetap bisa dipakai.",
       "action": "Muat ulang"
+    },
+    "builder": {
+      "title": "Rancang pabrik"
+    },
+    "shared": {
+      "title": "Pabrik yang dibagikan"
     }
   },
   "state": {
@@ -570,7 +581,15 @@
     "beam": "balok",
     "pascal": "Pa",
     "table": "meja",
-    "tablesPerHour": "meja/jam"
+    "tablesPerHour": "meja/jam",
+    "litre": "liter",
+    "litresPerHour": "liter/jam",
+    "metresPerHour": "m/jam",
+    "rollsPerHour": "gulungan/jam",
+    "sheetsPerHour": "lembar/jam",
+    "beamsPerHour": "balok/jam",
+    "bottlesPerHour": "botol/jam",
+    "bagsPerHour": "kantong/jam"
   },
   "run": {
     "clock": "Waktu simulasi",
@@ -700,7 +719,10 @@
     "unknownDefect": "Cacat ini tidak dikenal.",
     "invalidPieces": "Isi jumlah yang lebih dari nol.",
     "notEnoughPieces": "Penyangga setelah mesin ini tidak berisi sebanyak itu.",
-    "nobodyMissing": "Tidak ada operator yang kurang di mesin ini."
+    "nobodyMissing": "Tidak ada operator yang kurang di mesin ini.",
+    "unfinishedFactory": "Pabrik ini masih punya masalah. Perbaiki dulu di perancang pabrik.",
+    "tooManyFactories": "Browser ini sudah menyimpan 30 pabrik. Hapus satu dulu.",
+    "notStored": "Browser ini tidak mengizinkan penyimpanan. Pabrik hilang saat halaman ditutup. Unduh filenya agar aman."
   },
   "reason": {
     "powerCut": "Listrik padam",
@@ -979,6 +1001,140 @@
       "repair": "Perbaikan",
       "service": "Perawatan",
       "refill": "Isi ulang"
+    }
+  },
+  "builder": {
+    "machines": "Mesin: {{value}}",
+    "choose": "Mulai dari mana?",
+    "empty": "Lantai kosong",
+    "emptyAbout": "Letakkan mesin satu per satu.",
+    "copyOf": "Salin {{name}}",
+    "copyAbout": "Salin pabrik yang sudah jadi, lalu ubah sesukanya. Aslinya tidak berubah.",
+    "copyName": "Salinan {{name}}",
+    "newName": "Pabrik baru",
+    "newProduct": "Produk",
+    "openFile": "Buka file pabrik",
+    "openAbout": "File yang diunduh dari perancang ini, milik Anda atau orang lain.",
+    "phone": "Di ponsel, pabrik hanya bisa dilihat dan dijalankan. Pakai tablet atau komputer untuk mengubahnya.",
+    "notFound": "Pabrik ini tidak ada di browser ini",
+    "notFoundDetail": "Mungkin sudah dihapus, atau dibuat di browser lain.",
+    "back": "Ke perancang pabrik",
+    "floor": "Lantai pabrik",
+    "floorHelp": "Seret mesin untuk memindahkannya. Seret titik di sisi kanan mesin ke mesin berikutnya untuk menghubungkan. Dengan keyboard: tombol panah memindahkan, Delete menghapus.",
+    "floorEmpty": "Pilih mesin di atas untuk mulai.",
+    "linking": "Sekarang pilih mesin yang menerima hasil {{machine}}.",
+    "stopLinking": "Batal menghubungkan",
+    "connect": "Hubungkan {{machine}} ke mesin berikutnya",
+    "machine": "{{name}}, {{rate}}",
+    "machineProblem": "{{name}}, {{rate}}. Masalah: {{problem}}",
+    "palette": "Tambah mesin",
+    "paletteFrom": "Jenis mesin",
+    "generalGroup": "Umum",
+    "paletteFull": "Pabrik ini sudah punya 12 mesin, jumlah terbanyak.",
+    "add": "Tambah {{name}}",
+    "undo": "Urungkan",
+    "tidy": "Rapikan",
+    "save": "Simpan",
+    "saved": "Tersimpan",
+    "run": "Jalankan pabrik",
+    "share": "Bagikan",
+    "delete": "Hapus pabrik",
+    "runRestarts": "Perubahan ini memulai run baru. Run yang tersimpan akan hilang.",
+    "ready": "Pabrik siap dijalankan.",
+    "problems": "Masalah yang harus diperbaiki: {{value}}",
+    "pace": "Mesin paling lambat: {{machine}}. Lini ini bisa membuat sekitar {{amount}} per jam, dan mesin lain menunggu mesin itu.",
+    "deleteSure": "Hapus {{name}}?",
+    "deleteDetail": "Rancangan, run, dan laporannya ikut terhapus. Ini tidak bisa dibatalkan.",
+    "leaveSure": "Perubahan belum disimpan",
+    "leaveDetail": "Kalau Anda pergi sekarang, perubahan terakhir hilang.",
+    "leaveDrop": "Buang perubahan",
+    "leaveStay": "Tetap di sini",
+    "form": {
+      "factory": "Pabrik",
+      "name": "Nama pabrik",
+      "products": "Produk",
+      "productName": "Nama produk {{number}}",
+      "margin": "Margin per unit (Rp)",
+      "addProduct": "Tambah produk",
+      "removeProduct": "Hapus produk {{number}}",
+      "selectHint": "Pilih mesin di lantai untuk mengaturnya.",
+      "machineName": "Nama mesin",
+      "kind": "Jenis: {{name}}",
+      "takes": "Menerima",
+      "takesPart": "Bagian {{number}}",
+      "makes": "Menghasilkan",
+      "amount": "Jumlah",
+      "unit": "Satuan",
+      "batchHelp": "Untuk satu takaran.",
+      "ratioHelp": "Perbandingan masuk dan keluar, misalnya 1 gulungan menjadi 400 kantong.",
+      "addPart": "Tambah bagian",
+      "removePart": "Hapus bagian {{number}}",
+      "speed": "Kecepatan ({{unit}})",
+      "stations": "Stasiun berdampingan",
+      "rejects": "Barang ditolak (%)",
+      "failures": "Gangguan per 100 jam jalan",
+      "setup": "Ganti produk (menit)",
+      "buffer": "Isi penyangga sesudahnya ({{unit}})",
+      "to": "Hasilnya ke",
+      "nowhere": "Tidak ke mana-mana (mesin terakhir)",
+      "toPart": "{{machine}}, bagian {{number}}",
+      "remove": "Hapus mesin",
+      "done": "Selesai",
+      "range": "Isi angka dari {{min}} sampai {{max}}."
+    },
+    "problem": {
+      "noMachines": "Belum ada mesin.",
+      "noName": "Beri nama pabrik.",
+      "noProductName": "Beri nama setiap produk.",
+      "unknownType": "Jenis mesin ini tidak dikenal.",
+      "twoEnds": "Hanya mesin terakhir yang boleh tanpa sambungan. Hubungkan mesin ini.",
+      "loop": "Sambungan ini berputar kembali ke mesin yang sama.",
+      "noSuchMachine": "Tersambung ke mesin yang tidak ada.",
+      "inputTaken": "Mesin lain sudah mengisi masukan yang sama.",
+      "wrongInputs": "Jumlah masukan tidak sesuai jenis mesin ini.",
+      "unitMismatch": "Menghasilkan {{makes}}, tetapi {{next}} menerima {{takes}}.",
+      "amountTooSmall": "Jumlah terlalu kecil: kurang dari satu buah utuh.",
+      "amountTooLarge": "Jumlah terlalu besar untuk satu kali proses.",
+      "cycleTooLong": "Satu kali proses lebih dari 2 jam. Percepat atau kecilkan jumlahnya.",
+      "bufferTooSmall": "Penyangga sesudahnya harus muat paling sedikit {{least}}.",
+      "lineTooSlow": "Lini ini membuat kurang dari 1 barang jadi per jam. Percepat mesin atau ubah jumlahnya.",
+      "cannotRun": "Pabrik ini tidak bisa dijalankan. Periksa angka yang sangat besar atau kecil."
+    },
+    "general": {
+      "flow": "Mesin aliran",
+      "counting": "Mesin satuan",
+      "batch": "Mesin takaran",
+      "assembly": "Perakitan",
+      "inspection": "Pemeriksaan"
+    },
+    "reading": {
+      "power": "Daya"
+    },
+    "fault": {
+      "overload": "Motor terlalu berat",
+      "jam": "Macet"
+    },
+    "defect": {
+      "damaged": "Rusak",
+      "wrongSize": "Ukuran salah"
+    },
+    "sharing": {
+      "title": "Bagikan pabrik",
+      "about": "Tautan berisi seluruh rancangan. Tidak ada yang dikirim ke server.",
+      "link": "Tautan",
+      "copy": "Salin tautan",
+      "copied": "Tautan disalin",
+      "copyFailed": "Tidak bisa menyalin. Pilih tautan di atas dan salin sendiri.",
+      "tooLong": "Pabrik ini terlalu besar untuk sebuah tautan. Unduh filenya saja.",
+      "download": "Unduh file",
+      "received": "Seseorang membagikan pabrik ini. Simpan dulu untuk mengubah atau menjalankannya.",
+      "keep": "Simpan ke pabrik saya",
+      "broken": "Pabrik ini tidak bisa dibuka",
+      "reason": {
+        "notFactory": "Isinya bukan pabrik dari Lini, atau tautannya terpotong.",
+        "tooLarge": "Isinya terlalu besar.",
+        "outOfRange": "Ada angka, nama, atau jumlah mesin di luar batas yang diizinkan."
+      }
     }
   }
 }

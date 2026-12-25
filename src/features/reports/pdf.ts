@@ -31,7 +31,9 @@ export async function makePdf(content: ReportDocument): Promise<ArrayBuffer> {
   const pdf = new jsPDF({ unit: 'pt', format: 'a4', compress: true })
   const width = pdf.internal.pageSize.getWidth() - margin * 2
   const bottom = pdf.internal.pageSize.getHeight() - margin - 20
-  const files = content.chinese ? [noto, notoBold] : [barlow, barlowBold]
+  // A name typed in the builder can be Chinese in any language of the app.
+  const chinese = content.chinese || /[\u3400-\u9fff]/.test(JSON.stringify(content))
+  const files = chinese ? [noto, notoBold] : [barlow, barlowBold]
   await Promise.all(
     files.map(async (address, index) => {
       const answer = await fetch(address)

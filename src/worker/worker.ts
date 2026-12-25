@@ -23,6 +23,7 @@ import {
   type Session,
 } from './session'
 import { claimRun, type Claim } from './claim'
+import { dropCustom, findCustom, keepCustom, lineOf, listCustom } from './customFactories'
 import { pastParts, pastVersion } from './past'
 import type { PastJob, PastNews } from './pastWorker'
 
@@ -182,11 +183,12 @@ async function preparePast(wanted: Past, line: Line) {
       finish(known)
       return
     }
+    const factory = (await findCustom(factoryId)) ?? factoryId
     const parts = pastParts(today)
     const shares = parts.map(() => 0)
     const made = await Promise.all(
       parts.map((part, index) =>
-        makePart(wanted, { factoryId, part }, (share) => {
+        makePart(wanted, { factory, part }, (share) => {
           shares[index] = share
           const all = shares.reduce((sum, value) => sum + value, 0) / parts.length
           // The last bit is putting it together.
@@ -234,10 +236,15 @@ const randomSeed = () => (crypto.getRandomValues(new Uint32Array(1))[0] ?? 0) % 
 
 async function openRun(request: Extract<Request, { type: 'open' }>): Promise<Result> {
   const { factoryId, mode, today, seed, seen } = request
-  const line = findLine(factoryId)
-  if (!line) return { ok: false, reason: 'unknownFactory' }
+  const blueprint = await findCustom(factoryId)
+  const line = lineOf(blueprint ?? factoryId)
+  if (!line) return { ok: false, reason: blueprint ? 'unfinishedFactory' : 'unknownFactory' }
 
-  const alreadyRunning = session?.run.templateId === factoryId && !readOnly()
+  const alreadyRunning =
+    session?.run.templateId === factoryId &&
+    session.line.template.version === line.template.version &&
+    !readOnly()
+  if (blueprint) post({ type: 'drawing', blueprint })
   if (mode === 'continue' && alreadyRunning) {
     // The run in memory is newer than its save.
     postAll()
@@ -292,16 +299,17 @@ async function home(id: number) {
   } catch {
     saving = false
   }
+  const custom = await listCustom()
   const saves = stored
     .flatMap((value) => {
       const factoryId = (value as Partial<SavedRun> | null)?.factoryId ?? ''
-      const line = findLine(factoryId)
+      const line = lineOf(custom.find((own) => own.id === factoryId) ?? factoryId)
       const saved = line && readSavedRun(value, line)
       return saved ? [saved] : []
     })
     .sort((a, b) => b.savedAt - a.savedAt)
     .map(({ factoryId, run }) => ({ factoryId, seed: run.seed, time: run.time }))
-  post({ type: 'home', id, saves, previews })
+  post({ type: 'home', id, saves, previews, custom, saving })
 }
 
 async function handle(id: number, request: Request) {
@@ -325,6 +333,18 @@ async function answer(request: Exclude<Request, { type: 'home' | 'report' }>): P
       return openRun(request)
     case 'leave':
       await close()
+      return { ok: true }
+    case 'saveFactory': {
+      const { ok, stored } = await keepCustom(request.blueprint)
+      if (!ok) return { ok: false, reason: 'tooManyFactories' }
+      return stored ? { ok: true } : { ok: false, reason: 'notStored' }
+    }
+    case 'deleteFactory':
+      if (session?.run.templateId === request.factoryId) {
+        session = undefined
+        await close()
+      }
+      await dropCustom(request.factoryId)
       return { ok: true }
     case 'setVisible':
       visible = request.visible
