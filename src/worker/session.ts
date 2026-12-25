@@ -3,11 +3,13 @@ import { at, isPlanned, prepareLine, type Line, type LineMachine } from '@/engin
 import { advance, createRun, createSignal, type Advanced, type Run } from '@/engine/run'
 import { nextPlannedTime, shiftAt } from '@/engine/shifts'
 import { needsOperator } from '@/engine/stations'
+import type { Challenge, ChallengeStatus } from '@/model/challenge'
 import type { Command } from '@/model/commands'
 import type { DeskAction } from '@/model/desk'
 import type { Report, ReportPeriod, ShiftTotals } from '@/model/report'
 import { mayDo, type Permission, type Role } from '@/model/roles'
 import type { Action, Control, Speed } from '@/model/run'
+import { judge } from '@/monitoring/challenge'
 import { listDowntime, totalByReason } from '@/monitoring/downtime'
 import { historySince } from '@/monitoring/history'
 import { createMonitor, observe, observeMinute, work, type Monitor } from '@/monitoring/monitor'
@@ -18,6 +20,7 @@ import type { Rules } from '@/monitoring/rules'
 import { listShifts, shiftOee } from '@/monitoring/totals'
 import type { SavedRun } from '@/storage/savedRun'
 import { findTemplate, type MachineTemplate } from '@/templates'
+import { findChallenge } from '@/templates/challenges'
 import { rulesFor } from './rules'
 import {
   longestCatchUp,
@@ -38,6 +41,18 @@ export interface Session {
   speed: Speed
   paused: boolean
   role: Role
+  challenge: OwnChallenge | null
+}
+
+/** The challenge this run was started for. */
+export interface OwnChallenge {
+  id: string
+  startedAt: number
+  endsAt: number
+  /** The order in its goal. */
+  orderId: number | null
+  /** How it went, once its shift is over. The run may go on after that. */
+  result: ChallengeStatus | null
 }
 
 /** A jam needs half a simulated hour to stop the whole line: half a minute at this speed. */
@@ -78,7 +93,30 @@ export function newSession(
     paused: false,
     // So a visitor can break and repair a machine right away.
     role: 'technician',
+    challenge: null,
   }
+}
+
+/** A run with a goal. Its problems come by themselves. */
+export function newChallenge(line: Line, challenge: Challenge, today: number): Session {
+  const session = newSession(line, challenge.seed, today)
+  const { monitor, rules, run } = session
+  const { goal } = challenge
+  const startedAt = run.time
+  const endsAt = rules.shiftAt(startedAt).end
+  let orderId: number | null = null
+  if (goal.kind === 'order') {
+    orderId = monitor.orderBook.nextId
+    const { productId, quantity } = goal
+    work(
+      monitor,
+      rules,
+      { type: 'addOrder', productId, quantity, dueAt: endsAt, urgent: true },
+      startedAt,
+    )
+  }
+  session.challenge = { id: challenge.id, startedAt, endsAt, orderId, result: null }
+  return session
 }
 
 export const restoreSession = (line: Line, saved: SavedRun): Session => ({
@@ -90,10 +128,59 @@ export const restoreSession = (line: Line, saved: SavedRun): Session => ({
   speed: saved.speed,
   paused: saved.paused,
   role: saved.role,
+  challenge: saved.challenge,
 })
 
 /** Simulates some seconds, and tells what changed and what broke. */
 export function step(session: Session, seconds: number): Omit<Advanced, 'run'> {
+  const own = session.challenge
+  const challenge = own && !own.result ? findChallenge(own.id) : undefined
+  if (!own || !challenge) return simulate(session, seconds)
+
+  const news: Omit<Advanced, 'run'> = { changes: [], breakdowns: [] }
+  // The run stands still when the shift is over, so the result is exact.
+  const until = Math.min(session.run.time + seconds, own.endsAt)
+  while (session.run.time < until) {
+    const { time } = session.run
+    const moments = challenge.problems.map(({ minute }) => own.startedAt + minute * 60)
+    const next = Math.min(until, ...moments.filter((moment) => moment > time))
+    const { changes, breakdowns } = simulate(session, next - time)
+    news.changes.push(...changes)
+    news.breakdowns.push(...breakdowns)
+    challenge.problems.forEach(({ machineId, faultId }, index) => {
+      if (moments[index] === next) cause(session, { type: 'causeFault', machineId, faultId })
+    })
+  }
+  if (session.run.time >= own.endsAt) {
+    own.result = statusOf(session, own, challenge)
+    session.paused = true
+  }
+  return news
+}
+
+/** A machine that already stands still cannot break again. The problem is then left out. */
+function cause(session: Session, command: Command) {
+  const { run, result } = execute(session.line, session.run, command)
+  if (!result.ok) return
+  note(session, 'simulation', command)
+  session.run = run
+}
+
+function statusOf(
+  { line, run, rules, monitor }: Session,
+  { startedAt, endsAt, orderId }: OwnChallenge,
+  challenge: Challenge,
+): ChallengeStatus {
+  const shifts = listShifts(monitor.totals, monitor, rules, createSignal(line, run))
+  return judge(challenge, {
+    endsAt,
+    time: run.time,
+    figures: makeReport(shifts, rules, 'shift', startedAt, run.time)?.figures,
+    order: monitor.orderBook.orders.find(({ id }) => id === orderId),
+  })
+}
+
+function simulate(session: Session, seconds: number): Omit<Advanced, 'run'> {
   const { line, rules, monitor } = session
   let seen = 0
   const { run, changes, breakdowns } = advance(line, session.run, seconds, {
@@ -136,6 +223,10 @@ export function act(session: Session, command: Command): Result {
   const needed = commandNeeds[command.type]
   if (needed && !mayDo(session.role, needed)) return { ok: false, reason: 'wrongRole' }
   if (session.paused) return { ok: false, reason: 'paused' }
+  // The problems of a challenge are the same for everyone.
+  if (!needed && session.challenge && !session.challenge.result) {
+    return { ok: false, reason: 'inChallenge' }
+  }
   const { run, result } = execute(session.line, session.run, command)
   if (!result.ok) return result
   note(session, needed ? session.role : 'simulation', command)
@@ -226,7 +317,9 @@ export function takeHistory({ run, monitor, actions }: Session): History {
   }
 }
 
-export function takeLedger({ line, run, rules, monitor }: Session): Ledger {
+export function takeLedger(session: Session): Ledger {
+  const { line, run, rules, monitor, challenge } = session
+  const definition = challenge && findChallenge(challenge.id)
   const { time } = run
   const { history, alarmBook, orderBook, reasons, shift } = monitor
   const downtime = listDowntime(history, reasons, rules, time)
@@ -262,6 +355,7 @@ export function takeLedger({ line, run, rules, monitor }: Session): Ledger {
     services: listServices(monitor.maintenance, rules),
     works: [...monitor.maintenance.works].reverse(),
     recentSpeed: recentSpeed(orderBook, rules) * 3600,
+    challenge: definition ? (challenge.result ?? statusOf(session, challenge, definition)) : null,
   }
 }
 

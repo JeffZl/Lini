@@ -2,6 +2,7 @@ import type { Report, ReportPeriod } from '@/model/report'
 import type { AppRefusal } from '@/model/run'
 import type { Template } from '@/templates'
 import { buildTemplate, type Blueprint } from '@/templates/custom'
+import { rememberBest } from '@/features/challenges/best'
 import { forgetSeen, readSeen, rememberSeen } from './lastSeen'
 import {
   longestCatchUp,
@@ -131,6 +132,7 @@ function receive(data: unknown) {
       show({ history: reply })
       break
     case 'ledger':
+      if (reply.challenge) rememberBest(reply.challenge)
       show({ ledger: reply })
       break
     case 'report':
@@ -242,7 +244,8 @@ export function factoryOfTab(): string | undefined {
 export async function openRun(
   factoryId: string,
   mode: 'continue' | 'new',
-  seed?: number,
+  /** For a new run: a certain seed, or a challenge, which brings its own. */
+  { seed, challengeId }: { seed?: number | undefined; challengeId?: string } = {},
 ): Promise<Result> {
   const switching = view.live?.factoryId !== factoryId
   show({
@@ -264,6 +267,7 @@ export async function openRun(
     mode,
     today: today(),
     ...(seed !== undefined && { seed }),
+    ...(challengeId !== undefined && { challengeId }),
     ...(seen && { seen }),
   })
   // A crash has its own message, which must stay.

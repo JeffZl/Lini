@@ -12,6 +12,8 @@ import type { Snapshot } from '@/worker/messages'
 interface SimulatorPanelProps {
   template: Template
   live: Snapshot
+  /** Its problems are the same for everyone, so none can be added. */
+  inChallenge: boolean
   onProblem: () => void
   onRestart: () => void
 }
@@ -20,7 +22,8 @@ const powerCut = 10 * 60
 const materialDelay = 30 * 60
 
 /** Belongs to the demo, not to the factory: this is where a visitor breaks things. */
-export function SimulatorPanel({ template, live, onProblem, onRestart }: SimulatorPanelProps) {
+export function SimulatorPanel(props: SimulatorPanelProps) {
+  const { template, live, inChallenge, onProblem, onRestart } = props
   const { t } = useTranslation()
   const message = useMessage()
   const { send, problem } = useAct()
@@ -30,6 +33,14 @@ export function SimulatorPanel({ template, live, onProblem, onRestart }: Simulat
     if (await send({ type: 'command', command })) onProblem()
   }
 
+  if (inChallenge) {
+    return (
+      <div className="flex flex-col gap-4">
+        <p>{t('refusal.inChallenge')}</p>
+        <Restart live={live} onRestart={onRestart} />
+      </div>
+    )
+  }
   return (
     <div className="flex flex-col gap-4">
       {live.paused && <p className="text-muted-foreground">{t('refusal.paused')}</p>}
@@ -94,7 +105,7 @@ function Restart({ live, onRestart }: Pick<SimulatorPanelProps, 'live' | 'onRest
   const [asking, setAsking] = useState(false)
   const restart = (seed?: number) => () => {
     onRestart()
-    void openRun(live.factoryId, 'new', seed)
+    void openRun(live.factoryId, 'new', { seed })
   }
   return (
     <div className="flex flex-col items-start gap-2 border-t pt-4">

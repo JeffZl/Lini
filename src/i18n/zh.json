@@ -84,6 +84,12 @@
     },
     "shared": {
       "title": "分享的工厂"
+    },
+    "challenges": {
+      "title": "挑战"
+    },
+    "tv": {
+      "title": "电视模式"
     }
   },
   "state": {
@@ -722,7 +728,9 @@
     "nobodyMissing": "这台机器不缺操作员。",
     "unfinishedFactory": "这个工厂还有问题，请先在工厂设计器中解决。",
     "tooManyFactories": "此浏览器已保存30个工厂，请先删除一个。",
-    "notStored": "此浏览器不允许存储。关闭页面后工厂会丢失，请下载文件保存。"
+    "notStored": "此浏览器不允许存储。关闭页面后工厂会丢失，请下载文件保存。",
+    "inChallenge": "挑战期间问题会自动出现，对所有人都相同。",
+    "unknownChallenge": "该挑战不存在。"
   },
   "reason": {
     "powerCut": "停电",
@@ -1136,5 +1144,75 @@
         "outOfRange": "其中的数字、名称或机器数量超出允许范围。"
       }
     }
+  },
+  "tv": {
+    "open": "电视模式",
+    "leave": "退出电视模式",
+    "moreAlarms": "其他警报：{{value}}",
+    "noAlarms": "没有警报",
+    "ribbon": "最近2小时机器状态"
+  },
+  "challenge": {
+    "about": "一个班次，一个目标。问题会自动出现，时间对所有人都相同。请尽快维修机器：60倍速下一个班次为8分钟。",
+    "scoring": "满分100分：产量40分，OEE 30分，停机成本30分。",
+    "start": "开始挑战",
+    "replaces": "已保存的{{name}}运行将被替换。",
+    "best": "最高分：{{value}}/100",
+    "bestReached": "最高分：{{value}}/100，目标已达成",
+    "notTried": "尚未尝试",
+    "current": "挑战：{{name}}",
+    "endsAt": "班次于{{time}}结束。",
+    "reachedTitle": "挑战成功：{{name}}",
+    "missedTitle": "挑战未成功：{{name}}",
+    "score": "得分：{{value}}/100",
+    "pausedAfter": "工厂已暂停。继续运行可查看下一个班次。",
+    "again": "再试一次",
+    "others": "其他挑战",
+    "seeResult": "查看结果",
+    "part": "项目",
+    "result": "结果",
+    "points": "得分",
+    "outOf": "{{value}}/{{most}}",
+    "output": "合格产量",
+    "cost": "停机成本",
+    "goal": {
+      "order": "在班次结束前完成{{product}}的紧急订单（{{amount}}）。",
+      "output": "一个班次内至少生产{{amount}}合格品。",
+      "oee": "班次结束时OEE至少达到{{share}}。",
+      "cost": "将停机成本控制在{{amount}}以内。"
+    },
+    "now": {
+      "order": "已完成：{{made}}/{{amount}}",
+      "output": "已生产：{{made}}/{{amount}}",
+      "oee": "当前OEE：{{share}}，目标{{goal}}",
+      "cost": "目前成本：{{cost}}，上限{{most}}"
+    },
+    "list": {
+      "rushOrder": {
+        "name": "紧急订单",
+        "about": "大客户在等下午的货车，而切割机状况不断。"
+      },
+      "bottleneck": {
+        "name": "守住灌装机",
+        "about": "整条产线都依赖灌装机，它每停一分钟都无法追回。"
+      },
+      "hotOven": {
+        "name": "难伺候的烤箱",
+        "about": "烤箱先过热，后过冷。在饼干报废之前留意温度。"
+      },
+      "shortStaffed": {
+        "name": "人手不足",
+        "about": "几名缝纫工没有到岗。请呼叫替补，并保持其他工位运转。"
+      },
+      "twoBranches": {
+        "name": "两条支线",
+        "about": "桌面和桌腿必须同时到达。缓冲能争取时间，但不多。"
+      },
+      "badBoards": {
+        "name": "不良电路板",
+        "about": "传感器订单今天必须完成。产线前端的错误到检查时才会发现。"
+      }
+    },
+    "choose": "选择挑战"
   }
 }

@@ -21,7 +21,7 @@ const hour = 3600
 const today = 20_000 * 24 * hour
 const tab = { readOnly: false, canContinue: false, saving: true }
 
-const saveOf = ({ run, monitor, actions, speed, paused, role }: Session): SavedRun =>
+const saveOf = ({ run, monitor, actions, speed, paused, role, challenge }: Session): SavedRun =>
   JSON.parse(
     JSON.stringify({
       version: saveVersion,
@@ -33,6 +33,7 @@ const saveOf = ({ run, monitor, actions, speed, paused, role }: Session): SavedR
       speed,
       paused,
       role,
+      challenge,
     }),
   ) as SavedRun
 

@@ -84,6 +84,12 @@
     },
     "shared": {
       "title": "Pabrik yang dibagikan"
+    },
+    "challenges": {
+      "title": "Tantangan"
+    },
+    "tv": {
+      "title": "Mode TV"
     }
   },
   "state": {
@@ -722,7 +728,9 @@
     "nobodyMissing": "Tidak ada operator yang kurang di mesin ini.",
     "unfinishedFactory": "Pabrik ini masih punya masalah. Perbaiki dulu di perancang pabrik.",
     "tooManyFactories": "Browser ini sudah menyimpan 30 pabrik. Hapus satu dulu.",
-    "notStored": "Browser ini tidak mengizinkan penyimpanan. Pabrik hilang saat halaman ditutup. Unduh filenya agar aman."
+    "notStored": "Browser ini tidak mengizinkan penyimpanan. Pabrik hilang saat halaman ditutup. Unduh filenya agar aman.",
+    "inChallenge": "Selama tantangan, masalah datang sendiri dan sama untuk semua orang.",
+    "unknownChallenge": "Tantangan ini tidak ada."
   },
   "reason": {
     "powerCut": "Listrik padam",
@@ -1136,5 +1144,75 @@
         "outOfRange": "Ada angka, nama, atau jumlah mesin di luar batas yang diizinkan."
       }
     }
+  },
+  "tv": {
+    "open": "Mode TV",
+    "leave": "Keluar dari mode TV",
+    "moreAlarms": "Alarm lain: {{value}}",
+    "noAlarms": "Tidak ada alarm",
+    "ribbon": "Status mesin 2 jam terakhir"
+  },
+  "challenge": {
+    "about": "Satu sif, satu tujuan. Masalah datang sendiri pada waktu yang sama untuk semua orang. Perbaiki mesin secepat mungkin: pada 60x, satu sif berlangsung 8 menit.",
+    "scoring": "Nilai paling tinggi 100: hasil 40, OEE 30, biaya waktu henti 30.",
+    "start": "Mulai tantangan",
+    "replaces": "Run {{name}} yang tersimpan akan diganti.",
+    "best": "Nilai terbaik: {{value}} dari 100",
+    "bestReached": "Nilai terbaik: {{value}} dari 100, tujuan tercapai",
+    "notTried": "Belum pernah dicoba",
+    "current": "Tantangan: {{name}}",
+    "endsAt": "Sif berakhir pukul {{time}}.",
+    "reachedTitle": "Berhasil: {{name}}",
+    "missedTitle": "Belum berhasil: {{name}}",
+    "score": "Nilai: {{value}} dari 100",
+    "pausedAfter": "Pabrik dijeda. Lanjutkan kalau ingin melihat sif berikutnya.",
+    "again": "Coba lagi",
+    "others": "Tantangan lain",
+    "seeResult": "Lihat hasilnya",
+    "part": "Bagian",
+    "result": "Hasil",
+    "points": "Nilai",
+    "outOf": "{{value}} dari {{most}}",
+    "output": "Hasil bagus",
+    "cost": "Biaya waktu henti",
+    "goal": {
+      "order": "Selesaikan pesanan mendesak {{product}} ({{amount}}) sebelum sif berakhir.",
+      "output": "Buat paling sedikit {{amount}} yang bagus dalam satu sif.",
+      "oee": "Akhiri sif dengan OEE paling sedikit {{share}}.",
+      "cost": "Jaga biaya waktu henti paling banyak {{amount}}."
+    },
+    "now": {
+      "order": "Sudah jadi: {{made}} dari {{amount}}",
+      "output": "Sudah jadi: {{made}} dari {{amount}}",
+      "oee": "OEE sekarang: {{share}} dari {{goal}}",
+      "cost": "Biaya sejauh ini: {{cost}} dari paling banyak {{most}}"
+    },
+    "list": {
+      "rushOrder": {
+        "name": "Pesanan mendesak",
+        "about": "Pelanggan besar menunggu truk sore ini, dan mesin potong sedang rewel."
+      },
+      "bottleneck": {
+        "name": "Jaga mesin pengisi",
+        "about": "Seluruh lini menunggu mesin pengisi. Setiap menit ia berhenti tidak bisa dikejar lagi."
+      },
+      "hotOven": {
+        "name": "Oven yang sulit",
+        "about": "Oven terlalu panas, lalu terlalu dingin. Perhatikan suhunya sebelum biskuit terbuang."
+      },
+      "shortStaffed": {
+        "name": "Kekurangan orang",
+        "about": "Beberapa operator jahit tidak datang. Panggil pengganti dan jaga stasiun lain tetap jalan."
+      },
+      "twoBranches": {
+        "name": "Dua cabang",
+        "about": "Daun meja dan kaki harus datang bersamaan. Penyangga memberi waktu, tetapi tidak lama."
+      },
+      "badBoards": {
+        "name": "Papan yang salah",
+        "about": "Pesanan sensor harus selesai hari ini. Kesalahan di awal lini baru terlihat di pemeriksaan."
+      }
+    },
+    "choose": "Pilih tantangan"
   }
 }

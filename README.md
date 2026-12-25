@@ -31,6 +31,9 @@ Pick a factory, break a machine, and watch the problem spread. The state ribbon 
 - **Reports:** by shift, day, and week, with eight weeks of past data, PDF, and CSV
 - **Roles:** switch between operator, technician, and manager. They show how each job uses the system and are not a login
 - **Factory builder:** draw your own line, or change a copy of one of the six, and share it as a link or a file
+- **Challenges:** six shifts with a goal, in which the same problems come at the same time for everyone. Scored by output, OEE, and downtime cost
+- **TV mode:** the floor enlarged to fill a wall display, without controls
+- Works offline after the first visit
 - Indonesian, English, and Simplified Chinese, light and dark, on phone, tablet, and desktop
 
 | Reports                                                                    | On a phone                                   |
@@ -44,6 +47,10 @@ Pick a factory, break a machine, and watch the problem spread. The state ribbon 
 Drag machines onto the floor, connect them, and set their speed, buffer, rejects, and failures. Problems are explained beside the machine that has them, and the factory only starts when there are none. Up to 12 machines, with branches that join, but no loops.
 
 A drawing is turned into the same kind of data file as the six factories, so alarms, OEE, orders, and reports work without extra code. A share link carries the whole drawing after the `#`, which browsers never send to a server. Links and files are treated as untrusted: their size, every number, and every name are checked before use, and a test runs 1,500 random extreme factories.
+
+## On a wall display
+
+![TV mode: a stopped machine, its alarm, and the ribbon with the stop spreading](docs/tv.png)
 
 ## How the simulation works
 
@@ -84,6 +91,23 @@ flowchart LR
 | `src/worker`     | Runs both and talks to the pages                     |
 | `src/features`   | The pages                                            |
 
+### Speed
+
+The largest factories at 60x, measured with `pnpm speed` in Chromium on a desktop PC on 25 December 2026:
+
+| Screen                               | Machines | Frames per second | Slowest 1% of frames | A broken machine shows after |
+| ------------------------------------ | -------- | ----------------- | -------------------- | ---------------------------- |
+| Desktop                              | 7        | 60                | 17 ms                | 21 ms                        |
+| Desktop                              | 12       | 60                | 17 ms                | 15 ms                        |
+| Phone size, page slowed down 4 times | 7        | 60                | 17 ms                | 71 ms                        |
+| Phone size, page slowed down 4 times | 12       | 59                | 33 ms                | 90 ms                        |
+
+Seven machines is the largest built-in factory, and twelve is the most the builder allows. The slowdown imitates a mid-range phone and only affects the page. The worker is timed apart: 99% of its ticks take less than 0.3 ms, and one comes every 250 ms. A real phone has not been measured yet.
+
+### Offline
+
+A small service worker stores the app on the first visit, about 2 MB. Chinese fonts are stored when they are first used. A new version takes over once every tab of the old one is closed, so a page never mixes files of two versions.
+
 ### OEE
 
 Overall Equipment Effectiveness = availability x performance x quality, measured at the machine that sets the pace of the line.
@@ -107,5 +131,6 @@ pnpm dev
 - `pnpm test:e2e`: browser tests at phone, tablet, and desktop sizes
 - `pnpm sim furniture --hours 8 --seed 1`: runs a factory in the terminal
 - `pnpm bench`: times the past data of every factory
+- `pnpm speed`: measures how smoothly the largest factories draw at 60x, after `pnpm build`
 
 Built with React, TypeScript, Vite, Tailwind CSS, shadcn/ui, Zod, Vitest, and Playwright.

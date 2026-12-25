@@ -16,6 +16,8 @@ export const routes = [
   '/builder',
   '/builder/customnosuch12',
   '/shared',
+  '/challenges',
+  '/tv',
   '/dev/ui',
   '/no-such-page',
 ]
@@ -53,6 +55,8 @@ export function collectProblems(page: Page) {
   const problems: string[] = []
   page.on('pageerror', (error) => problems.push(error.message))
   page.on('console', (message) => {
+    // From the test setup: only offline.spec.ts lets the service worker in.
+    if (message.text() === 'Service Worker registration blocked by Playwright') return
     if (message.type() === 'error' || message.type() === 'warning') problems.push(message.text())
   })
   return problems

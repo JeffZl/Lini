@@ -17,6 +17,7 @@
     "check:unit": "vitest run",
     "sim": "tsx tools/sim.ts",
     "bench": "tsx tools/bench.ts",
+    "speed": "tsx tools/speed.ts",
     "test:e2e": "playwright test"
   },
   "dependencies": {

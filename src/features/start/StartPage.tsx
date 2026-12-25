@@ -118,6 +118,14 @@ export function StartPage() {
         )
       })}
 
+      <section className="flex flex-col items-start gap-3">
+        <h2 className="text-lg font-semibold">{t('pages.challenges.title')}</h2>
+        <p className="text-muted-foreground text-base">{t('challenge.about')}</p>
+        <Button asChild variant="outline">
+          <Link to="/challenges">{t('challenge.choose')}</Link>
+        </Button>
+      </section>
+
       <section className="flex flex-col gap-3">
         <h2 className="text-lg font-semibold">{t('pages.start.own')}</h2>
         <p className="text-muted-foreground text-base">{t('pages.start.ownAbout')}</p>

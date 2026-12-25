@@ -45,6 +45,16 @@ export const router = createBrowserRouter([
           ...pages.map(({ id, path }) => ({ path, element: elements[id] })),
           { path: morePath, element: <MorePage /> },
           {
+            path: '/tv',
+            lazy: async () => ({ Component: (await import('@/features/tv/TvPage')).TvPage }),
+          },
+          {
+            path: '/challenges',
+            lazy: async () => ({
+              Component: (await import('@/features/challenges/ChallengesPage')).ChallengesPage,
+            }),
+          },
+          {
             path: '/builder',
             lazy: async () => ({
               Component: (await import('@/features/builder/BuilderPage')).BuilderPage,
