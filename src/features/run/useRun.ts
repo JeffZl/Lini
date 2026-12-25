@@ -6,13 +6,17 @@ import { act, factoryOfTab, getView, openRun, subscribe, watchVisibility } from 
 
 export const useRun = () => useSyncExternalStore(subscribe, getView)
 
+/** Pages where no factory is running. */
+const isOutside = (path: string) =>
+  path === '/' || path.startsWith('/builder') || path === '/shared'
+
 /** Reopens this tab's factory after a reload, and pauses it while the page is hidden. */
 export function RunKeeper() {
   const { pathname } = useLocation()
   useEffect(watchVisibility, [])
   useEffect(() => {
     const factoryId = factoryOfTab()
-    if (pathname !== '/' && factoryId && getView().status.phase === 'closed') {
+    if (!isOutside(pathname) && factoryId && getView().status.phase === 'closed') {
       void openRun(factoryId, 'continue')
     }
   }, [pathname])

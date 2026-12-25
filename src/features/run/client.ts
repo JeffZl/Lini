@@ -1,5 +1,7 @@
 import type { Report, ReportPeriod } from '@/model/report'
 import type { AppRefusal } from '@/model/run'
+import type { Template } from '@/templates'
+import { buildTemplate, type Blueprint } from '@/templates/custom'
 import { forgetSeen, readSeen, rememberSeen } from './lastSeen'
 import {
   longestCatchUp,
@@ -37,11 +39,16 @@ export interface RunView {
   ledger: Ledger | undefined
   /** The weeks before this run, made when a report is first opened. */
   past: { share: number; failed: boolean } | undefined
+  /** The factory that is open, when it comes from the builder. */
+  drawn: Template | undefined
 }
 
 export interface Home {
   saves: SaveSummary[]
   previews: Record<string, Preview>
+  custom: Blueprint[]
+  /** False when this browser blocks storage. */
+  saving: boolean
 }
 
 /** Which factory this tab has open, so a reload returns to it. */
@@ -54,6 +61,7 @@ const closed: RunView = {
   history: undefined,
   ledger: undefined,
   past: undefined,
+  drawn: undefined,
 }
 
 let view: RunView = closed
@@ -133,8 +141,11 @@ function receive(data: unknown) {
       show({ past: { share: reply.share, failed: reply.failed } })
       break
     case 'home':
-      waiting.get(reply.id)?.home?.({ saves: reply.saves, previews: reply.previews })
+      waiting.get(reply.id)?.home?.(reply)
       waiting.delete(reply.id)
+      break
+    case 'drawing':
+      show({ drawn: buildTemplate(reply.blueprint).template ?? undefined })
       break
     case 'result':
       waiting.get(reply.id)?.result?.(reply.result as Result)
@@ -190,8 +201,8 @@ export function loadHome(): Promise<Home> {
   return new Promise((resolve) => {
     const id = nextId++
     waiting.set(id, {
-      home: (home) => {
-        resolve({ ...home, saves: home.saves.map(upToSeen) })
+      home: ({ saves, previews, custom, saving }) => {
+        resolve({ saves: saves.map(upToSeen), previews, custom, saving })
       },
     })
     send({ type: 'home' }, id)
@@ -265,6 +276,11 @@ export async function openRun(
   }
   return result
 }
+
+/** A factory from the builder, which may still have problems. */
+export const saveFactory = (blueprint: Blueprint) => ask({ type: 'saveFactory', blueprint })
+
+export const deleteFactory = (factoryId: string) => ask({ type: 'deleteFactory', factoryId })
 
 /** Saves and closes the run, when the visitor goes back to choose a factory. */
 export function leaveRun() {

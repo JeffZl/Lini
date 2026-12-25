@@ -26,3 +26,6 @@ export type AppRefusal =
   | 'noRun'
   | 'unknownFactory'
   | 'openElsewhere'
+  | 'unfinishedFactory'
+  | 'tooManyFactories'
+  | 'notStored'

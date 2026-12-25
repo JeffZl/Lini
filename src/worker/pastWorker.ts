@@ -1,12 +1,14 @@
 import { z } from 'zod'
+import { blueprintSchema } from '@/templates/custom'
 import { shiftTotalsSchema } from './reportSchemas'
 import { simulatePast } from './past'
-import { findLine } from './session'
+import { lineOf } from './customFactories'
 
 /** Makes one part of the past data, away from the factory that is running. */
 
 export const pastJobSchema = z.strictObject({
-  factoryId: z.string(),
+  /** One of the six by its id, or a drawing from the builder. */
+  factory: z.union([z.string(), blueprintSchema]),
   part: z.strictObject({ start: z.int(), end: z.int(), seed: z.int() }),
 })
 export type PastJob = z.infer<typeof pastJobSchema>
@@ -22,8 +24,8 @@ const tell = (news: PastNews) => {
 }
 
 self.addEventListener('message', (event: MessageEvent<unknown>) => {
-  const { factoryId, part } = pastJobSchema.parse(event.data)
-  const line = findLine(factoryId)
+  const { factory, part } = pastJobSchema.parse(event.data)
+  const line = lineOf(factory)
   if (!line) throw new Error('unknown factory')
   const days = simulatePast(line, part)
   for (let done = days.next(); ; done = days.next()) {

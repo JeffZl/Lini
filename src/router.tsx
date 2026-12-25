@@ -44,6 +44,24 @@ export const router = createBrowserRouter([
           { path: '/', element: <StartPage /> },
           ...pages.map(({ id, path }) => ({ path, element: elements[id] })),
           { path: morePath, element: <MorePage /> },
+          {
+            path: '/builder',
+            lazy: async () => ({
+              Component: (await import('@/features/builder/BuilderPage')).BuilderPage,
+            }),
+          },
+          {
+            path: '/builder/:id',
+            lazy: async () => ({
+              Component: (await import('@/features/builder/EditorPage')).EditorPage,
+            }),
+          },
+          {
+            path: '/shared',
+            lazy: async () => ({
+              Component: (await import('@/features/builder/SharedPage')).SharedPage,
+            }),
+          },
           ...devRoutes,
           { path: '*', element: <NotFoundPage /> },
         ],

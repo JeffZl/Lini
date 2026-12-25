@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import { RibbonPreview } from '@/components/ribbon/RibbonPreview'
 import { Notice } from '@/components/states/Notice'
 import { PageHeading } from '@/components/states/PageHeading'
@@ -10,6 +10,7 @@ import { leaveRun, loadHome, openRun, type Home } from '@/features/run/client'
 import { useRun } from '@/features/run/useRun'
 import { useFormat } from '@/lib/useFormat'
 import { useMessage } from '@/lib/useMessage'
+import { useScreen } from '@/lib/useScreen'
 import { templates } from '@/templates'
 
 export function StartPage() {
@@ -36,6 +37,8 @@ export function StartPage() {
     void navigate('/floor')
   }
   const latest = home?.saves[0]
+  const nameOf = (factoryId: string) =>
+    home?.custom.find(({ id }) => id === factoryId)?.name ?? message(`factory.${factoryId}.name`)
 
   return (
     <div className="flex max-w-5xl flex-col gap-8">
@@ -57,7 +60,7 @@ export function StartPage() {
       {latest && (
         <section className="bg-card border-foreground flex flex-wrap items-center justify-between gap-4 rounded-md border p-4">
           <div>
-            <h2 className="text-lg font-semibold">{message(`factory.${latest.factoryId}.name`)}</h2>
+            <h2 className="text-lg font-semibold">{nameOf(latest.factoryId)}</h2>
             <p className="text-muted-foreground">
               {t('pages.start.savedAt', {
                 day: format.day(latest.time),
@@ -114,6 +117,59 @@ export function StartPage() {
           </section>
         )
       })}
+
+      <section className="flex flex-col gap-3">
+        <h2 className="text-lg font-semibold">{t('pages.start.own')}</h2>
+        <p className="text-muted-foreground text-base">{t('pages.start.ownAbout')}</p>
+        {home && home.custom.length > 0 && (
+          <ul className="bg-card divide-y rounded-md border">
+            {home.custom.map(({ id, name, machines }) => (
+              <OwnFactory
+                key={id}
+                id={id}
+                name={name}
+                machines={machines.length}
+                onStart={open(id, 'new')}
+              />
+            ))}
+          </ul>
+        )}
+        <Button asChild variant="outline" className="self-start">
+          <Link to="/builder">{t('pages.start.build')}</Link>
+        </Button>
+      </section>
     </div>
+  )
+}
+
+interface OwnFactoryProps {
+  id: string
+  name: string
+  machines: number
+  onStart: () => void
+}
+
+function OwnFactory({ id, name, machines, onStart }: OwnFactoryProps) {
+  const { t } = useTranslation()
+  const isPhone = useScreen() === 'phone'
+  return (
+    <li className="flex flex-wrap items-center justify-between gap-3 p-4">
+      <div className="min-w-0">
+        <h3 className="text-base font-semibold break-words">{name}</h3>
+        <p className="text-muted-foreground">{t('builder.machines', { value: machines })}</p>
+      </div>
+      <div className="flex flex-wrap gap-2">
+        <Button variant="outline" disabled={machines === 0} onClick={onStart}>
+          {t('pages.start.start')}
+          <span className="sr-only"> {name}</span>
+        </Button>
+        <Button asChild variant="outline">
+          <Link to={`/builder/${id}`}>
+            {t(isPhone ? 'pages.start.view' : 'pages.start.edit')}
+            <span className="sr-only"> {name}</span>
+          </Link>
+        </Button>
+      </div>
+    </li>
   )
 }

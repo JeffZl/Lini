@@ -30,11 +30,20 @@ Pick a factory, break a machine, and watch the problem spread. The state ribbon 
 - **Maintenance:** repairs, preventive work by running hours, MTBF, and MTTR
 - **Reports:** by shift, day, and week, with eight weeks of past data, PDF, and CSV
 - **Roles:** switch between operator, technician, and manager. They show how each job uses the system and are not a login
+- **Factory builder:** draw your own line, or change a copy of one of the six, and share it as a link or a file
 - Indonesian, English, and Simplified Chinese, light and dark, on phone, tablet, and desktop
 
 | Reports                                                                    | On a phone                                   |
 | -------------------------------------------------------------------------- | -------------------------------------------- |
 | ![Weekly report with OEE, output per day, and lost time](docs/reports.png) | ![The floor page on a phone](docs/phone.png) |
+
+## Build your own factory
+
+![The builder explains beside the paint machine why its output does not fit the assembly](docs/builder.png)
+
+Drag machines onto the floor, connect them, and set their speed, buffer, rejects, and failures. Problems are explained beside the machine that has them, and the factory only starts when there are none. Up to 12 machines, with branches that join, but no loops.
+
+A drawing is turned into the same kind of data file as the six factories, so alarms, OEE, orders, and reports work without extra code. A share link carries the whole drawing after the `#`, which browsers never send to a server. Links and files are treated as untrusted: their size, every number, and every name are checked before use, and a test runs 1,500 random extreme factories.
 
 ## How the simulation works
 
@@ -67,13 +76,13 @@ flowchart LR
 - Every message between page and worker, and everything read from storage, is checked with Zod.
 - Past data for reports comes from the same engine. It is made in the browser the first time reports are opened, then stored.
 
-| Folder           | Holds                                        |
-| ---------------- | -------------------------------------------- |
-| `src/engine`     | The simulation                               |
-| `src/templates`  | The factories, as data                       |
-| `src/monitoring` | Alarms, downtime, OEE, orders, cost, reports |
-| `src/worker`     | Runs both and talks to the pages             |
-| `src/features`   | The pages                                    |
+| Folder           | Holds                                                |
+| ---------------- | ---------------------------------------------------- |
+| `src/engine`     | The simulation                                       |
+| `src/templates`  | The factories, as data, and `custom/` for drawn ones |
+| `src/monitoring` | Alarms, downtime, OEE, orders, cost, reports         |
+| `src/worker`     | Runs both and talks to the pages                     |
+| `src/features`   | The pages                                            |
 
 ### OEE
 

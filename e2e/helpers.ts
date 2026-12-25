@@ -13,6 +13,9 @@ export const routes = [
   '/maintenance',
   '/reports',
   '/more',
+  '/builder',
+  '/builder/customnosuch12',
+  '/shared',
   '/dev/ui',
   '/no-such-page',
 ]

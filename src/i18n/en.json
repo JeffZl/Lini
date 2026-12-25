@@ -37,7 +37,12 @@
       "savedAt": "Saved at {{day}}, {{time}}",
       "start": "Start factory",
       "startOver": "Start over",
-      "previewCaption": "One shift with a few problems. Color means a machine has stopped."
+      "previewCaption": "One shift with a few problems. Color means a machine has stopped.",
+      "own": "Your own factories",
+      "ownAbout": "Arrange machines yourself, then see how problems spread on your line.",
+      "build": "Build a factory",
+      "edit": "Edit",
+      "view": "View"
     },
     "floor": {
       "title": "Floor"
@@ -73,6 +78,12 @@
       "title": "This page could not open",
       "detail": "Reload to try again. The other pages still work.",
       "action": "Reload"
+    },
+    "builder": {
+      "title": "Build a factory"
+    },
+    "shared": {
+      "title": "Shared factory"
     }
   },
   "state": {
@@ -570,7 +581,15 @@
     "beam": "beams",
     "pascal": "Pa",
     "table": "tables",
-    "tablesPerHour": "tables/h"
+    "tablesPerHour": "tables/h",
+    "litre": "litres",
+    "litresPerHour": "litres/h",
+    "metresPerHour": "m/h",
+    "rollsPerHour": "rolls/h",
+    "sheetsPerHour": "sheets/h",
+    "beamsPerHour": "beams/h",
+    "bottlesPerHour": "bottles/h",
+    "bagsPerHour": "bags/h"
   },
   "run": {
     "clock": "Simulated time",
@@ -700,7 +719,10 @@
     "unknownDefect": "This defect is not known.",
     "invalidPieces": "Enter an amount above zero.",
     "notEnoughPieces": "The buffer after this machine does not hold that much.",
-    "nobodyMissing": "No operator is missing at this machine."
+    "nobodyMissing": "No operator is missing at this machine.",
+    "unfinishedFactory": "This factory still has problems. Solve them in the factory builder first.",
+    "tooManyFactories": "This browser already keeps 30 factories. Delete one first.",
+    "notStored": "This browser does not allow storage. The factory is lost when the page closes. Download the file to keep it."
   },
   "reason": {
     "powerCut": "Power cut",
@@ -979,6 +1001,140 @@
       "repair": "Repair",
       "service": "Maintenance",
       "refill": "Refill"
+    }
+  },
+  "builder": {
+    "machines": "Machines: {{value}}",
+    "choose": "Where to start?",
+    "empty": "Empty floor",
+    "emptyAbout": "Place the machines one by one.",
+    "copyOf": "Copy {{name}}",
+    "copyAbout": "Copy a finished factory and change it freely. The original stays as it is.",
+    "copyName": "Copy of {{name}}",
+    "newName": "New factory",
+    "newProduct": "Product",
+    "openFile": "Open a factory file",
+    "openAbout": "A file downloaded from this builder, by you or somebody else.",
+    "phone": "On a phone you can only view and run factories. Use a tablet or computer to change them.",
+    "notFound": "This factory is not in this browser",
+    "notFoundDetail": "It may have been deleted, or made in another browser.",
+    "back": "Go to the factory builder",
+    "floor": "Factory floor",
+    "floorHelp": "Drag a machine to move it. Drag the dot on its right side to the next machine to connect them. With a keyboard: arrow keys move it, Delete removes it.",
+    "floorEmpty": "Choose a machine above to begin.",
+    "linking": "Now choose the machine that receives the output of {{machine}}.",
+    "stopLinking": "Stop connecting",
+    "connect": "Connect {{machine}} to the next machine",
+    "machine": "{{name}}, {{rate}}",
+    "machineProblem": "{{name}}, {{rate}}. Problem: {{problem}}",
+    "palette": "Add a machine",
+    "paletteFrom": "Machine types",
+    "generalGroup": "General",
+    "paletteFull": "This factory already has 12 machines, the most it can have.",
+    "add": "Add {{name}}",
+    "undo": "Undo",
+    "tidy": "Tidy up",
+    "save": "Save",
+    "saved": "Saved",
+    "run": "Run factory",
+    "share": "Share",
+    "delete": "Delete factory",
+    "runRestarts": "These changes start a new run. The saved one will be lost.",
+    "ready": "The factory is ready to run.",
+    "problems": "Problems to solve: {{value}}",
+    "pace": "Slowest machine: {{machine}}. This line can make about {{amount}} an hour, and the other machines wait for that one.",
+    "deleteSure": "Delete {{name}}?",
+    "deleteDetail": "Its drawing, run and reports are deleted too. This cannot be undone.",
+    "leaveSure": "Changes are not saved",
+    "leaveDetail": "If you leave now, your latest changes are lost.",
+    "leaveDrop": "Discard changes",
+    "leaveStay": "Stay here",
+    "form": {
+      "factory": "Factory",
+      "name": "Factory name",
+      "products": "Products",
+      "productName": "Name of product {{number}}",
+      "margin": "Margin per unit (Rp)",
+      "addProduct": "Add product",
+      "removeProduct": "Remove product {{number}}",
+      "selectHint": "Choose a machine on the floor to set it up.",
+      "machineName": "Machine name",
+      "kind": "Type: {{name}}",
+      "takes": "Takes",
+      "takesPart": "Part {{number}}",
+      "makes": "Makes",
+      "amount": "Amount",
+      "unit": "Unit",
+      "batchHelp": "For one batch.",
+      "ratioHelp": "The ratio of what goes in and comes out, such as 1 roll into 400 bags.",
+      "addPart": "Add part",
+      "removePart": "Remove part {{number}}",
+      "speed": "Speed ({{unit}})",
+      "stations": "Stations side by side",
+      "rejects": "Rejects (%)",
+      "failures": "Failures per 100 running hours",
+      "setup": "Product change (minutes)",
+      "buffer": "Room in the buffer after it ({{unit}})",
+      "to": "Output goes to",
+      "nowhere": "Nowhere (last machine)",
+      "toPart": "{{machine}}, part {{number}}",
+      "remove": "Remove machine",
+      "done": "Done",
+      "range": "Enter a number from {{min}} to {{max}}."
+    },
+    "problem": {
+      "noMachines": "There are no machines yet.",
+      "noName": "Give the factory a name.",
+      "noProductName": "Give every product a name.",
+      "unknownType": "This machine type is not known.",
+      "twoEnds": "Only the last machine may end the line. Connect this one.",
+      "loop": "This connection leads back to the same machine.",
+      "noSuchMachine": "Connected to a machine that does not exist.",
+      "inputTaken": "Another machine already supplies the same input.",
+      "wrongInputs": "The number of inputs does not fit this machine type.",
+      "unitMismatch": "Makes {{makes}}, but {{next}} takes {{takes}}.",
+      "amountTooSmall": "An amount is too small: less than one whole piece.",
+      "amountTooLarge": "An amount is too large for one cycle.",
+      "cycleTooLong": "One cycle takes over 2 hours. Raise the speed or lower the amount.",
+      "bufferTooSmall": "The buffer after it must hold at least {{least}}.",
+      "lineTooSlow": "This line finishes less than 1 product an hour. Raise a speed or change an amount.",
+      "cannotRun": "This factory cannot run. Check for very large or small numbers."
+    },
+    "general": {
+      "flow": "Flow machine",
+      "counting": "Item machine",
+      "batch": "Batch machine",
+      "assembly": "Assembly",
+      "inspection": "Inspection"
+    },
+    "reading": {
+      "power": "Power"
+    },
+    "fault": {
+      "overload": "Motor overload",
+      "jam": "Jam"
+    },
+    "defect": {
+      "damaged": "Damaged",
+      "wrongSize": "Wrong size"
+    },
+    "sharing": {
+      "title": "Share this factory",
+      "about": "The link holds the whole drawing. Nothing is sent to a server.",
+      "link": "Link",
+      "copy": "Copy link",
+      "copied": "Link copied",
+      "copyFailed": "Could not copy. Select the link above and copy it yourself.",
+      "tooLong": "This factory is too large for a link. Download the file instead.",
+      "download": "Download file",
+      "received": "Somebody shared this factory with you. Save it to change or run it.",
+      "keep": "Save to my factories",
+      "broken": "This factory cannot be opened",
+      "reason": {
+        "notFactory": "It does not hold a Lini factory, or the link was cut off.",
+        "tooLarge": "It is too large.",
+        "outOfRange": "A number, a name, or the number of machines is outside the allowed limits."
+      }
     }
   }
 }
