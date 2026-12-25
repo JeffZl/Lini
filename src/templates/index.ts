@@ -5,3 +5,6 @@ import { plastic } from './plastic'
 export const templates: readonly Template[] = [plastic]
 
 export const findTemplate = (id: string) => templates.find((template) => template.id === id)
+
+/** For pages, which may read a factory's data but never touch the engine. */
+export type { MachineTemplate, ReadingTemplate, Template } from '@/engine/template'

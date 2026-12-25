@@ -114,8 +114,9 @@ describe.each(templates.map((template) => [template.id, template] as const))(
       expect(rejected).toBeGreaterThan(0)
     })
 
-    it('never loses or creates material over many seeds', () => {
-      for (let seed = 0; seed < 60; seed++) {
+    // 60 seeds in four parts, so each stays far from the time limit on a busy computer.
+    it.each([0, 15, 30, 45])('never loses or creates material, seeds from %i', (first) => {
+      for (let seed = first; seed < first + 15; seed++) {
         let run = begin(line, seed)
         for (let part = 0; part < 16; part++) {
           run = advance(line, run, hour).run
