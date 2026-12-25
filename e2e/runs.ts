@@ -25,10 +25,15 @@ export async function cause(page: Page, problem: string) {
 }
 
 /** A plastic run that has been going for a while, as the app would have saved it. */
-export function savedAfter(seconds: number, jamAt?: number, factoryId = 'plastic'): SavedRun {
+export function savedAfter(
+  seconds: number,
+  jamAt?: number,
+  factoryId = 'plastic',
+  seed = 5,
+): SavedRun {
   const line = findLine(factoryId)
   if (!line) throw new Error('missing factory')
-  const session = newSession(line, 5, Date.UTC(2026, 0, 5) / 1000)
+  const session = newSession(line, seed, Date.UTC(2026, 0, 5) / 1000)
   if (jamAt !== undefined) {
     step(session, jamAt)
     act(session, { type: 'causeFault', machineId: 'cutter', faultId: 'bladeJam' })
@@ -48,6 +53,15 @@ export function savedAfter(seconds: number, jamAt?: number, factoryId = 'plastic
     paused: true,
     role: 'technician',
   }
+}
+
+/** The same, in which no machine happens to be broken by then. */
+export function healthyAfter(seconds: number): SavedRun {
+  for (let seed = 1; seed < 100; seed++) {
+    const save = savedAfter(seconds, undefined, 'plastic', seed)
+    if (save.run.machines.every(({ brokenBy }) => brokenBy < 0)) return save
+  }
+  throw new Error('no healthy run')
 }
 
 const previewName = {

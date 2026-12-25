@@ -7,7 +7,7 @@ import {
   openWith,
   themes,
 } from './helpers'
-import { cause, clock, machine, minutes, putSave, savedAfter, start } from './runs'
+import { cause, clock, machine, minutes, putSave, healthyAfter, savedAfter, start } from './runs'
 
 test('one click starts a factory, and its clock runs', async ({ page }) => {
   const problems = collectProblems(page)
@@ -184,7 +184,7 @@ test('a damaged save is ignored', async ({ page }) => {
 })
 
 test('a break can be skipped', async ({ page }) => {
-  await putSave(page, savedAfter(4 * 3600 + 120))
+  await putSave(page, healthyAfter(4 * 3600 + 120))
   await page.getByRole('button', { name: 'Lanjutkan' }).click()
   await expect(page.getByText('Istirahat sampai 11.30.')).toBeVisible()
   await page.getByRole('button', { name: 'Lanjutkan' }).click()
