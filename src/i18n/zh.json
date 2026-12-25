@@ -1,0 +1,14 @@
+{
+  "app": {
+    "name": "Lini",
+    "simulated": "这里的所有机器都是在您的浏览器中运行的模拟。"
+  },
+  "common": {
+    "close": "关闭"
+  },
+  "nav": {
+    "label": "导航",
+    "description": "前往其他页面。",
+    "toggle": "展开或收起导航"
+  }
+}

@@ -1,0 +1,29 @@
+# Claude (kept on this machine only)
+CLAUDE.md
+CLAUDE.local.md
+.claude/
+.claude.json
+.claudeignore
+.mcp.json
+
+# Dependencies and builds
+node_modules
+dist
+*.tsbuildinfo
+
+# Tests
+playwright-report
+test-results
+
+# Local settings
+.env
+.env.*
+*.local
+.vercel
+
+# Logs, editors and system files
+*.log
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
