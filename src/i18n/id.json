@@ -61,8 +61,7 @@
       "plan": "Jadwal perawatan dan pekerjaan perbaikan akan tampil di sini."
     },
     "reports": {
-      "title": "Laporan",
-      "plan": "Ringkasan per shift, hari, dan minggu akan tampil di sini."
+      "title": "Laporan"
     },
     "more": {
       "title": "Lainnya",
@@ -566,5 +565,100 @@
       "urgent": "Mendesak, dahulukan dari pesanan lain",
       "submit": "Simpan pesanan"
     }
+  },
+  "oee": {
+    "name": "OEE",
+    "title": "OEE: {{scope}}",
+    "open": "OEE {{scope}}, lihat perhitungannya",
+    "about": "Overall Equipment Effectiveness: berapa bagian waktu terencana yang menghasilkan produk bagus pada kecepatan penuh. Diukur di {{machine}}, mesin yang menentukan kecepatan lini.",
+    "availability": "Ketersediaan",
+    "performance": "Performa",
+    "quality": "Kualitas",
+    "how": {
+      "availability": "{{running}} berjalan ÷ {{planned}} terencana",
+      "performance": "{{total}} × {{cycle}} detik per unit ÷ {{running}} berjalan",
+      "quality": "{{good}} bagus ÷ {{total}} dibuat"
+    },
+    "lost": "Waktu hilang:",
+    "noOutput": "Belum ada hasil untuk dihitung.",
+    "planned": "Istirahat, malam, dan waktu tanpa pesanan tidak dihitung sebagai waktu terencana."
+  },
+  "report": {
+    "period": "Jangka waktu laporan",
+    "periods": {
+      "shift": "Sif",
+      "day": "Hari",
+      "week": "Minggu"
+    },
+    "titles": {
+      "shift": "Laporan sif",
+      "day": "Laporan harian",
+      "week": "Laporan mingguan"
+    },
+    "previous": {
+      "shift": "Sif sebelumnya",
+      "day": "Hari sebelumnya",
+      "week": "Minggu sebelumnya"
+    },
+    "next": {
+      "shift": "Sif berikutnya",
+      "day": "Hari berikutnya",
+      "week": "Minggu berikutnya"
+    },
+    "newest": "Ke yang terbaru",
+    "ongoing": "Belum selesai, jadi angkanya masih berubah.",
+    "soFar": "belum selesai",
+    "making": "Menyimulasikan 8 minggu terakhir. Ini hanya sekali.",
+    "failed": {
+      "title": "Data 8 minggu terakhir gagal dibuat",
+      "detail": "Laporan hanya mencakup jalannya pabrik Anda sendiri. Muat ulang halaman untuk mencoba lagi."
+    },
+    "none": {
+      "title": "Belum ada yang bisa dilaporkan",
+      "detail": "Laporan pertama muncul setelah lini mulai berjalan."
+    },
+    "lineOee": "OEE lini",
+    "tables": {
+      "figures": "Ringkasan",
+      "perHour": "Hasil bagus per jam",
+      "perDay": "Hasil bagus per hari",
+      "machines": "Mesin"
+    },
+    "columns": {
+      "figure": "Angka",
+      "day": "Hari",
+      "hour": "Jam",
+      "good": "Bagus",
+      "target": "Target",
+      "rejected": "Ditolak",
+      "reason": "Alasan",
+      "stops": "Henti",
+      "cost": "Biaya, estimasi"
+    },
+    "figures": {
+      "good": "Hasil bagus ({{unit}})",
+      "target": "Target ({{unit}})",
+      "oee": "OEE lini",
+      "rejected": "Ditolak",
+      "stopped": "Waktu henti",
+      "cost": "Biaya henti, estimasi",
+      "ordersDone": "Pesanan selesai",
+      "ordersLate": "Pesanan terlambat"
+    },
+    "minutes": "menit",
+    "chart": "Dalam {{unit}}. Sentuh batang untuk melihat angkanya.",
+    "chartTarget": "Dalam {{unit}}. Garis tebal adalah target. Sentuh batang untuk melihat angkanya.",
+    "pointed": "{{name}}: {{good}}, OEE {{oee}}",
+    "csv": "CSV",
+    "pdf": "Unduh PDF",
+    "pdfBusy": "Membuat PDF…",
+    "pdfFailed": "PDF gagal dibuat. Periksa koneksi internet, lalu coba lagi.",
+    "simulated": "Data Simulasi",
+    "howOee": "OEE diukur di {{machine}}, mesin yang menentukan kecepatan lini.",
+    "thisShift": "Sif ini",
+    "selected": "Dipilih",
+    "before": "Sebelumnya",
+    "download": "Unduh",
+    "inHours": "Lama dalam jam:menit."
   }
 }

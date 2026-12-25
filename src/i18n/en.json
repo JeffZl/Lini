@@ -61,8 +61,7 @@
       "plan": "Planned maintenance and repair work will appear here."
     },
     "reports": {
-      "title": "Reports",
-      "plan": "Summaries by shift, day, and week will appear here."
+      "title": "Reports"
     },
     "more": {
       "title": "More",
@@ -566,5 +565,100 @@
       "urgent": "Urgent, make it before other orders",
       "submit": "Save order"
     }
+  },
+  "oee": {
+    "name": "OEE",
+    "title": "OEE: {{scope}}",
+    "open": "OEE {{scope}}, show the calculation",
+    "about": "Overall Equipment Effectiveness: the share of planned time that made good products at full speed. Measured at {{machine}}, the machine that sets the pace of the line.",
+    "availability": "Availability",
+    "performance": "Performance",
+    "quality": "Quality",
+    "how": {
+      "availability": "{{running}} running ÷ {{planned}} planned",
+      "performance": "{{total}} × {{cycle}} seconds per unit ÷ {{running}} running",
+      "quality": "{{good}} good ÷ {{total}} made"
+    },
+    "lost": "Lost time:",
+    "noOutput": "There is no output to calculate with yet.",
+    "planned": "Breaks, nights, and time without orders do not count as planned time."
+  },
+  "report": {
+    "period": "Report period",
+    "periods": {
+      "shift": "Shift",
+      "day": "Day",
+      "week": "Week"
+    },
+    "titles": {
+      "shift": "Shift report",
+      "day": "Daily report",
+      "week": "Weekly report"
+    },
+    "previous": {
+      "shift": "Previous shift",
+      "day": "Previous day",
+      "week": "Previous week"
+    },
+    "next": {
+      "shift": "Next shift",
+      "day": "Next day",
+      "week": "Next week"
+    },
+    "newest": "Go to newest",
+    "ongoing": "Not over yet, so the numbers still change.",
+    "soFar": "not over yet",
+    "making": "Simulating the last 8 weeks. This happens only once.",
+    "failed": {
+      "title": "The last 8 weeks could not be made",
+      "detail": "Reports only cover your own run. Reload the page to try again."
+    },
+    "none": {
+      "title": "Nothing to report yet",
+      "detail": "The first report appears once the line is running."
+    },
+    "lineOee": "line OEE",
+    "tables": {
+      "figures": "Summary",
+      "perHour": "Good output per hour",
+      "perDay": "Good output per day",
+      "machines": "Machines"
+    },
+    "columns": {
+      "figure": "Figure",
+      "day": "Day",
+      "hour": "Hour",
+      "good": "Good",
+      "target": "Target",
+      "rejected": "Rejected",
+      "reason": "Reason",
+      "stops": "Stops",
+      "cost": "Cost, estimate"
+    },
+    "figures": {
+      "good": "Good output ({{unit}})",
+      "target": "Target ({{unit}})",
+      "oee": "Line OEE",
+      "rejected": "Rejected",
+      "stopped": "Downtime",
+      "cost": "Cost of downtime, estimate",
+      "ordersDone": "Orders done",
+      "ordersLate": "Orders late"
+    },
+    "minutes": "minutes",
+    "chart": "In {{unit}}. Touch a bar to see its number.",
+    "chartTarget": "In {{unit}}. The thick line is the target. Touch a bar to see its number.",
+    "pointed": "{{name}}: {{good}}, OEE {{oee}}",
+    "csv": "CSV",
+    "pdf": "Download PDF",
+    "pdfBusy": "Making PDF…",
+    "pdfFailed": "The PDF could not be made. Check your internet connection and try again.",
+    "simulated": "Simulated Data",
+    "howOee": "OEE is measured at {{machine}}, the machine that sets the pace of the line.",
+    "thisShift": "This shift",
+    "selected": "Selected",
+    "before": "Previous",
+    "download": "Download",
+    "inHours": "Times in hours:minutes."
   }
 }

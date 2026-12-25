@@ -70,6 +70,7 @@ describe('makeReport', () => {
     const first = report('shift', 0)
     expect(first).toMatchObject({ start: monday + 7 * hour, previousAt: null })
     expect(first?.nextAt).toBe(monday + 15 * hour)
+    expect(report('shift', monday + day)?.start).toBe(monday + day + 7 * hour)
     const second = report('day', monday + day)
     expect(second?.previousAt).toBe(monday + 15 * hour)
     expect(second?.nextAt).toBe(monday + 2 * day + 7 * hour)

@@ -179,7 +179,7 @@ test('without storage the factory still runs, and says it is not saved', async (
 test('a damaged save is ignored', async ({ page }) => {
   const save = savedAfter(3600)
   await putSave(page, { ...save, run: { ...save.run, buffers: ['lots'] } })
-  await expect(page.getByRole('button', { name: 'Mulai pabrik' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Mulai pabrik Kantong plastik' })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Lanjutkan' })).toHaveCount(0)
 })
 

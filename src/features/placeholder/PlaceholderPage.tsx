@@ -3,7 +3,7 @@ import type { PageId } from '@/components/shell/pages'
 import { Notice } from '@/components/states/Notice'
 import { PageHeading } from '@/components/states/PageHeading'
 
-export type UnbuiltPage = Exclude<PageId, 'floor' | 'alarms' | 'downtime' | 'orders'>
+export type UnbuiltPage = Exclude<PageId, 'floor' | 'alarms' | 'downtime' | 'orders' | 'reports'>
 
 /** Stands in for each page until its own phase builds it. */
 export function PlaceholderPage({ page }: { page: UnbuiltPage }) {

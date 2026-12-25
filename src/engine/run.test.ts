@@ -196,7 +196,8 @@ it('breaks worn machines down more often than new ones', () => {
     return count
   }
   expect(breakdowns(5)).toBeGreaterThan(breakdowns(1e6) * 1.5)
-})
+  // Two thousand simulated hours take a few seconds, and longer on a busy computer.
+}, 20_000)
 
 it('skips a night in exactly the same way as simulating it', () => {
   const open = prepareLine({

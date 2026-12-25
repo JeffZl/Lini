@@ -56,7 +56,12 @@ const within = (shifts: readonly ShiftTotals[], start: number, end: number) =>
 function periodAt(shifts: readonly ShiftTotals[], period: ReportPeriod, at: number) {
   const shift = shifts.findLast(({ start }) => start <= at) ?? shifts[0]
   if (!shift) return undefined
-  if (period === 'shift') return { start: shift.start, end: shift.end }
+  if (period === 'shift') {
+    // Before work begins, a day leads to its own first shift instead of the last one before it.
+    const later = shifts.find(({ start }) => start > at && dayOf(start) === dayOf(at))
+    const { start, end } = at >= shift.end && later ? later : shift
+    return { start, end }
+  }
   const around = (time: number) =>
     period === 'day'
       ? { start: dayOf(time), end: dayOf(time) + day }

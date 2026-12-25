@@ -9,12 +9,14 @@ interface RibbonPreviewProps {
   machines: readonly RibbonMachine[]
   start: number
   end: number
+  /** For screen readers. */
+  label?: string
 }
 
 const rowHeight = 40
 
 /** A whole shift at a glance, without controls. */
-export function RibbonPreview({ machines, start, end }: RibbonPreviewProps) {
+export function RibbonPreview({ machines, start, end, label }: RibbonPreviewProps) {
   const { t } = useTranslation()
   const patternId = useId()
   const [ref, width] = useElementWidth()
@@ -23,7 +25,7 @@ export function RibbonPreview({ machines, start, end }: RibbonPreviewProps) {
   return (
     <div ref={ref} style={{ height }}>
       {width > 0 && (
-        <svg role="img" aria-label={t('ribbon.preview')} width={width} height={height}>
+        <svg role="img" aria-label={label ?? t('ribbon.preview')} width={width} height={height}>
           <StatePatterns id={patternId} />
           {machines.map((machine, row) => (
             <g key={machine.id}>

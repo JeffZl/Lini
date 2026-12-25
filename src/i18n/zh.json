@@ -61,8 +61,7 @@
       "plan": "计划维护和维修工作将显示在这里。"
     },
     "reports": {
-      "title": "报表",
-      "plan": "按班次、日和周的汇总将显示在这里。"
+      "title": "报表"
     },
     "more": {
       "title": "更多",
@@ -566,5 +565,100 @@
       "urgent": "紧急，优先于其他订单",
       "submit": "保存订单"
     }
+  },
+  "oee": {
+    "name": "OEE",
+    "title": "OEE：{{scope}}",
+    "open": "OEE {{scope}}，查看计算过程",
+    "about": "设备综合效率：计划时间中以全速生产合格品的比例。在{{machine}}测量，它决定整条线的速度。",
+    "availability": "时间开动率",
+    "performance": "性能开动率",
+    "quality": "合格率",
+    "how": {
+      "availability": "运行 {{running}} ÷ 计划 {{planned}}",
+      "performance": "{{total}} × 每单位 {{cycle}} 秒 ÷ 运行 {{running}}",
+      "quality": "合格 {{good}} ÷ 生产 {{total}}"
+    },
+    "lost": "损失时间：",
+    "noOutput": "还没有可计算的产量。",
+    "planned": "休息、夜间和没有订单的时间不计入计划时间。"
+  },
+  "report": {
+    "period": "报表周期",
+    "periods": {
+      "shift": "班次",
+      "day": "日",
+      "week": "周"
+    },
+    "titles": {
+      "shift": "班次报表",
+      "day": "日报表",
+      "week": "周报表"
+    },
+    "previous": {
+      "shift": "上一班",
+      "day": "前一日",
+      "week": "前一周"
+    },
+    "next": {
+      "shift": "下一班",
+      "day": "后一日",
+      "week": "后一周"
+    },
+    "newest": "转到最新",
+    "ongoing": "尚未结束，数字仍会变化。",
+    "soFar": "尚未结束",
+    "making": "正在模拟过去 8 周的数据，只需一次。",
+    "failed": {
+      "title": "无法生成过去 8 周的数据",
+      "detail": "报表只包含您自己的运行。请重新加载页面再试。"
+    },
+    "none": {
+      "title": "还没有可报告的内容",
+      "detail": "生产线开始运行后，会出现第一份报表。"
+    },
+    "lineOee": "生产线 OEE",
+    "tables": {
+      "figures": "概要",
+      "perHour": "每小时合格产量",
+      "perDay": "每日合格产量",
+      "machines": "机器"
+    },
+    "columns": {
+      "figure": "指标",
+      "day": "日期",
+      "hour": "时间",
+      "good": "合格",
+      "target": "目标",
+      "rejected": "不合格",
+      "reason": "原因",
+      "stops": "停机次数",
+      "cost": "费用（估算）"
+    },
+    "figures": {
+      "good": "合格产量（{{unit}}）",
+      "target": "目标（{{unit}}）",
+      "oee": "生产线 OEE",
+      "rejected": "不合格",
+      "stopped": "停机时间",
+      "cost": "停机费用（估算）",
+      "ordersDone": "完成订单",
+      "ordersLate": "延迟订单"
+    },
+    "minutes": "分钟",
+    "chart": "单位：{{unit}}。点按柱形可查看数值。",
+    "chartTarget": "单位：{{unit}}。粗线为目标。点按柱形可查看数值。",
+    "pointed": "{{name}}：{{good}}，OEE {{oee}}",
+    "csv": "CSV",
+    "pdf": "下载 PDF",
+    "pdfBusy": "正在生成 PDF…",
+    "pdfFailed": "无法生成 PDF。请检查网络连接后重试。",
+    "simulated": "模拟数据",
+    "howOee": "OEE 在{{machine}}测量，它决定整条线的速度。",
+    "thisShift": "本班",
+    "selected": "所选",
+    "before": "前一期",
+    "download": "下载",
+    "inHours": "时长为 小时:分钟。"
   }
 }

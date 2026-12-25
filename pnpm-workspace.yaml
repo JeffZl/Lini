@@ -1,3 +1,5 @@
-# esbuild (used by tsx for `pnpm sim`) works without its install script.
+# These work without their install scripts. tsx uses esbuild for `pnpm sim`.
 allowBuilds:
+  # core-js (used by jspdf) only prints a message.
+  core-js: false
   esbuild: false

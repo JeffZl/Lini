@@ -63,6 +63,7 @@ export function useFactoryText(template: Template) {
         ...(template.machines.find(({ id }) => id === machineId)?.faults ?? []).map(({ id }) => id),
         ...template.reasons.map(({ id }) => id),
       ],
+      machineIds: template.machines.map(({ id }) => id),
       machineName,
       rate,
       reading,

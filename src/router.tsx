@@ -8,6 +8,7 @@ import { FloorPage } from '@/features/floor/FloorPage'
 import { MorePage } from '@/features/more/MorePage'
 import { PlaceholderPage, type UnbuiltPage } from '@/features/placeholder/PlaceholderPage'
 import { OrdersPage } from '@/features/orders/OrdersPage'
+import { ReportsPage } from '@/features/reports/ReportsPage'
 import { StartPage } from '@/features/start/StartPage'
 import { App } from './App'
 
@@ -16,6 +17,7 @@ const built = {
   alarms: <AlarmsPage />,
   downtime: <DowntimePage />,
   orders: <OrdersPage />,
+  reports: <ReportsPage />,
 }
 
 const devRoutes: RouteObject[] = __SHOW_DEV_PAGES__

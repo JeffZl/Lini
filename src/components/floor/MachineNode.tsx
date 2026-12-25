@@ -19,8 +19,9 @@ interface MachineNodeProps {
 
 const nameFont = '600 14px Barlow, "Noto Sans SC Variable", system-ui, sans-serif'
 const labelFont = '12px Barlow, "Noto Sans SC Variable", system-ui, sans-serif'
-/** One character of the 12 px monospace font. */
+/** One character of the monospace font, at 12 and 14 px. */
 const monoWidth = 7.2
+const largeMonoWidth = 8.4
 const padding = 10
 const bandSize = 6
 
@@ -70,6 +71,13 @@ export function MachineNode({
     reading &&
     measureWith(labelFont)(`${reading.label} `) + reading.value.length * monoWidth + 5 <=
       readingWidth
+
+  // On a long line the unit moves below its number.
+  const space = machine.rate.indexOf(' ')
+  const splitRate = !upright && space > 0 && machine.rate.length * largeMonoWidth > readingWidth
+  const rateParts = splitRate
+    ? [machine.rate.slice(0, space), machine.rate.slice(space + 1)]
+    : [machine.rate]
 
   // In the order it is drawn, so that what people see and hear match.
   const label = t('floorMap.machine', {
@@ -152,10 +160,17 @@ export function MachineNode({
       <g textAnchor={upright ? 'end' : 'start'}>
         <text
           x={upright ? right : left}
-          y={upright ? box.y + 50 : box.y + box.height - 30}
+          y={upright ? box.y + 50 : box.y + box.height - (splitRate ? 46 : 30)}
           className={cn('font-mono text-sm', look.ink, faded && 'opacity-75')}
         >
-          {`${machine.rate} `}
+          {rateParts.map((part, index) => (
+            <tspan
+              key={index}
+              {...(index > 0 && { x: left, dy: 15, className: 'font-sans text-xs' })}
+            >
+              {`${part} `}
+            </tspan>
+          ))}
         </text>
         {reading && (
           <text

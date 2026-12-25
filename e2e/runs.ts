@@ -13,9 +13,9 @@ export const machine = (page: Page, name: string) =>
   page.getByRole('button', { name: new RegExp(`^${name}:`) })
 const isPhone = (page: Page) => (page.viewportSize()?.width ?? 0) < 768
 
-export async function start(page: Page) {
+export async function start(page: Page, factory = 'Kantong plastik') {
   await page.goto('/')
-  await page.getByRole('button', { name: 'Mulai pabrik' }).click()
+  await page.getByRole('button', { name: `Mulai pabrik ${factory}` }).click()
   await expect(clock(page)).toBeVisible()
 }
 
@@ -25,8 +25,8 @@ export async function cause(page: Page, problem: string) {
 }
 
 /** A plastic run that has been going for a while, as the app would have saved it. */
-export function savedAfter(seconds: number, jamAt?: number): SavedRun {
-  const line = findLine('plastic')
+export function savedAfter(seconds: number, jamAt?: number, factoryId = 'plastic'): SavedRun {
+  const line = findLine(factoryId)
   if (!line) throw new Error('missing factory')
   const session = newSession(line, 5, Date.UTC(2026, 0, 5) / 1000)
   if (jamAt !== undefined) {
@@ -39,7 +39,7 @@ export function savedAfter(seconds: number, jamAt?: number): SavedRun {
   const { run, monitor, actions } = session
   return {
     version: saveVersion,
-    factoryId: 'plastic',
+    factoryId,
     savedAt: 1,
     run,
     monitor,
@@ -58,9 +58,9 @@ const previewName = {
 
 export async function putSave(page: Page, save: unknown, language: 'id' | 'en' | 'zh' = 'id') {
   await page.goto('/')
-  await expect(page.getByRole('img', { name: previewName[language] })).toBeVisible()
+  await expect(page.getByRole('img', { name: previewName[language] }).first()).toBeVisible()
   await page.evaluate(
-    (value) =>
+    ({ value, key }) =>
       new Promise<void>((resolve, reject) => {
         const opening = indexedDB.open('lini')
         opening.onerror = () => {
@@ -68,14 +68,14 @@ export async function putSave(page: Page, save: unknown, language: 'id' | 'en' |
         }
         opening.onsuccess = () => {
           const change = opening.result.transaction('runs', 'readwrite')
-          change.objectStore('runs').put(value, 'plastic')
+          change.objectStore('runs').put(value, key)
           change.oncomplete = () => {
             opening.result.close()
             resolve()
           }
         }
       }),
-    save,
+    { value: save, key: (save as Partial<SavedRun> | null)?.factoryId ?? 'plastic' },
   )
   await page.reload()
 }

@@ -1,11 +1,14 @@
 import { BellIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
+import { OeeValue } from '@/features/oee/OeeValue'
 import type { FactoryText } from '@/features/run/factory'
 import { cn } from '@/lib/utils'
+import type { Template } from '@/templates'
 import type { History, Ledger, Snapshot } from '@/worker/messages'
 
 interface LineSummaryProps {
+  template: Template
   live: Snapshot
   steady: Snapshot
   history: History
@@ -14,7 +17,7 @@ interface LineSummaryProps {
 }
 
 /** The one main number, and one sentence that says what is wrong and why. */
-export function LineSummary({ live, steady, history, ledger, text }: LineSummaryProps) {
+export function LineSummary({ template, live, steady, history, ledger, text }: LineSummaryProps) {
   const { t } = useTranslation()
   const last = steady.machines.length - 1
   const { amount } = text.output(last, steady.machines[last]?.good ?? 0)
@@ -35,6 +38,16 @@ export function LineSummary({ live, steady, history, ledger, text }: LineSummary
         </span>
       </p>
       <div className="flex flex-wrap items-center gap-x-4 lg:justify-end">
+        <p className="flex items-center gap-2 text-base">
+          {t('oee.name')}
+          <OeeValue
+            oee={ledger.oee}
+            scope={t('report.thisShift')}
+            template={template}
+            text={text}
+            className={cn('font-medium', live.paused && 'text-muted-foreground')}
+          />
+        </p>
         <p role="status" className="text-base font-medium">
           <LineStatus live={live} history={history} text={text} />
         </p>
@@ -52,7 +65,11 @@ export function LineSummary({ live, steady, history, ledger, text }: LineSummary
   )
 }
 
-function LineStatus({ live, history, text }: Omit<LineSummaryProps, 'steady' | 'ledger'>) {
+function LineStatus({
+  live,
+  history,
+  text,
+}: Omit<LineSummaryProps, 'template' | 'steady' | 'ledger'>) {
   const { t } = useTranslation()
   if (live.resumesAt !== null) return t('run.status.idle')
 

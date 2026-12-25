@@ -89,6 +89,7 @@ export function StartPage() {
                 onClick={open(id, 'new')}
               >
                 {saved ? t('pages.start.startOver') : t('pages.start.start')}
+                <span className="sr-only"> {message(name)}</span>
               </Button>
             </div>
             <figure className="flex flex-col gap-2">

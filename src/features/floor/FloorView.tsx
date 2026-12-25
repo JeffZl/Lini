@@ -77,7 +77,7 @@ export function FloorView({ template, live, steady, history, ledger, text }: Run
       <RunNotices live={live} />
       <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <RunControls live={live} steady={steady} />
-        <LineSummary {...{ live, steady, history, ledger, text }} />
+        <LineSummary {...{ template, live, steady, history, ledger, text }} />
       </div>
 
       <section aria-label={t('floorMap.label')} className="bg-card rounded-md border p-3 lg:p-4">
