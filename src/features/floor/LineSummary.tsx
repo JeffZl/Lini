@@ -78,15 +78,18 @@ function LineStatus({
     return current?.chainId ? [{ machineId, ...current }] : []
   })
   const segments = history.machines.flatMap((machine) => machine.segments)
-  const change = (chainId: string | null) => {
+  const planned = (chainId: string | null) => {
     const causeId = history.chains.find(({ id }) => id === chainId)?.causeId
     const cause = segments.find(({ id }) => id === causeId)
-    return cause?.changeover ? cause : undefined
+    return cause?.changeover || cause?.service ? cause : undefined
   }
-  const problems = stopped.filter(({ chainId }) => !change(chainId))
+  const problems = stopped.filter(({ chainId }) => !planned(chainId))
   if (problems.length === 0) {
-    const planned = change(stopped[0]?.chainId ?? null)
-    if (planned) return t('ribbon.change', { product: text.productName(planned.product) })
+    const work = planned(stopped[0]?.chainId ?? null)
+    if (work?.service) {
+      return t('run.status.service', { machine: text.machineName(owner(history, work.id)) })
+    }
+    if (work) return t('ribbon.change', { product: text.productName(work.product) })
     const problem = developing(history)
     return problem
       ? t('run.status.developing', {
@@ -99,14 +102,15 @@ function LineStatus({
   const causes = new Set(
     problems.map(({ chainId }) => {
       const causeId = history.chains.find(({ id }) => id === chainId)?.causeId
-      const owner = history.machines.find(({ segments }) =>
-        segments.some(({ id }) => id === causeId),
-      )
-      return owner ? text.machineName(owner.machineId) : t('ribbon.wholeLine')
+      return causeId ? text.machineName(owner(history, causeId)) : t('ribbon.wholeLine')
     }),
   )
   return t('run.status.stopped', { count: problems.length, cause: [...causes].join(', ') })
 }
+
+/** The machine that a stop belongs to. */
+const owner = ({ machines }: History, segmentId: string) =>
+  machines.find(({ segments }) => segments.some(({ id }) => id === segmentId))?.machineId ?? ''
 
 /**
  * A problem the visitor caused that has not stopped its machine yet. Many take a while,
@@ -121,7 +125,9 @@ function developing({ actions, machines }: History) {
     ?.segments.some(({ state, start }) => state === 'down' && start >= last.time)
   const repairedSince = actions.some(
     ({ time, command }) =>
-      time >= last.time && command.type === 'repair' && command.machineId === machineId,
+      time >= last.time &&
+      (command.type === 'repair' || command.type === 'maintain') &&
+      command.machineId === machineId,
   )
   return stoppedSince || repairedSince ? undefined : { machineId, faultId }
 }

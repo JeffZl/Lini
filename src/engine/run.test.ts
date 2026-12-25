@@ -58,12 +58,14 @@ describe('advance', () => {
     })
     expect(Object.keys(seen ?? {}).sort()).toEqual(['buffers', 'machines', 'time'])
     expect(Object.keys(seen?.machines[0] ?? {}).sort()).toEqual([
+      'defects',
       'good',
       'product',
       'readings',
       'rejected',
       'speed',
       'state',
+      'work',
     ])
   })
 })

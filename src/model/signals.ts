@@ -13,6 +13,10 @@ export interface LineSignal {
   buffers: number[]
 }
 
+/** A refill is not a repair: nothing was broken. */
+export const workKinds = ['repair', 'refill', 'service'] as const
+export type WorkKind = (typeof workKinds)[number]
+
 export interface MachineSignal {
   state: MachineState
   /** Pieces per minute right now. Zero unless running. */
@@ -20,10 +24,14 @@ export interface MachineSignal {
   /** Counters since the run began, in pieces, like a real production counter. */
   good: number
   rejected: number
+  /** The rejects by what was wrong with them, in the template's order of defects. */
+  defects: number[]
   /** In the template's order of readings. */
   readings: number[]
   /** What it is set to make, or null when there is nothing to make. */
   product: string | null
+  /** What a technician has set the maintenance switch to. */
+  work: WorkKind | null
 }
 
 export interface StateChange {
@@ -34,4 +42,6 @@ export interface StateChange {
   product: string | null
   /** Going into setup for another product, not for a repair. */
   changeover: boolean
+  /** Going into setup for preventive work. */
+  service: boolean
 }

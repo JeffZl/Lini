@@ -10,8 +10,8 @@ import type { ReportTable } from './tables'
 interface ReportTableViewProps {
   table: ReportTable
   onDownload: () => void
-  onOpenDay: (day: number) => void
-  renderOee: (oee: Oee, column: number) => ReactNode
+  onOpenDay?: (day: number) => void
+  renderOee?: (oee: Oee, column: number) => ReactNode
   children?: ReactNode
   empty?: string
 }
@@ -22,7 +22,7 @@ export function ReportTableView(props: ReportTableViewProps) {
   const { t } = useTranslation()
   const { title, note, columns, rows } = table
   // The names stay in sight while a wide table scrolls.
-  const pinned = table.id === 'machines' && 'bg-card sticky left-0 min-w-24'
+  const pinned = table.wide && 'bg-card sticky left-0 min-w-24'
   return (
     <section className="bg-card flex min-w-0 flex-col gap-3 rounded-md border p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -43,7 +43,7 @@ export function ReportTableView(props: ReportTableViewProps) {
       ) : (
         // It may scroll sideways on a phone, so the keyboard must be able to reach it.
         <div role="region" aria-label={title} tabIndex={0} className="overflow-x-auto">
-          <table className={cn('w-full text-sm', table.id === 'machines' && 'min-w-2xl')}>
+          <table className={cn('w-full text-sm', table.wide && 'min-w-2xl')}>
             <TableHeader>
               <TableRow>
                 {columns.map(({ label, numeric }) => (
@@ -80,7 +80,7 @@ export function ReportTableView(props: ReportTableViewProps) {
                           <Button
                             variant="link"
                             className="px-0 font-normal underline lg:pointer-fine:px-0"
-                            onClick={() => onOpenDay(day)}
+                            onClick={() => onOpenDay?.(day)}
                           >
                             {text}
                           </Button>
@@ -91,7 +91,7 @@ export function ReportTableView(props: ReportTableViewProps) {
                         key={index}
                         className={cn('text-right font-mono last:pr-0', oee && 'py-0')}
                       >
-                        {oee ? renderOee(oee, index) : text}
+                        {oee && renderOee ? renderOee(oee, index) : text}
                       </TableCell>
                     ),
                   )}

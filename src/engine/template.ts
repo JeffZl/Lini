@@ -57,6 +57,8 @@ const fault = z.discriminatedUnion('kind', [
     reading: id,
     towards: z.enum(['low', 'high']),
     perMinute: z.number().positive(),
+    /** What is wrong with the rejects it causes. */
+    defect: id,
     /** Extra rejects by the time the limit is reached. */
     rejectsAtLimit: share,
     /** Average running hours before it starts, for a machine without wear. */
@@ -98,8 +100,15 @@ const machine = z.strictObject({
   }),
   /** Rejects while everything is well. */
   rejectShare: share,
+  /** What can be wrong with a reject, and how often compared with the others on a good day. */
+  defects: z
+    .array(z.strictObject({ id, name, weight: z.number().positive() }))
+    .min(1)
+    .max(6),
   /** Running hours until it is fully worn, which triples its chance of faults. */
   wearHours: z.number().positive(),
+  /** Preventive work, which makes it as good as new. */
+  service: z.strictObject({ everyHours: z.number().positive(), minutes }),
   /** How long it takes to prepare for another product. */
   setupMinutes: z
     .number()
@@ -189,8 +198,8 @@ export type MachineTemplate = Template['machines'][number]
 export type FaultTemplate = MachineTemplate['faults'][number]
 export type ReadingTemplate = MachineTemplate['readings'][number]
 
-/** Given to product changes by itself, so no template may use it. */
-export const productChangeReason = 'productChange'
+/** Given to planned stops by themselves, so no template may use them. */
+export const plannedReasons = ['productChange', 'maintenance'] as const
 
 type Draft = {
   materials: z.infer<typeof material>[]
@@ -218,6 +227,10 @@ function checkLine(line: Draft, context: z.RefinementCtx) {
   reportRepeats(['machines'], line.machines)
   reportRepeats(['products'], line.products)
   reportRepeats(['reasons'], line.reasons)
+  reportRepeats(
+    ['machines'],
+    line.machines.flatMap(({ defects }) => defects),
+  )
   const faultIds = new Set<string>()
   line.machines.forEach(({ faults }, index) => {
     for (const { id: faultId } of faults) {
@@ -227,7 +240,7 @@ function checkLine(line: Draft, context: z.RefinementCtx) {
     }
     for (const { id: faultId } of faults) faultIds.add(faultId)
   })
-  faultIds.add(productChangeReason)
+  for (const reason of plannedReasons) faultIds.add(reason)
   line.reasons.forEach((reason, index) => {
     if (faultIds.has(reason.id)) problem(['reasons', index], 'A fault already uses this id.')
   })
@@ -281,6 +294,9 @@ function checkLine(line: Draft, context: z.RefinementCtx) {
           [...at, 'faults', faultIndex],
           'A drift needs a reading with a safety limit on that side.',
         )
+      }
+      if (!item.defects.some((defect) => defect.id === trouble.defect)) {
+        problem([...at, 'faults', faultIndex, 'defect'], 'The machine has no such defect.')
       }
     })
   })

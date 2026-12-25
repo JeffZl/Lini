@@ -15,6 +15,8 @@ Pick a factory, break a machine, and watch the problem spread. The state ribbon 
 - **Downtime:** lost time by reason, with an estimated cost in rupiah
 - **Orders:** a queue with product changes, predicted finish times, and late warnings
 - **OEE:** tap any number to see how it was worked out
+- **Quality:** rejects by reason and machine, with the reject rate over time
+- **Maintenance:** repairs, preventive work by running hours, MTBF, and MTTR
 - **Reports:** by shift, day, and week, with eight weeks of past data, PDF, and CSV
 - **Roles:** switch between operator, technician, and manager. They show how each job uses the system and are not a login
 - Indonesian, English, and Simplified Chinese, light and dark, on phone, tablet, and desktop

@@ -12,7 +12,7 @@ import type { Template } from '@/engine/template'
  */
 export const drinks: Template = {
   id: 'drinks',
-  version: 1,
+  version: 2,
   name: 'factory.drinks.name',
 
   materials: [
@@ -34,7 +34,12 @@ export const drinks: Template = {
       speed: { amount: 235, unit: 'unit.bottlesPerMinute', pieces: 1, per: 'minute' }, // Assumption
       rejectShare: 0.004, // Assumption: chipped or dirty bottles
       setupMinutes: 2, // Assumption: water needs no change, only a check
+      defects: [
+        { id: 'dirtyBottle', name: 'factory.drinks.defect.dirtyBottle', weight: 2 },
+        { id: 'chippedBottle', name: 'factory.drinks.defect.chippedBottle', weight: 3 },
+      ],
       wearHours: 700, // Assumption
+      service: { everyHours: 240, minutes: 30 }, // Assumption: cleaning the nozzles
       readings: [
         {
           id: 'waterPressure',
@@ -57,6 +62,7 @@ export const drinks: Template = {
           reading: 'waterPressure',
           towards: 'low',
           perMinute: 0.016, // Assumption: about 50 minutes from normal to the limit
+          defect: 'dirtyBottle',
           rejectsAtLimit: 0.15, // Assumption
           everyHours: 90, // Assumption
           repairMinutes: [8, 20], // Assumption
@@ -80,7 +86,12 @@ export const drinks: Template = {
       speed: { amount: 200, unit: 'unit.bottlesPerMinute', pieces: 1, per: 'minute' },
       rejectShare: 0.006, // Assumption
       setupMinutes: 14, // Assumption: rinsing out the old flavour
+      defects: [
+        { id: 'lowFill', name: 'factory.drinks.defect.lowFill', weight: 3 },
+        { id: 'spilledDrink', name: 'factory.drinks.defect.spilledDrink', weight: 1 },
+      ],
       wearHours: 400, // Assumption
+      service: { everyHours: 140, minutes: 35 }, // Assumption: new valve seals
       readings: [
         {
           id: 'fillVolume',
@@ -115,6 +126,7 @@ export const drinks: Template = {
           reading: 'fillVolume',
           towards: 'low',
           perMinute: 0.35, // Assumption: about 50 minutes from normal to the limit
+          defect: 'lowFill',
           rejectsAtLimit: 0.3, // Assumption
           everyHours: 45, // Assumption
           repairMinutes: [10, 25], // Assumption
@@ -126,6 +138,7 @@ export const drinks: Template = {
           reading: 'drinkTemperature',
           towards: 'high',
           perMinute: 0.15, // Assumption: a little under an hour
+          defect: 'spilledDrink',
           rejectsAtLimit: 0.2, // Assumption
           everyHours: 80, // Assumption
           repairMinutes: [12, 30], // Assumption
@@ -148,7 +161,12 @@ export const drinks: Template = {
       speed: { amount: 225, unit: 'unit.bottlesPerMinute', pieces: 1, per: 'minute' }, // Assumption
       rejectShare: 0.003, // Assumption
       setupMinutes: 3, // Assumption: another cap color
+      defects: [
+        { id: 'looseCap', name: 'factory.drinks.defect.looseCap', weight: 2 },
+        { id: 'crookedCap', name: 'factory.drinks.defect.crookedCap', weight: 1 },
+      ],
       wearHours: 500, // Assumption
+      service: { everyHours: 180, minutes: 25 }, // Assumption: new clutches
       readings: [
         {
           id: 'torque',
@@ -171,6 +189,7 @@ export const drinks: Template = {
           reading: 'torque',
           towards: 'low',
           perMinute: 0.013, // Assumption
+          defect: 'looseCap',
           rejectsAtLimit: 0.25, // Assumption
           everyHours: 70, // Assumption
           repairMinutes: [6, 15], // Assumption
@@ -193,7 +212,12 @@ export const drinks: Template = {
       speed: { amount: 235, unit: 'unit.bottlesPerMinute', pieces: 1, per: 'minute' }, // Assumption
       rejectShare: 0.005, // Assumption
       setupMinutes: 5, // Assumption: another label roll
+      defects: [
+        { id: 'looseLabel', name: 'factory.drinks.defect.looseLabel', weight: 1 },
+        { id: 'crookedLabel', name: 'factory.drinks.defect.crookedLabel', weight: 3 },
+      ],
       wearHours: 400, // Assumption
+      service: { everyHours: 150, minutes: 20 }, // Assumption: a clean glue pan
       readings: [
         {
           id: 'glueTemperature',
@@ -216,6 +240,7 @@ export const drinks: Template = {
           reading: 'glueTemperature',
           towards: 'low',
           perMinute: 0.3, // Assumption
+          defect: 'looseLabel',
           rejectsAtLimit: 0.25, // Assumption
           everyHours: 70, // Assumption
           repairMinutes: [8, 18], // Assumption
@@ -238,7 +263,12 @@ export const drinks: Template = {
       speed: { amount: 600, unit: 'unit.cartonsPerHour', pieces: 1, per: 'hour' }, // Assumption
       rejectShare: 0.002, // Assumption
       setupMinutes: 3, // Assumption: another carton print
+      defects: [
+        { id: 'crushedCarton', name: 'factory.drinks.defect.crushedCarton', weight: 3 },
+        { id: 'missingBottle', name: 'factory.drinks.defect.missingBottle', weight: 1 },
+      ],
       wearHours: 600, // Assumption
+      service: { everyHours: 200, minutes: 25 }, // Assumption: oiling and new belts
       readings: [
         {
           id: 'airPressure',

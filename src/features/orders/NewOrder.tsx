@@ -1,5 +1,6 @@
-import { useState, type ReactNode } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Field } from '@/components/Field'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { NativeSelect } from '@/components/ui/native-select'
@@ -95,10 +96,3 @@ export function NewOrder({ template, live, text, onClose }: RunData & { onClose:
     </form>
   )
 }
-
-const Field = ({ label, children }: { label: string; children: ReactNode }) => (
-  <label className="flex min-w-0 flex-col gap-1">
-    <span>{label}</span>
-    {children}
-  </label>
-)

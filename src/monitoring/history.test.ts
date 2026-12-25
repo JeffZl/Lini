@@ -13,7 +13,15 @@ function watch(...steps: [number, string, MachineState][]): StopHistory {
   const change = ([at, machineId, to]: (typeof steps)[number]): StateChange => {
     const from = now[machineId] ?? 'idle'
     now[machineId] = to
-    return { time: at * minute, machineId, from, to, product: 'p', changeover: false }
+    return {
+      time: at * minute,
+      machineId,
+      from,
+      to,
+      product: 'p',
+      changeover: false,
+      service: false,
+    }
   }
   observeChanges(
     monitor,

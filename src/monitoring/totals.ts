@@ -3,6 +3,7 @@ import type { LineSignal } from '@/model/signals'
 import { listDowntime, totalByReason, type Reasons } from './downtime'
 import type { StopHistory } from './history'
 import { addTotals, noTotals, oeeOf } from './oee'
+import { failuresBetween, type MaintenanceBook } from './maintenance'
 import type { OrderBook } from './orders'
 import type { Rules } from './rules'
 
@@ -15,9 +16,16 @@ export interface TotalsBook {
   /** Finished hours of the shifts after those. */
   hours: HourTotals[]
   /** The hour going on, with the counters at its start. */
-  hour: { start: number; good: number[]; rejected: number[] }
+  hour: HourBegin
   /** The target each of those shifts ended with. */
   targets: { start: number; target: number }[]
+}
+
+interface HourBegin {
+  start: number
+  good: number[]
+  rejected: number[]
+  defects: number[][]
 }
 
 /** What the totals are worked out from. */
@@ -25,6 +33,7 @@ export interface Sources {
   history: StopHistory
   reasons: Reasons
   orderBook: OrderBook
+  maintenance: MaintenanceBook
 }
 
 const hour = 3600
@@ -38,7 +47,12 @@ export const createTotals = (rules: Rules, time: number): TotalsBook => ({
   since: time,
   shifts: [],
   hours: [],
-  hour: { start: time, good: rules.machines.map(() => 0), rejected: rules.machines.map(() => 0) },
+  hour: {
+    start: time,
+    good: rules.machines.map(() => 0),
+    rejected: rules.machines.map(() => 0),
+    defects: rules.machines.map(({ defects }) => defects.map(() => 0)),
+  },
   targets: [],
 })
 
@@ -54,12 +68,13 @@ export function observeTotals(
   const newShift = rules.shiftAt(time).start !== before
   if (time % hour !== 0 && !newShift) return
 
-  const finished = hourSoFar(book, sources.history, signal)
+  const finished = hourSoFar(book, sources, signal)
   if (hasWork(finished)) book.hours.push(finished)
   book.hour = {
     start: time,
     good: signal.machines.map(({ good }) => good),
     rejected: signal.machines.map(({ rejected }) => rejected),
+    defects: signal.machines.map(({ defects }) => [...defects]),
   }
   if (!newShift) return
   book.targets.push({ start: before, target: sources.orderBook.target })
@@ -79,10 +94,14 @@ function closeShifts(book: TotalsBook, sources: Sources, rules: Rules, time: num
 }
 
 const hasWork = ({ start, end, machines }: HourTotals) =>
-  machines.some(({ states, good }) => states.idle < end - start || good > 0)
+  machines.some(({ states, good }) => states.idle < end - start || good !== 0)
 
-function hourSoFar(book: TotalsBook, history: StopHistory, signal: LineSignal): HourTotals {
-  const { start, good, rejected } = book.hour
+function hourSoFar(
+  book: TotalsBook,
+  { history, maintenance }: Pick<Sources, 'history' | 'maintenance'>,
+  signal: LineSignal,
+): HourTotals {
+  const { start, good, rejected, defects } = book.hour
   const end = signal.time + 1
   return {
     start,
@@ -91,6 +110,9 @@ function hourSoFar(book: TotalsBook, history: StopHistory, signal: LineSignal): 
       const totals = noTotals()
       totals.good = own.good - (good[row] ?? 0)
       totals.rejected = own.rejected - (rejected[row] ?? 0)
+      totals.defects = own.defects.map((pieces, defect) => pieces - (defects[row]?.[defect] ?? 0))
+      const machineId = history.machines[row]?.machineId ?? ''
+      Object.assign(totals, failuresBetween(maintenance, machineId, start, end))
       const segments = history.machines[row]?.segments ?? []
       for (let index = segments.length - 1; index >= 0; index--) {
         const segment = segments[index]
@@ -111,7 +133,7 @@ export function listShifts(
   rules: Rules,
   signal: LineSignal,
 ): ShiftTotals[] {
-  const now = hourSoFar(book, sources.history, signal)
+  const now = hourSoFar(book, sources, signal)
   const time = signal.time + 1
   return [...book.shifts, ...openShifts(book, sources, rules, time, hasWork(now) ? [now] : [])]
 }
@@ -119,12 +141,12 @@ export function listShifts(
 /** The line's OEE since this shift began, measured at the bottleneck. */
 export function shiftOee(
   book: TotalsBook,
-  history: StopHistory,
+  sources: Pick<Sources, 'history' | 'maintenance'>,
   rules: Rules,
   signal: LineSignal,
 ): Oee {
   const { start } = rules.shiftAt(signal.time + 1)
-  const hours = [...book.hours, hourSoFar(book, history, signal)]
+  const hours = [...book.hours, hourSoFar(book, sources, signal)]
   const own = hours.filter((item) => item.start >= start)
   return oeeOf(
     addTotals(own.flatMap(({ machines }) => machines[rules.bottleneck] ?? [])),

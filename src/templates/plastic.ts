@@ -12,7 +12,7 @@ import type { Template } from '@/engine/template'
  */
 export const plastic: Template = {
   id: 'plastic',
-  version: 2,
+  version: 3,
   name: 'factory.plastic.name',
 
   materials: [
@@ -36,7 +36,12 @@ export const plastic: Template = {
       speed: { amount: 180, unit: 'unit.kilogramsPerHour', pieces: 1000, per: 'hour' },
       rejectShare: 0.01, // Assumption
       setupMinutes: 10, // Assumption: purging the old color
+      defects: [
+        { id: 'burntFilm', name: 'factory.plastic.defect.burntFilm', weight: 3 },
+        { id: 'unevenThickness', name: 'factory.plastic.defect.unevenThickness', weight: 2 },
+      ],
       wearHours: 400, // Assumption
+      service: { everyHours: 160, minutes: 40 }, // Assumption: cleaning the screw and die
       readings: [
         {
           id: 'temperature',
@@ -71,6 +76,7 @@ export const plastic: Template = {
           reading: 'temperature',
           towards: 'high',
           perMinute: 0.4, // Assumption: about 50 minutes from normal to the limit
+          defect: 'burntFilm',
           rejectsAtLimit: 0.12, // Assumption
           everyHours: 40, // Assumption
           repairMinutes: [15, 35], // Assumption
@@ -82,6 +88,7 @@ export const plastic: Template = {
           reading: 'thickness',
           towards: 'high',
           perMinute: 0.06, // Assumption: a little over an hour from normal to the limit
+          defect: 'unevenThickness',
           rejectsAtLimit: 0.25, // Assumption
           everyHours: 50, // Assumption
           repairMinutes: [10, 25], // Assumption
@@ -98,7 +105,12 @@ export const plastic: Template = {
       speed: { amount: 130, unit: 'unit.metresPerMinute', pieces: 25, per: 'minute' },
       rejectShare: 0.008, // Assumption
       setupMinutes: 12, // Assumption: another ink and plate
+      defects: [
+        { id: 'shiftedPrint', name: 'factory.plastic.defect.shiftedPrint', weight: 2 },
+        { id: 'smudgedInk', name: 'factory.plastic.defect.smudgedInk', weight: 3 },
+      ],
       wearHours: 500, // Assumption
+      service: { everyHours: 200, minutes: 30 }, // Assumption: new rollers and blades
       readings: [
         {
           id: 'tension',
@@ -121,6 +133,7 @@ export const plastic: Template = {
           reading: 'tension',
           towards: 'low',
           perMinute: 0.5, // Assumption
+          defect: 'shiftedPrint',
           rejectsAtLimit: 0.15, // Assumption
           everyHours: 60, // Assumption
           repairMinutes: [8, 20], // Assumption
@@ -144,7 +157,12 @@ export const plastic: Template = {
       speed: { amount: 430, unit: 'unit.bagsPerMinute', pieces: 1, per: 'minute' }, // Assumption
       rejectShare: 0.012, // Assumption
       setupMinutes: 4, // Assumption: checking size and seal
+      defects: [
+        { id: 'openSeal', name: 'factory.plastic.defect.openSeal', weight: 3 },
+        { id: 'crookedCut', name: 'factory.plastic.defect.crookedCut', weight: 2 },
+      ],
       wearHours: 250, // Assumption: blades wear quickly
+      service: { everyHours: 90, minutes: 25 }, // Assumption: sharp blades and a clean seal bar
       readings: [
         {
           id: 'sealTemperature',
@@ -167,6 +185,7 @@ export const plastic: Template = {
           reading: 'sealTemperature',
           towards: 'low',
           perMinute: 0.35, // Assumption
+          defect: 'openSeal',
           rejectsAtLimit: 0.3, // Assumption
           everyHours: 60, // Assumption
           repairMinutes: [8, 20], // Assumption
@@ -189,7 +208,12 @@ export const plastic: Template = {
       speed: { amount: 260, unit: 'unit.packsPerHour', pieces: 1, per: 'hour' }, // Assumption
       rejectShare: 0.003, // Assumption
       setupMinutes: 2, // Assumption: another label
+      defects: [
+        { id: 'wrongCount', name: 'factory.plastic.defect.wrongCount', weight: 1 },
+        { id: 'tornWrap', name: 'factory.plastic.defect.tornWrap', weight: 2 },
+      ],
       wearHours: 600, // Assumption
+      service: { everyHours: 220, minutes: 20 }, // Assumption: oiling and new belts
       readings: [
         {
           id: 'power',

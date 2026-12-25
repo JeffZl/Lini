@@ -1,5 +1,15 @@
 import { z } from 'zod'
-import type { Alarm, DeskAction, Downtime, Order, ReasonTotal, Symptom } from '@/model/desk'
+import type {
+  Alarm,
+  DeskAction,
+  Downtime,
+  Order,
+  ReasonTotal,
+  ServiceState,
+  Symptom,
+  Work,
+} from '@/model/desk'
+import { workKinds } from '@/model/signals'
 import { machineStates } from '@/model/state'
 
 export const id = z.string().min(1).max(80)
@@ -52,6 +62,23 @@ export const reasonTotalSchema = z.strictObject({
   cost: count,
   stops: number,
 }) satisfies z.ZodType<ReasonTotal>
+
+export const workSchema = z.strictObject({
+  id,
+  machineId: id,
+  kind: z.enum(workKinds),
+  start: time,
+  end: time.nullable(),
+  failedAt: time.nullable(),
+}) satisfies z.ZodType<Work>
+
+export const serviceStateSchema = z.strictObject({
+  machineId: id,
+  ranFor: count,
+  every: count,
+  left: z.number(),
+  urgency: z.enum(['due', 'soon', 'later']),
+}) satisfies z.ZodType<ServiceState>
 
 export const orderSchema = z.strictObject({
   id: number,

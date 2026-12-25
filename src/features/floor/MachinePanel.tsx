@@ -10,7 +10,7 @@ import { mayDo } from '@/model/roles'
 import { cn } from '@/lib/utils'
 import { useFormat } from '@/lib/useFormat'
 import { useMessage } from '@/lib/useMessage'
-import type { History, MachineSnapshot, Snapshot } from '@/worker/messages'
+import type { History, Ledger, MachineSnapshot, Snapshot } from '@/worker/messages'
 
 interface MachinePanelProps {
   machine: MachineTemplate
@@ -18,13 +18,14 @@ interface MachinePanelProps {
   live: Snapshot
   steady: Snapshot
   history: History
+  ledger: Ledger
   text: FactoryText
 }
 
 const recentStops = 5
 
 export function MachinePanel(props: MachinePanelProps) {
-  const { machine, index, live, steady, history, text } = props
+  const { machine, index, live, steady, history, ledger, text } = props
   const { t } = useTranslation()
   const format = useFormat()
   const now = live.machines[index]
@@ -33,6 +34,7 @@ export function MachinePanel(props: MachinePanelProps) {
   const current = segments.at(-1)
   if (!now || !numbers) return null
 
+  const service = ledger.services.find(({ machineId }) => machineId === machine.id)
   const good = text.output(index, numbers.good)
   const rejected = text.output(index, numbers.rejected)
   const stops = segments
@@ -74,6 +76,14 @@ export function MachinePanel(props: MachinePanelProps) {
         ))}
         <Row label={t('machine.good')} value={`${good.amount} ${good.unit}`} />
         <Row label={t('machine.rejected')} value={`${rejected.amount} ${rejected.unit}`} />
+        {service && (
+          <Row
+            label={t('machine.nextService')}
+            value={t(service.left > 0 ? 'maintenance.left' : 'maintenance.due', {
+              length: format.length(Math.abs(service.left)),
+            })}
+          />
+        )}
       </dl>
 
       <div>
@@ -158,9 +168,11 @@ function Actions(props: { machine: MachineTemplate; now: MachineSnapshot; live: 
 
   return (
     <div className="flex flex-col gap-2">
-      {now.repairedAt !== null ? (
+      {now.workDoneAt !== null ? (
         <p className="font-medium">
-          {t('machine.repairing', { time: format.time(now.repairedAt) })}
+          {t(now.work === 'service' ? 'machine.servicing' : 'machine.repairing', {
+            time: format.time(now.workDoneAt),
+          })}
         </p>
       ) : (
         <>

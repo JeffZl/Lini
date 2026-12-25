@@ -34,6 +34,8 @@ export function rulesFor(line: Line): Rules {
           warmUpMinutes: atRest <= warnLow || atRest >= warnHigh ? settleMinutes * 5 : 0,
         }),
       ),
+      defects: machine.defects.map(({ id }) => id),
+      serviceEvery: machine.service.everyHours * 3600,
       reasons: machine.faults.map(({ id }) => id),
       unitsPerPiece: at(unitsPerPiece, row),
     })),

@@ -4,6 +4,7 @@ import type { Chain, MachineHistory } from '@/model/history'
 import type { Report } from '@/model/report'
 import { speeds, type Action, type AppRefusal } from '@/model/run'
 import { roles } from '@/model/roles'
+import { workKinds } from '@/model/signals'
 import { machineStates } from '@/model/state'
 import {
   alarmSchema,
@@ -13,14 +14,18 @@ import {
   id,
   orderSchema,
   reasonTotalSchema,
+  serviceStateSchema,
   time,
+  workSchema,
 } from './deskSchemas'
 import {
   barSchema,
+  defectTotalSchema,
   figuresSchema,
   machineTotalsSchema,
   oeeSchema,
   periodSchema,
+  reliabilitySchema,
 } from './reportSchemas'
 
 /** Everything the app and the worker say to each other. Both sides check what they receive. */
@@ -29,6 +34,13 @@ const commandSchema = z.discriminatedUnion('type', [
   z.strictObject({ type: z.literal('stop'), machineId: id }),
   z.strictObject({ type: z.literal('start'), machineId: id }),
   z.strictObject({ type: z.literal('repair'), machineId: id }),
+  z.strictObject({ type: z.literal('maintain'), machineId: id }),
+  z.strictObject({
+    type: z.literal('reject'),
+    machineId: id,
+    defectId: id,
+    pieces: z.number(),
+  }),
   z.strictObject({ type: z.literal('causeFault'), machineId: id, faultId: id }),
   z.strictObject({ type: z.literal('cutPower'), seconds: z.int().min(1).max(86_400) }),
   z.strictObject({ type: z.literal('delayMaterial'), seconds: z.int().min(1).max(86_400) }),
@@ -47,6 +59,7 @@ const machineHistorySchema = z.strictObject({
       chainId: id.nullable(),
       product: id.nullable(),
       changeover: z.boolean(),
+      service: z.boolean(),
     }),
   ),
 }) satisfies z.ZodType<MachineHistory>
@@ -117,9 +130,12 @@ const machineSnapshotSchema = z.strictObject({
   /** This shift, in pieces. */
   good: count,
   rejected: count,
+  defects: z.array(count),
   readings: z.array(z.number()),
   control: z.enum(['free', 'stopped', 'broken', 'repairing']),
-  repairedAt: time.nullable(),
+  /** What is being done to it, and when that is finished. */
+  work: z.enum(workKinds).nullable(),
+  workDoneAt: time.nullable(),
   /** What it is set to make, or null when there is nothing to make. */
   product: id.nullable(),
 })
@@ -172,6 +188,10 @@ const ledgerSchema = z.strictObject({
   target: count,
   /** Of the line, this shift. Measured at the bottleneck. */
   oee: oeeSchema,
+  /** The most urgent first. */
+  services: z.array(serviceStateSchema),
+  /** Repairs and preventive work, the newest first. */
+  works: z.array(workSchema),
   /** Finished units an hour, from the last planned minutes. */
   recentSpeed: count,
 })
@@ -190,6 +210,8 @@ const reportSchema = z.strictObject({
   bars: z.array(barSchema),
   machines: z.array(machineTotalsSchema),
   reasons: z.array(reasonTotalSchema),
+  defects: z.array(defectTotalSchema),
+  reliability: z.array(reliabilitySchema),
   ribbon: z.array(machineHistorySchema).nullable(),
 }) satisfies z.ZodType<Report>
 

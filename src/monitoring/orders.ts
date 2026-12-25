@@ -95,7 +95,8 @@ function expectedUnits(batch: Batch, rules: Rules, { machines, buffers }: LineSi
   return machines.reduce((sum, { good }, row) => {
     const from = batch.from[row]
     if (from === null || from === undefined) return sum
-    const made = good - from
+    // Pieces taken out by hand may belong to the batch before.
+    const made = Math.max(0, good - from)
     const level = buffers[row]
     const waiting = level === undefined ? made : Math.min(level, made)
     return sum + waiting * (rules.machines[row]?.unitsPerPiece ?? 0)

@@ -8,6 +8,8 @@ export const testRules = (changes: Partial<Rules> = {}): Rules => ({
   machines: ['a', 'b', 'c'].map((id) => ({
     id,
     readings: [{ id: 'heat', normal: 100, warnLow: -Infinity, warnHigh: 110, warmUpMinutes: 1 }],
+    defects: [`${id}Bent`],
+    serviceEvery: 100 * hour,
     reasons: [`${id}Jam`],
     unitsPerPiece: 1,
   })),
@@ -54,6 +56,8 @@ export function testSignal(
       speed: 60,
       good: 0,
       rejected: 0,
+      defects: [own.rejected ?? 0],
+      work: null,
       readings: [100],
       product: 'red',
       ...own,

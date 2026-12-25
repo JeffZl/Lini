@@ -4,14 +4,26 @@ import { machineStates, type MachineState } from '@/model/state'
 export const noStates = () =>
   Object.fromEntries(machineStates.map((state) => [state, 0])) as Record<MachineState, number>
 
-export const noTotals = (): MachineTotals => ({ states: noStates(), good: 0, rejected: 0 })
+export const noTotals = (): MachineTotals => ({
+  states: noStates(),
+  good: 0,
+  rejected: 0,
+  defects: [],
+  failures: 0,
+  repairSeconds: 0,
+})
 
 export function addTotals(all: readonly MachineTotals[]): MachineTotals {
   const sum = noTotals()
-  for (const { states, good, rejected } of all) {
-    for (const state of machineStates) sum.states[state] += states[state]
-    sum.good += good
-    sum.rejected += rejected
+  for (const own of all) {
+    for (const state of machineStates) sum.states[state] += own.states[state]
+    sum.good += own.good
+    sum.rejected += own.rejected
+    own.defects.forEach((pieces, defect) => {
+      sum.defects[defect] = (sum.defects[defect] ?? 0) + pieces
+    })
+    sum.failures += own.failures
+    sum.repairSeconds += own.repairSeconds
   }
   return sum
 }
@@ -24,7 +36,10 @@ export function addTotals(all: readonly MachineTotals[]): MachineTotals {
  *
  * Idle time was not planned, so it does not count. Waiting, setup and faults all do.
  */
-export function oeeOf({ states, good, rejected }: MachineTotals, fullSpeed: number): Oee {
+export function oeeOf(
+  { states, good, rejected }: Pick<MachineTotals, 'states' | 'good' | 'rejected'>,
+  fullSpeed: number,
+): Oee {
   const planned = machineStates.reduce(
     (sum, state) => (state === 'idle' ? sum : sum + states[state]),
     0,
@@ -33,7 +48,8 @@ export function oeeOf({ states, good, rejected }: MachineTotals, fullSpeed: numb
   const idealSeconds = total / fullSpeed
   const availability = share(states.running, planned)
   const performance = total > 0 ? share(idealSeconds, states.running) : null
-  const quality = share(good, total)
+  // Pieces from an earlier shift may be taken out in this one.
+  const quality = share(Math.max(0, good), total)
   return {
     planned,
     states,

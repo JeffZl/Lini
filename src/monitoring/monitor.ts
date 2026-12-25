@@ -11,6 +11,7 @@ import {
   queueIsFull,
   type OrderBook,
 } from './orders'
+import { createMaintenance, observeMaintenance, type MaintenanceBook } from './maintenance'
 import type { Rules } from './rules'
 import { createTotals, observeTotals, type TotalsBook } from './totals'
 
@@ -21,11 +22,18 @@ export interface Monitor {
   reasons: Reasons
   orderBook: OrderBook
   totals: TotalsBook
+  maintenance: MaintenanceBook
   /** Counters at the start of the current shift, so its output can be told apart. */
   shift: { start: number; good: number[]; rejected: number[] }
 }
 
-export function createMonitor(rules: Rules, seed: number, time: number): Monitor {
+/** The meters show how many seconds each machine ran since it was last serviced. */
+export function createMonitor(
+  rules: Rules,
+  seed: number,
+  time: number,
+  meters: readonly number[] = rules.machines.map(() => 0),
+): Monitor {
   const orderBook = createOrderBook(rules, seed, time)
   return {
     history: createHistory(
@@ -37,6 +45,7 @@ export function createMonitor(rules: Rules, seed: number, time: number): Monitor
     reasons: {},
     orderBook,
     totals: createTotals(rules, time),
+    maintenance: createMaintenance(meters),
     shift: {
       start: rules.shiftAt(time).start,
       good: rules.machines.map(() => 0),
@@ -59,6 +68,7 @@ export function observeMinute(monitor: Monitor, rules: Rules, signal: LineSignal
       rejected: signal.machines.map(({ rejected }) => rejected),
     }
   }
+  observeMaintenance(monitor.maintenance, monitor.history, rules, signal)
   observeTotals(monitor.totals, monitor, rules, signal)
   observeAlarms(monitor.alarmBook, monitor.history, rules, signal)
   if ((signal.time + 1) % 3600 === 0) forgetReasons(monitor)

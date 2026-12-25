@@ -1,3 +1,4 @@
+import type { WorkKind } from './signals'
 import type { MachineState } from './state'
 
 /** What monitoring keeps besides the state history. All times are simulated seconds. */
@@ -43,7 +44,7 @@ export interface Downtime {
   seconds: number
   /** Null until someone chooses one. */
   reasonId: string | null
-  /** A product change, which gets its reason by itself. */
+  /** A product change or preventive work, which get their reason by themselves. */
   planned: boolean
   affected: { machineId: string; seconds: number }[]
   /** Finished units the bottleneck could not make because of it, and what they would earn. */
@@ -73,6 +74,27 @@ export interface Order {
   /** When the full quantity was ready, or the line moved on without it. */
   closedAt: number | null
   delivered: number
+}
+
+/** A repair, refill or preventive work, done or going on. */
+export interface Work {
+  id: string
+  machineId: string
+  kind: WorkKind
+  start: number
+  end: number | null
+  /** When the machine broke down. Null when nothing was broken. */
+  failedAt: number | null
+}
+
+/** How close a machine is to its next preventive work, in running seconds. */
+export interface ServiceState {
+  machineId: string
+  ranFor: number
+  every: number
+  /** Below zero when it is overdue. */
+  left: number
+  urgency: 'due' | 'soon' | 'later'
 }
 
 /** Work at the desk instead of at a machine. */

@@ -14,6 +14,8 @@ export interface Segment {
   product: string | null
   /** Being set up for that product, not repaired. */
   changeover: boolean
+  /** Preventive work. */
+  service: boolean
 }
 
 export interface MachineHistory {

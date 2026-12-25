@@ -1,4 +1,5 @@
 import type { MachineState } from '@/model/state'
+import { nameRejects } from './faults'
 import { at, type Line, type LineBuffer } from './line'
 import { next } from './random'
 import type { MachineRun, Run } from './run'
@@ -57,6 +58,7 @@ export function flow(line: Line, run: Run, index: number, rejectShare: number): 
   const made = cycles * makes
   const rejected = countRejects(own, made, rejectShare)
   own.rejected += rejected
+  if (rejected > 0) nameRejects(machine, own, rejected)
   own.good += made - rejected
   if (after) run.buffers[index] = stored + made - rejected
   own.speed = machine.cyclesPerSecond * factor * makes * 60

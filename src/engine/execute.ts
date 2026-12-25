@@ -1,7 +1,7 @@
 import type { Command, CommandResult, Refusal } from '@/model/commands'
 import { breakDown } from './faults'
 import { at, type Line } from './line'
-import { faultToRepair, startRepair } from './repair'
+import { faultToRepair, startRepair, startService } from './repair'
 import type { Run } from './run'
 
 const refuse = (reason: Refusal) => ({ ok: false, reason }) as const
@@ -54,6 +54,27 @@ function apply(line: Line, run: Run, command: Command): CommandResult {
       if (faultToRepair(own) < 0) return refuse('nothingToRepair')
       startRepair(machine, own)
       return { ok: true }
+
+    case 'maintain':
+      if (broken) return refuse('needsRepair')
+      if (own.repairLeft > 0) return refuse('repairInProgress')
+      startService(machine, own)
+      return { ok: true }
+
+    case 'reject': {
+      const { defectId, pieces } = command
+      const defect = machine.template.defects.findIndex(({ id }) => id === defectId)
+      if (defect < 0) return refuse('unknownDefect')
+      if (!Number.isInteger(pieces) || pieces < 1) return refuse('invalidPieces')
+      // Finished products have left the line, so nothing can be taken back from those.
+      const level = run.buffers[index] ?? 0
+      if (pieces > Math.min(level, own.good)) return refuse('notEnoughPieces')
+      run.buffers[index] = level - pieces
+      own.good -= pieces
+      own.rejected += pieces
+      own.defects[defect] = at(own.defects, defect) + pieces
+      return { ok: true }
+    }
 
     case 'causeFault': {
       const faultIndex = machine.faults.findIndex(({ template }) => template.id === command.faultId)

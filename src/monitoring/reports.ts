@@ -1,5 +1,6 @@
 import type { ReasonTotal } from '@/model/desk'
 import type {
+  DefectTotal,
   MachineTotals,
   Report,
   ReportBar,
@@ -7,6 +8,7 @@ import type {
   ReportPeriod,
   ShiftTotals,
 } from '@/model/report'
+import { reliabilityOf } from './maintenance'
 import { addTotals, oeeOf } from './oee'
 import type { Rules } from './rules'
 
@@ -46,6 +48,8 @@ export function makeReport(
     bars: period === 'week' ? dayBars(own, start, rules) : hourBars(own, rules),
     machines: rules.machines.map((_, row) => machineTotals(own, row)),
     reasons: mergeReasons(own),
+    defects: listDefects(own, rules),
+    reliability: rules.machines.map((_, row) => reliabilityOf(machineTotals(shifts, row))),
   }
 }
 
@@ -80,6 +84,26 @@ const sum = <Item>(items: readonly Item[], value: (item: Item) => number) =>
 const finished = (rules: Rules, pieces: number) =>
   pieces * (rules.machines.at(-1)?.unitsPerPiece ?? 0)
 
+/** Rejects of all machines, as the finished units they would have become. */
+const rejectedUnits = (rules: Rules, machines: readonly MachineTotals[]) =>
+  machines.reduce(
+    (total, { rejected }, row) => total + rejected * (rules.machines[row]?.unitsPerPiece ?? 0),
+    0,
+  )
+
+const listDefects = (shifts: readonly ShiftTotals[], rules: Rules): DefectTotal[] =>
+  rules.machines
+    .flatMap(({ id, defects, unitsPerPiece }, row) => {
+      const totals = machineTotals(shifts, row)
+      return defects.map((defectId, defect) => ({
+        machineId: id,
+        defectId,
+        units: (totals.defects[defect] ?? 0) * unitsPerPiece,
+      }))
+    })
+    .filter(({ units }) => units > 0)
+    .sort((a, b) => b.units - a.units)
+
 function figuresOf(shifts: readonly ShiftTotals[], rules: Rules): ReportFigures {
   const machines = rules.machines.map((_, row) => machineTotals(shifts, row))
   const reasons = shifts.flatMap((shift) => shift.reasons)
@@ -87,10 +111,7 @@ function figuresOf(shifts: readonly ShiftTotals[], rules: Rules): ReportFigures 
     oee: oeeOf(machineTotals(shifts, rules.bottleneck), rules.fullSpeed),
     good: finished(rules, machines.at(-1)?.good ?? 0),
     target: sum(shifts, ({ target }) => target),
-    rejected: machines.reduce(
-      (total, { rejected }, row) => total + rejected * (rules.machines[row]?.unitsPerPiece ?? 0),
-      0,
-    ),
+    rejected: rejectedUnits(rules, machines),
     stopped: sum(reasons, ({ seconds }) => seconds),
     cost: sum(reasons, ({ cost }) => cost),
     ordersDone: sum(shifts, ({ ordersDone }) => ordersDone),
@@ -107,6 +128,7 @@ const hourBars = (shifts: readonly ShiftTotals[], rules: Rules): ReportBar[] =>
         start,
         end,
         good: finished(rules, machines.at(-1)?.good ?? 0),
+        rejected: rejectedUnits(rules, machines),
         target: null,
         oee: slowest ? oeeOf(slowest, rules.fullSpeed).value : null,
       }
@@ -116,8 +138,8 @@ function dayBars(shifts: readonly ShiftTotals[], start: number, rules: Rules): R
   return Array.from({ length: 7 }, (_, index) => start + index * day).flatMap((from) => {
     const own = within(shifts, from, from + day)
     if (own.length === 0) return []
-    const { good, target, oee } = figuresOf(own, rules)
-    return [{ start: from, end: from + day, good, target, oee: oee.value }]
+    const { good, rejected, target, oee } = figuresOf(own, rules)
+    return [{ start: from, end: from + day, good, rejected, target, oee: oee.value }]
   })
 }
 

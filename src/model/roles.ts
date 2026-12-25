@@ -6,7 +6,10 @@ export type Role = (typeof roles)[number]
 const permissions = {
   /** Start and stop machines. */
   operate: ['operator', 'technician'],
+  /** Repairs and preventive work. */
   repair: ['technician'],
+  /** Take bad products out by hand and say what is wrong with them. */
+  inspect: ['operator', 'technician'],
   /** Say why a machine stopped. */
   explain: ['operator', 'technician'],
   acknowledge: ['operator', 'technician', 'manager'],

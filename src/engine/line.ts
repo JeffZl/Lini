@@ -22,6 +22,9 @@ export interface LineMachine {
   driftsByReading: { faultIndex: number; direction: 1 | -1 }[][]
   wearSeconds: number
   setupSeconds: number
+  service: { every: number; lasts: number }
+  /** Of the rejects on a good day, the part that has each defect. */
+  defectShares: number[]
 }
 
 export type LineFault =
@@ -36,6 +39,7 @@ export type LineFault =
       distance: number
       perSecond: number
       averageSeconds: number
+      defectIndex: number
     }
   | {
       kind: 'sudden'
@@ -79,8 +83,9 @@ export function prepareLine(input: unknown): Line {
 }
 
 function prepareMachine(template: MachineTemplate): LineMachine {
-  const { speed, takes, makes } = template
-  const faults = template.faults.map((fault) => prepareFault(fault, template.readings))
+  const { speed, takes, makes, service, defects } = template
+  const faults = template.faults.map((fault) => prepareFault(fault, template))
+  const weights = defects.reduce((sum, { weight }) => sum + weight, 0)
   const piecesPerSecond = (speed.amount * speed.pieces) / (speed.per === 'hour' ? 3600 : 60)
   return {
     template,
@@ -98,10 +103,12 @@ function prepareMachine(template: MachineTemplate): LineMachine {
     ),
     wearSeconds: template.wearHours * 3600,
     setupSeconds: Math.round(template.setupMinutes * 60),
+    service: { every: service.everyHours * 3600, lasts: Math.round(service.minutes * 60) },
+    defectShares: defects.map(({ weight }) => weight / weights),
   }
 }
 
-function prepareFault(fault: FaultTemplate, readings: ReadingTemplate[]): LineFault {
+function prepareFault(fault: FaultTemplate, { readings, defects }: MachineTemplate): LineFault {
   if (fault.kind === 'supply') return { kind: 'supply', template: fault, lasts: fault.lasts }
   const averageSeconds = fault.everyHours * 3600
   if (fault.kind === 'sudden') return { kind: 'sudden', template: fault, averageSeconds }
@@ -119,6 +126,7 @@ function prepareFault(fault: FaultTemplate, readings: ReadingTemplate[]): LineFa
     distance: Math.abs(limit - reading.normal),
     perSecond: fault.perMinute / 60,
     averageSeconds,
+    defectIndex: defects.findIndex(({ id }) => id === fault.defect),
   }
 }
 

@@ -5,9 +5,11 @@ import type { MachineTotals, Oee, Report, ReportFigures } from '@/model/report'
 
 /** One table, for the screen, the PDF and the CSV file alike. */
 export interface ReportTable {
-  id: 'figures' | 'output' | 'machines' | 'reasons'
+  id: string
   title: string
   note?: string
+  /** Scrolls sideways on a phone, with the names staying in sight. */
+  wide?: boolean
   columns: { label: string; /** With its unit, for CSV. */ file: string; numeric: boolean }[]
   rows: Row[]
 }
@@ -30,10 +32,9 @@ export interface Cell {
 
 const lostStates = ['starved', 'blocked', 'down', 'setup'] as const
 
-export function useReportTables(report: Report, text: FactoryText): ReportTable[] {
-  const { t } = useTranslation()
+/** Values as people read them, and as a spreadsheet wants them. */
+export function useCells() {
   const format = useFormat()
-
   const word = (value: string): Cell => ({ text: value, raw: value })
   const units = (value: number): Cell => ({ text: format.number(value), raw: Math.round(value) })
   const share = (value: number | null): Cell => ({
@@ -54,6 +55,14 @@ export function useReportTables(report: Report, text: FactoryText): ReportTable[
     file: unit ? `${label} (${unit})` : label,
     numeric: true,
   })
+  return { word, units, share, length, money, first, column }
+}
+
+export function useReportTables(report: Report, text: FactoryText): ReportTable[] {
+  const { t } = useTranslation()
+  const format = useFormat()
+
+  const { word, units, share, length, money, first, column } = useCells()
   const minutes = t('report.minutes')
 
   const { figures, before, period } = report
@@ -115,6 +124,7 @@ export function useReportTables(report: Report, text: FactoryText): ReportTable[
       id: 'machines',
       title: t('report.tables.machines'),
       note: t('report.inHours'),
+      wide: true,
       columns: [
         first(t('ribbon.columns.machine')),
         column(t('state.name.running'), minutes),

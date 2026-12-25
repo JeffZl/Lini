@@ -12,7 +12,7 @@ import { newSession, step, type Session } from './session'
  */
 
 /** Raise this when the way it is made changes, so older ones are made again. */
-export const pastVersion = 1
+export const pastVersion = 2
 
 export interface PastPart {
   start: number

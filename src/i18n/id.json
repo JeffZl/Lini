@@ -53,12 +53,10 @@
       "title": "Pesanan"
     },
     "quality": {
-      "title": "Kualitas",
-      "plan": "Produk yang ditolak, menurut mesin dan alasannya, akan tampil di sini."
+      "title": "Kualitas"
     },
     "maintenance": {
-      "title": "Perawatan",
-      "plan": "Jadwal perawatan dan pekerjaan perbaikan akan tampil di sini."
+      "title": "Perawatan"
     },
     "reports": {
       "title": "Laporan"
@@ -67,7 +65,6 @@
       "title": "Lainnya",
       "start": "Pilih pabrik"
     },
-    "notReady": "Halaman ini belum dibuat",
     "notFound": {
       "title": "Halaman tidak ditemukan",
       "detail": "Alamat ini tidak ada di Lini. Periksa tautannya atau mulai dari halaman awal.",
@@ -127,7 +124,8 @@
     "recent": "2 jam terakhir",
     "wholeShift": "Seluruh sif",
     "window": "Rentang waktu",
-    "change": "Ganti produk ke {{product}}"
+    "change": "Ganti produk ke {{product}}",
+    "service": "Perawatan"
   },
   "dev": {
     "title": "Contoh tampilan",
@@ -231,6 +229,16 @@
         "plain": "Kantong polos putih",
         "striped": "Kantong loreng",
         "logo": "Kantong logo toko"
+      },
+      "defect": {
+        "burntFilm": "Film gosong",
+        "unevenThickness": "Tebal tidak rata",
+        "shiftedPrint": "Cetakan bergeser",
+        "smudgedInk": "Tinta belepotan",
+        "openSeal": "Segel terbuka",
+        "crookedCut": "Potongan miring",
+        "wrongCount": "Jumlah tidak pas",
+        "tornWrap": "Bungkus sobek"
       }
     },
     "drinks": {
@@ -276,6 +284,18 @@
         "tea": "Teh melati",
         "orange": "Minuman jeruk",
         "water": "Air mineral"
+      },
+      "defect": {
+        "dirtyBottle": "Botol kotor",
+        "chippedBottle": "Bibir botol cacat",
+        "lowFill": "Isi kurang",
+        "spilledDrink": "Isi tumpah",
+        "looseCap": "Tutup longgar",
+        "crookedCap": "Tutup miring",
+        "looseLabel": "Label lepas",
+        "crookedLabel": "Label miring",
+        "crushedCarton": "Karton penyok",
+        "missingBottle": "Botol kurang"
       }
     },
     "food": {
@@ -338,7 +358,8 @@
       "healthy": "Semua mesin berjalan",
       "idle": "Lini tidak dijadwalkan berjalan",
       "stopped": "Mesin berhenti: {{count}}. Penyebab: {{cause}}",
-      "developing": "Simulasi: masalah mulai berkembang di {{machine}} ({{fault}})"
+      "developing": "Simulasi: masalah mulai berkembang di {{machine}} ({{fault}})",
+      "service": "Perawatan di {{machine}}"
     },
     "none": {
       "title": "Belum ada pabrik yang berjalan",
@@ -371,7 +392,9 @@
     "start": "Jalankan mesin",
     "stop": "Hentikan mesin",
     "inspect": "Periksa dan perbaiki",
-    "repairing": "Sedang diperbaiki, selesai sekitar {{time}}"
+    "repairing": "Sedang diperbaiki, selesai sekitar {{time}}",
+    "servicing": "Sedang dirawat, selesai sekitar {{time}}",
+    "nextService": "Perawatan berikutnya"
   },
   "simulator": {
     "title": "Panel simulator",
@@ -403,7 +426,9 @@
     "addOrder": "Pesanan baru: {{product}}, {{amount}}",
     "moveOrder": "Urutan pesanan {{id}} diubah",
     "cancelOrder": "Pesanan {{id}} dibatalkan",
-    "setTarget": "Target sif diubah menjadi {{amount}}"
+    "setTarget": "Target sif diubah menjadi {{amount}}",
+    "maintain": "Perawatan {{machine}} dimulai",
+    "reject": "{{machine}}: {{amount}} ditolak, {{defect}}"
   },
   "refusal": {
     "unknownMachine": "Mesin ini tidak dikenal.",
@@ -413,7 +438,7 @@
     "notStopped": "Mesin ini tidak sedang dihentikan.",
     "needsRepair": "Mesin ini harus diperbaiki dulu.",
     "nothingToRepair": "Sudah diperiksa: tidak ada yang perlu diperbaiki.",
-    "repairInProgress": "Mesin ini sedang diperbaiki.",
+    "repairInProgress": "Mesin ini sedang dikerjakan.",
     "alreadyFaulty": "Mesin ini sudah bermasalah.",
     "powerAlreadyOut": "Listrik sudah padam.",
     "materialAlreadyDelayed": "Bahan sudah terlambat.",
@@ -432,7 +457,10 @@
     "invalidDueTime": "Batas waktu harus setelah waktu simulasi sekarang.",
     "queueFull": "Antrean sudah penuh.",
     "orderNotWaiting": "Pesanan ini sudah mulai dibuat.",
-    "cannotMove": "Pesanan ini tidak bisa dipindah lagi."
+    "cannotMove": "Pesanan ini tidak bisa dipindah lagi.",
+    "unknownDefect": "Cacat ini tidak dikenal.",
+    "invalidPieces": "Isi jumlah yang lebih dari nol.",
+    "notEnoughPieces": "Penyangga setelah mesin ini tidak berisi sebanyak itu."
   },
   "reason": {
     "powerCut": "Listrik padam",
@@ -440,7 +468,8 @@
     "operatorAway": "Operator tidak ada",
     "cleaning": "Pembersihan",
     "other": "Lainnya",
-    "productChange": "Ganti produk"
+    "productChange": "Ganti produk",
+    "maintenance": "Perawatan"
   },
   "role": {
     "label": "Peran:",
@@ -456,10 +485,11 @@
     },
     "only": {
       "operate": "Hanya {{roles}} yang bisa menjalankan atau menghentikan mesin.",
-      "repair": "Hanya {{roles}} yang bisa memperbaiki mesin.",
+      "repair": "Hanya {{roles}} yang bisa memperbaiki dan merawat mesin.",
       "explain": "Hanya {{roles}} yang bisa memilih alasan.",
       "acknowledge": "Hanya {{roles}} yang bisa menandai alarm.",
-      "plan": "Hanya {{roles}} yang bisa mengubah pesanan dan target."
+      "plan": "Hanya {{roles}} yang bisa mengubah pesanan dan target.",
+      "inspect": "Hanya {{roles}} yang bisa mencatat produk ditolak."
     },
     "switch": "Ganti peran di bagian atas layar."
   },
@@ -660,5 +690,53 @@
     "before": "Sebelumnya",
     "download": "Unduh",
     "inHours": "Lama dalam jam:menit."
+  },
+  "quality": {
+    "record": {
+      "open": "Catat produk ditolak",
+      "machine": "Mesin",
+      "defect": "Yang salah",
+      "amount": "Jumlah ({{unit}})",
+      "available": "Di penyangga setelah mesin ini: {{amount}}.",
+      "submit": "Simpan catatan",
+      "about": "Produk ini diambil dari penyangga, jadi mesin berikutnya tidak menerimanya."
+    },
+    "share": "ditolak",
+    "compared": "{{good}} bagus dan {{rejected}} ditolak.",
+    "beforeShare": "Sebelumnya {{share}}.",
+    "good": "Bagus",
+    "rate": "Tingkat ditolak",
+    "ratePerHour": "Tingkat ditolak per jam",
+    "ratePerDay": "Tingkat ditolak per hari",
+    "chart": "Bagian yang ditolak. Sentuh batang untuk melihat angkanya.",
+    "pointed": "{{name}}: {{share}}, {{rejected}} ditolak",
+    "defects": "Penyebab ditolak",
+    "machines": "Ditolak per mesin",
+    "none": "Belum ada produk ditolak dalam periode ini.",
+    "cumulative": "{{share}} kumulatif",
+    "how": "Barang ditolak dari semua mesin dihitung sebagai {{unit}} yang seharusnya jadi."
+  },
+  "maintenance": {
+    "todo": "Perbaikan",
+    "todoNone": "Tidak ada mesin yang perlu diperbaiki.",
+    "since": "sejak {{time}}",
+    "services": "Perawatan",
+    "about": "Mesin yang aus lebih sering rusak, sampai tiga kali lipat. Perawatan membuatnya seperti baru lagi, sedangkan perbaikan hanya membetulkan bagian yang rusak.",
+    "due": "Terlambat {{length}}",
+    "left": "{{length}} jalan lagi",
+    "ran": "{{ran}} dari {{every}} jam jalan",
+    "takes": "Mesin berhenti {{length}}.",
+    "start": "Lakukan perawatan",
+    "startAt": "Lakukan perawatan {{machine}}",
+    "reliability": "Keandalan mesin",
+    "window": "8 minggu terakhir dan pabrik Anda sendiri.",
+    "failures": "Kerusakan",
+    "explain": "MTBF: rata-rata lama mesin berjalan di antara dua kerusakan. MTTR: rata-rata waktu dari rusak sampai selesai diperbaiki.",
+    "log": "Pekerjaan selesai",
+    "kind": {
+      "repair": "Perbaikan",
+      "service": "Perawatan",
+      "refill": "Isi ulang"
+    }
   }
 }

@@ -1,4 +1,5 @@
 import type { Alarm, AlarmLevel, Symptom } from '@/model/desk'
+import type { Segment } from '@/model/history'
 import type { LineSignal, MachineSignal } from '@/model/signals'
 import type { StopHistory } from './history'
 import type { MachineRules, Rules } from './rules'
@@ -110,14 +111,16 @@ function rejectSymptoms(own: MachineSignal, watch: Watch, rules: Rules): Symptom
   return share > rejectShare ? [{ kind: 'rejects', share }] : []
 }
 
+const isPlanned = ({ changeover, service }: Segment) => changeover || service
+
 /** The stop a machine caused itself. Waiting for another machine is not its own problem. */
 function ownStop({ machines, chains }: StopHistory, row: number, time: number, rules: Rules) {
   const segments = machines[row]?.segments ?? []
   const current = segments.at(-1)
-  if (!current?.chainId || current.changeover) return undefined
+  if (!current?.chainId || isPlanned(current)) return undefined
   const causeId = chains.find(({ id }) => id === current.chainId)?.causeId
   const cause = segments.find(({ id }) => id === causeId)
-  if (!cause || cause.changeover || time - cause.start < rules.alarms.stoppedMinutes * 60) {
+  if (!cause || isPlanned(cause) || time - cause.start < rules.alarms.stoppedMinutes * 60) {
     return undefined
   }
   return { state: current.state, chainId: current.chainId }

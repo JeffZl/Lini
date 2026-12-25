@@ -68,14 +68,52 @@ export function breakDown(own: MachineRun, faultIndex: number) {
   if (own.brokenBy < 0) own.brokenBy = faultIndex
 }
 
-/** Rejects climb slowly at first and steeply near the limit. */
-export function rejectShareNow(machine: LineMachine, own: MachineRun): number {
+/** Extra rejects from a drift. They climb slowly at first and steeply near the limit. */
+function extraRejects(machine: LineMachine, own: MachineRun, index: number): number {
+  const fault = at(machine.faults, index)
+  if (fault.kind !== 'drift' || !at(own.faults, index).active) return 0
+  const nearness = Math.min(1, at(own.faults, index).drift / fault.distance)
+  return fault.template.rejectsAtLimit * nearness * nearness
+}
+
+export function rejectShareNow(machine: LineMachine, own: MachineRun, most = 1): number {
   let share = machine.template.rejectShare
   for (let index = 0; index < machine.faults.length; index++) {
-    const fault = at(machine.faults, index)
-    if (fault.kind !== 'drift' || !at(own.faults, index).active) continue
-    const nearness = Math.min(1, at(own.faults, index).drift / fault.distance)
-    share += fault.template.rejectsAtLimit * nearness * nearness
+    share += extraRejects(machine, own, index)
   }
-  return Math.min(1, share)
+  return Math.min(most, share)
+}
+
+/**
+ * Says what is wrong with new rejects, so that over time each defect gets its fair part.
+ * Continuous machines come here almost every second, so it is written for speed.
+ */
+export function nameRejects(machine: LineMachine, own: MachineRun, rejected: number) {
+  const { defectShares, faults, template } = machine
+  const { defects, defectDebt } = own
+  const all = rejectShareNow(machine, own, Infinity)
+  let left = rejected
+  for (let defect = 0; defect < defectShares.length; defect++) {
+    let share = at(defectShares, defect) * template.rejectShare
+    for (let index = 0; index < faults.length; index++) {
+      const fault = at(faults, index)
+      if (fault.kind === 'drift' && fault.defectIndex === defect) {
+        share += extraRejects(machine, own, index)
+      }
+    }
+    const debt = at(defectDebt, defect) + (rejected * share) / all
+    const whole = Math.min(left, Math.max(0, Math.floor(debt)))
+    defects[defect] = at(defects, defect) + whole
+    defectDebt[defect] = debt - whole
+    left -= whole
+  }
+  // Whatever rounding leaves over goes to the defects that are owed the most.
+  for (; left > 0; left--) {
+    let most = 0
+    for (let defect = 1; defect < defectDebt.length; defect++) {
+      if (at(defectDebt, defect) > at(defectDebt, most)) most = defect
+    }
+    defects[most] = at(defects, most) + 1
+    defectDebt[most] = at(defectDebt, most) - 1
+  }
 }

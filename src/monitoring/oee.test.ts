@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import type { MachineTotals } from '@/model/report'
-import { addTotals, noStates, oeeOf } from './oee'
+import { addTotals, noStates, noTotals, oeeOf } from './oee'
 
 const totals = (
   states: Partial<MachineTotals['states']>,
   good: number,
   rejected: number,
-): MachineTotals => ({ states: { ...noStates(), ...states }, good, rejected })
+): MachineTotals => ({ ...noTotals(), states: { ...noStates(), ...states }, good, rejected })
 
 describe('oeeOf', () => {
   it('matches a shift worked out by hand', () => {

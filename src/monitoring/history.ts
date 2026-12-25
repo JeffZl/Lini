@@ -30,6 +30,7 @@ export const createHistory = (
         chainId: null,
         product,
         changeover: false,
+        service: false,
       },
     ],
   })),
@@ -54,7 +55,7 @@ const isStop = (state: MachineState) => state !== 'running' && state !== 'idle'
 
 function observeSecond(history: StopHistory, time: number, changes: StateChange[]) {
   const opened: { row: number; segment: Segment; earlier: Segment | undefined }[] = []
-  for (const { machineId, to, product, changeover } of changes) {
+  for (const { machineId, to, product, changeover, service } of changes) {
     const row = history.machines.findIndex((machine) => machine.machineId === machineId)
     const segments = history.machines[row]?.segments
     if (!segments) continue
@@ -62,7 +63,7 @@ function observeSecond(history: StopHistory, time: number, changes: StateChange[
     // A break in between does not make it a new problem.
     const earlier = last?.state === 'idle' ? segments.at(-2) : undefined
     // Neither does repairing what broke.
-    const repairs = last?.state === 'down' && to === 'setup' && !changeover
+    const repairs = last?.state === 'down' && to === 'setup' && !changeover && !service
     if (last) last.end = time
     if (last && last.start === time) segments.pop()
     const segment: Segment = {
@@ -73,6 +74,7 @@ function observeSecond(history: StopHistory, time: number, changes: StateChange[
       chainId: repairs ? last.chainId : null,
       product,
       changeover,
+      service,
     }
     segments.push(segment)
     if (isStop(to)) opened.push({ row, segment, earlier })

@@ -48,6 +48,10 @@ export interface MachineRules {
     /** How long after a start the reading may still be on its way to normal. */
     warmUpMinutes: number
   }[]
+  /** What can be wrong with its rejects. */
+  defects: string[]
+  /** Running seconds between preventive work. */
+  serviceEvery: number
   /** Reasons that only fit this machine. */
   reasons: string[]
   /** Finished units that one good piece from this machine is expected to become. */

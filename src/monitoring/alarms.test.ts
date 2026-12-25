@@ -26,7 +26,9 @@ function play(
         const from = now[machineId] ?? 'idle'
         now[machineId] = to
         const time = (minute - 1) * 60
-        return from === to ? [] : [{ time, machineId, from, to, product: 'red', changeover: false }]
+        return from === to
+          ? []
+          : [{ time, machineId, from, to, product: 'red', changeover: false, service: false }]
       }),
     )
     observeAlarms(book, history, rules, testSignal(minute, machines))

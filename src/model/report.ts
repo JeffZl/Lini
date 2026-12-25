@@ -7,9 +7,31 @@ import type { MachineState } from './state'
 export interface MachineTotals {
   /** Seconds in each state. */
   states: Record<MachineState, number>
-  /** Pieces. */
+  /** Pieces. Taking bad ones out by hand can make this negative for an hour. */
   good: number
   rejected: number
+  /** The rejects by what was wrong with them, in the template's order of defects. */
+  defects: number[]
+  /** Failures repaired in this time, and the seconds from each failure to its repair. */
+  failures: number
+  repairSeconds: number
+}
+
+/** Null when it never failed, because then there is no average to give. */
+export interface Reliability {
+  running: number
+  failures: number
+  /** Seconds of running between failures. */
+  mtbf: number | null
+  /** Seconds from a failure until it is repaired. */
+  mttr: number | null
+}
+
+export interface DefectTotal {
+  machineId: string
+  defectId: string
+  /** As the finished units they would have become. */
+  units: number
 }
 
 export interface HourTotals {
@@ -72,6 +94,8 @@ export interface ReportBar {
   start: number
   end: number
   good: number
+  /** Rejects of all machines, as the finished units they would have become. */
+  rejected: number
   /** Null for an hour, which has no target of its own. */
   target: number | null
   oee: number | null
@@ -96,6 +120,10 @@ export interface Report {
   machines: MachineTotals[]
   /** The largest first. */
   reasons: ReasonTotal[]
+  /** The largest first, without those that did not occur. */
+  defects: DefectTotal[]
+  /** Of each machine, over all the past that is known. */
+  reliability: Reliability[]
   /** For a shift of the visitor's own run, as long as its states are kept. */
   ribbon: MachineHistory[] | null
 }

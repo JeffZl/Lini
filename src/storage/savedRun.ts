@@ -2,15 +2,16 @@ import { z } from 'zod'
 import type { Line } from '@/engine/line'
 import type { Run } from '@/engine/run'
 import { speeds, type Action, type Speed } from '@/model/run'
+import { workKinds } from '@/model/signals'
 import { machineStates } from '@/model/state'
 import type { Role } from '@/model/roles'
 import type { Monitor } from '@/monitoring/monitor'
-import { alarmSchema, orderSchema } from '@/worker/deskSchemas'
+import { alarmSchema, orderSchema, workSchema } from '@/worker/deskSchemas'
 import { historySchemas, roleSchema } from '@/worker/messages'
 import { hourTotalsSchema, shiftTotalsSchema } from '@/worker/reportSchemas'
 
 /** Raise this when the shape below changes. Older saves then start fresh. */
-export const saveVersion = 3
+export const saveVersion = 4
 
 const whole = z.int()
 const positive = z.number().min(0)
@@ -36,6 +37,8 @@ const runSchema = z.strictObject({
       rejected: whole.min(0),
       scrapped: whole.min(0),
       rejectDebt: positive,
+      defects: z.array(whole.min(0)),
+      defectDebt: z.array(z.number()),
       wear: positive,
       runningFor: whole.min(0),
       values: z.array(z.number()),
@@ -52,6 +55,7 @@ const runSchema = z.strictObject({
       stoppedByOperator: z.boolean(),
       crewWait: whole.min(0),
       repairLeft: whole.min(0),
+      work: z.enum(workKinds).nullable(),
       product,
       coming: z.array(z.strictObject({ product, after: whole.min(0) })),
       setupLeft: whole.min(0),
@@ -103,9 +107,11 @@ const monitorSchema = z.strictObject({
       start: z.number(),
       good: z.array(z.number()),
       rejected: z.array(z.number()),
+      defects: z.array(z.array(z.number())),
     }),
     targets: z.array(z.strictObject({ start: z.number(), target: positive })),
   }),
+  maintenance: z.strictObject({ ranFor: z.array(positive), works: z.array(workSchema) }),
   shift: z.strictObject({
     start: z.number(),
     good: z.array(z.number()),
@@ -148,7 +154,7 @@ export function readSavedRun(value: unknown, line: Line): SavedRun | undefined {
   const { run, monitor } = parsed.data
   const { id, version } = line.template
   const count = line.machines.length
-  const { history, alarmBook, orderBook, totals } = monitor
+  const { history, alarmBook, orderBook, totals, maintenance } = monitor
   const products = new Set<string | null>([null, ...line.template.products.map((item) => item.id)])
   const fits =
     run.templateId === id &&
@@ -162,6 +168,8 @@ export function readSavedRun(value: unknown, line: Line): SavedRun | undefined {
         own.faults.length === machine?.faults.length &&
         own.values.length === machine.readings.length &&
         own.readings.length === machine.readings.length &&
+        own.defects.length === machine.defectShares.length &&
+        own.defectDebt.length === machine.defectShares.length &&
         own.brokenBy < machine.faults.length &&
         products.has(own.product) &&
         own.coming.every((next) => products.has(next.product))
@@ -178,6 +186,8 @@ export function readSavedRun(value: unknown, line: Line): SavedRun | undefined {
     orderBook.orders.every((order) => products.has(order.productId)) &&
     totals.hour.good.length === count &&
     totals.hour.rejected.length === count &&
+    totals.hour.defects.length === count &&
+    maintenance.ranFor.length === count &&
     [...totals.hours, ...totals.shifts.flatMap(({ hours }) => hours)].every(
       ({ machines }) => machines.length === count,
     ) &&

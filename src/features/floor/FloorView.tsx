@@ -48,6 +48,7 @@ export function FloorView({ template, live, steady, history, ledger, text }: Run
       live={live}
       steady={steady}
       history={history}
+      ledger={ledger}
       text={text}
     />
   )

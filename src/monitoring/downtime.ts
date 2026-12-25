@@ -7,7 +7,8 @@ import type { Rules } from './rules'
 /** Reasons chosen by people, by chain. */
 export type Reasons = Record<string, string>
 
-export const productChange = 'productChange'
+const plannedReason = ({ changeover, service }: Segment) =>
+  changeover ? 'productChange' : service ? 'maintenance' : undefined
 
 const shortest = 60
 
@@ -46,7 +47,7 @@ export function listDowntime(
       const seconds = perRow[row] ?? 0
       if (!first || !last || seconds < shortest) return []
 
-      const planned = first.changeover
+      const planned = plannedReason(first)
       const atBottleneck = stops.filter((stop) => stop.row === rules.bottleneck)
       return [
         {
@@ -56,8 +57,8 @@ export function listDowntime(
           start: first.start,
           end: last.end,
           seconds,
-          reasonId: planned ? productChange : (reasons[id] ?? null),
-          planned,
+          reasonId: planned ?? reasons[id] ?? null,
+          planned: planned !== undefined,
           affected: machines.flatMap(({ machineId }, other) =>
             other !== row && (perRow[other] ?? 0) > 0
               ? [{ machineId, seconds: perRow[other] ?? 0 }]

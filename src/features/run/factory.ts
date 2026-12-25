@@ -37,6 +37,7 @@ export function useFactoryText(template: Template) {
     /** Fault names double as reasons. Ids are unique within a factory. */
     const reasonKeys = new Map([
       ['productChange', 'reason.productChange'],
+      ['maintenance', 'reason.maintenance'],
       ...template.reasons.map(({ id, name }) => [id, name] as const),
       ...template.machines.flatMap(({ faults }) =>
         faults.map(({ id, name }) => [id, name] as const),
@@ -63,6 +64,12 @@ export function useFactoryText(template: Template) {
         ...(template.machines.find(({ id }) => id === machineId)?.faults ?? []).map(({ id }) => id),
         ...template.reasons.map(({ id }) => id),
       ],
+      defectName: (machineId: string, defectId: string) =>
+        message(
+          template.machines
+            .find(({ id }) => id === machineId)
+            ?.defects.find(({ id }) => id === defectId)?.name ?? '',
+        ),
       machineIds: template.machines.map(({ id }) => id),
       machineName,
       rate,
@@ -82,6 +89,15 @@ export function useFactoryText(template: Template) {
           amount: format.number(material ? pieces / material.pieces : 0),
           unit: material ? message(material.unit) : '',
         }
+      },
+
+      /** Pieces that a machine made, such as "3 rolls". */
+      pieces: (machineId: string, pieces: number) => {
+        const index = template.machines.findIndex(({ id }) => id === machineId)
+        const material = template.materials[index + 1]
+        const amount = pieces / (material?.pieces ?? 1)
+        const digits = Number.isInteger(amount) ? 0 : 1
+        return `${format.number(amount, digits)} ${message(material?.unit ?? '')}`
       },
 
       /** States follow the live news, numbers the steady news. */
@@ -133,7 +149,9 @@ export function useFactoryText(template: Template) {
               ? t('ribbon.wholeLine')
               : cause.changeover
                 ? t('ribbon.change', { product: productName(cause.product) })
-                : t(`state.name.${cause.state}`)
+                : cause.service
+                  ? t('ribbon.service')
+                  : t(`state.name.${cause.state}`)
             return { id, causeId, reason }
           })
           .reverse(),

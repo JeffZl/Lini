@@ -10,6 +10,7 @@ import type { Action, Control, Speed } from '@/model/run'
 import { listDowntime, totalByReason } from '@/monitoring/downtime'
 import { historySince } from '@/monitoring/history'
 import { createMonitor, observe, observeMinute, work, type Monitor } from '@/monitoring/monitor'
+import { listServices } from '@/monitoring/maintenance'
 import { forecast, recentSpeed } from '@/monitoring/orders'
 import { makeReport } from '@/monitoring/reports'
 import type { Rules } from '@/monitoring/rules'
@@ -57,12 +58,19 @@ export function newSession(
 ): Session {
   const startTime = today + Math.min(...line.template.shifts.map(({ start }) => start)) * 60
   const rules = rulesFor(line)
-  const monitor = createMonitor(rules, seed, startTime)
+  const run = createRun(line, { seed, startTime, crew, used: true, product: null })
+  const monitor = createMonitor(
+    rules,
+    seed,
+    startTime,
+    run.machines.map(({ wear }) => wear),
+  )
   const product = monitor.orderBook.batches[0]?.productId ?? null
+  for (const own of run.machines) own.product = product
   return {
     line,
     rules,
-    run: createRun(line, { seed, startTime, crew, product }),
+    run,
     monitor,
     actions: [],
     speed: firstSpeed,
@@ -118,6 +126,8 @@ const commandNeeds: Partial<Record<Command['type'], Permission>> = {
   start: 'operate',
   stop: 'operate',
   repair: 'repair',
+  maintain: 'repair',
+  reject: 'inspect',
 }
 
 export function act(session: Session, command: Command): Result {
@@ -186,10 +196,11 @@ export function takeSnapshot(
       const own = at(run.machines, index)
       return {
         ...signal,
-        good: signal.good - at(monitor.shift.good, index),
+        // Pieces from an earlier shift may be taken out in this one.
+        good: Math.max(0, signal.good - at(monitor.shift.good, index)),
         rejected: signal.rejected - at(monitor.shift.rejected, index),
         control: controlOf(own),
-        repairedAt: later(own.repairLeft),
+        workDoneAt: later(own.repairLeft),
       }
     }),
     buffers: run.buffers,
@@ -237,7 +248,9 @@ export function takeLedger({ run, rules, monitor }: Session): Ledger {
       return { ...order, readyAt, late: order.state !== 'cancelled' && doneAt > order.dueAt }
     }),
     target: orderBook.target,
-    oee: shiftOee(monitor.totals, history, rules, createSignal(run)),
+    oee: shiftOee(monitor.totals, monitor, rules, createSignal(run)),
+    services: listServices(monitor.maintenance, rules),
+    works: [...monitor.maintenance.works].reverse(),
     recentSpeed: recentSpeed(orderBook, rules) * 3600,
   }
 }

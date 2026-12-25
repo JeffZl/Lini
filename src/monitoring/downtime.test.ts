@@ -19,6 +19,7 @@ function record(...steps: Step[]) {
       to,
       product: product ?? 'red',
       changeover: product !== undefined,
+      service: false,
     })),
   )
   return history

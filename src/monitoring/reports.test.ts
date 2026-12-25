@@ -22,6 +22,9 @@ const shift = (start: number, changes: Partial<ShiftTotals> = {}): ShiftTotals =
         states: { ...noStates(), running: 1800, down: 1800 },
         good: row === 2 ? 90 : 900,
         rejected: row === 2 ? 10 : 0,
+        defects: [row === 2 ? 10 : 0],
+        failures: row === 1 ? 1 : 0,
+        repairSeconds: row === 1 ? 600 : 0,
       })),
     },
   ],
@@ -58,7 +61,15 @@ describe('makeReport', () => {
     // Measured at the first machine: 50% x 50% x 100%.
     expect(week?.figures.oee.value).toBeCloseTo(0.25, 10)
     expect(week?.bars).toHaveLength(7)
-    expect(week?.bars[0]).toMatchObject({ good: 180, target: 200 })
+    expect(week?.bars[0]).toMatchObject({ good: 180, rejected: 20, target: 200 })
+    expect(week?.defects).toEqual([{ machineId: 'c', defectId: 'cBent', units: 140 }])
+    // Over everything that is known: 18 shifts with half an hour of running each.
+    expect(week?.reliability[1]).toEqual({
+      running: 9 * hour,
+      failures: 18,
+      mtbf: hour / 2,
+      mttr: 600,
+    })
     expect(week?.reasons).toEqual([
       { reasonId: 'aJam', planned: false, seconds: 8400, cost: 700, stops: 14 },
     ])

@@ -53,12 +53,10 @@
       "title": "订单"
     },
     "quality": {
-      "title": "质量",
-      "plan": "按机器和原因统计的不合格品将显示在这里。"
+      "title": "质量"
     },
     "maintenance": {
-      "title": "维护",
-      "plan": "计划维护和维修工作将显示在这里。"
+      "title": "维护"
     },
     "reports": {
       "title": "报表"
@@ -67,7 +65,6 @@
       "title": "更多",
       "start": "选择工厂"
     },
-    "notReady": "此页面尚未完成",
     "notFound": {
       "title": "找不到页面",
       "detail": "Lini 中没有这个地址。请检查链接，或从首页开始。",
@@ -127,7 +124,8 @@
     "recent": "最近 2 小时",
     "wholeShift": "整个班次",
     "window": "时间范围",
-    "change": "更换为{{product}}"
+    "change": "更换为{{product}}",
+    "service": "预防性维护"
   },
   "dev": {
     "title": "界面示例",
@@ -231,6 +229,16 @@
         "plain": "白色素面袋",
         "striped": "条纹袋",
         "logo": "商店标志袋"
+      },
+      "defect": {
+        "burntFilm": "薄膜烧焦",
+        "unevenThickness": "厚度不均",
+        "shiftedPrint": "印刷偏移",
+        "smudgedInk": "油墨模糊",
+        "openSeal": "封口开裂",
+        "crookedCut": "切口歪斜",
+        "wrongCount": "数量不符",
+        "tornWrap": "包装破损"
       }
     },
     "drinks": {
@@ -276,6 +284,18 @@
         "tea": "茉莉花茶",
         "orange": "橙味饮料",
         "water": "矿泉水"
+      },
+      "defect": {
+        "dirtyBottle": "瓶子不洁",
+        "chippedBottle": "瓶口破损",
+        "lowFill": "灌装不足",
+        "spilledDrink": "饮料溢出",
+        "looseCap": "瓶盖松动",
+        "crookedCap": "瓶盖歪斜",
+        "looseLabel": "标签脱落",
+        "crookedLabel": "标签歪斜",
+        "crushedCarton": "纸箱压坏",
+        "missingBottle": "缺少瓶子"
       }
     },
     "food": {
@@ -338,7 +358,8 @@
       "healthy": "所有机器运行正常",
       "idle": "生产线未排产",
       "stopped": "停机机器：{{count}}。起因：{{cause}}",
-      "developing": "模拟：{{machine}}的问题正在发展（{{fault}}）"
+      "developing": "模拟：{{machine}}的问题正在发展（{{fault}}）",
+      "service": "{{machine}}正在维护"
     },
     "none": {
       "title": "没有正在运行的工厂",
@@ -371,7 +392,9 @@
     "start": "启动机器",
     "stop": "停止机器",
     "inspect": "检查并维修",
-    "repairing": "正在维修，约 {{time}} 完成"
+    "repairing": "正在维修，约 {{time}} 完成",
+    "servicing": "正在维护，预计{{time}}完成",
+    "nextService": "下次维护"
   },
   "simulator": {
     "title": "模拟器面板",
@@ -403,7 +426,9 @@
     "addOrder": "新订单：{{product}}，{{amount}}",
     "moveOrder": "订单 {{id}} 的顺序已更改",
     "cancelOrder": "订单 {{id}} 已取消",
-    "setTarget": "本班目标改为 {{amount}}"
+    "setTarget": "本班目标改为 {{amount}}",
+    "maintain": "{{machine}}开始维护",
+    "reject": "{{machine}}：{{amount}}不合格，{{defect}}"
   },
   "refusal": {
     "unknownMachine": "未知的机器。",
@@ -413,7 +438,7 @@
     "notStopped": "这台机器没有被人停止。",
     "needsRepair": "这台机器需要先维修。",
     "nothingToRepair": "已检查：无需维修。",
-    "repairInProgress": "这台机器正在维修。",
+    "repairInProgress": "这台机器正在维修或维护中。",
     "alreadyFaulty": "这台机器已经有问题。",
     "powerAlreadyOut": "已经停电。",
     "materialAlreadyDelayed": "原料已经延迟。",
@@ -432,7 +457,10 @@
     "invalidDueTime": "截止时间必须晚于当前模拟时间。",
     "queueFull": "队列已满。",
     "orderNotWaiting": "此订单已开始生产。",
-    "cannotMove": "此订单无法再移动。"
+    "cannotMove": "此订单无法再移动。",
+    "unknownDefect": "未知的缺陷。",
+    "invalidPieces": "请输入大于零的数量。",
+    "notEnoughPieces": "该机器后面的缓冲区没有这么多。"
   },
   "reason": {
     "powerCut": "停电",
@@ -440,7 +468,8 @@
     "operatorAway": "操作员不在",
     "cleaning": "清洁",
     "other": "其他",
-    "productChange": "更换产品"
+    "productChange": "更换产品",
+    "maintenance": "预防性维护"
   },
   "role": {
     "label": "角色：",
@@ -456,10 +485,11 @@
     },
     "only": {
       "operate": "只有{{roles}}可以启动或停止机器。",
-      "repair": "只有{{roles}}可以维修机器。",
+      "repair": "只有{{roles}}可以维修和维护机器。",
       "explain": "只有{{roles}}可以选择原因。",
       "acknowledge": "只有{{roles}}可以确认报警。",
-      "plan": "只有{{roles}}可以更改订单和目标。"
+      "plan": "只有{{roles}}可以更改订单和目标。",
+      "inspect": "只有{{roles}}可以登记不合格品。"
     },
     "switch": "可在屏幕顶部切换角色。"
   },
@@ -660,5 +690,53 @@
     "before": "前一期",
     "download": "下载",
     "inHours": "时长为 小时:分钟。"
+  },
+  "quality": {
+    "record": {
+      "open": "登记不合格品",
+      "machine": "机器",
+      "defect": "问题",
+      "amount": "数量（{{unit}}）",
+      "available": "该机器后面的缓冲区现有：{{amount}}。",
+      "submit": "保存记录",
+      "about": "这些产品会从缓冲区取出，下一台机器不会收到。"
+    },
+    "share": "不合格率",
+    "compared": "合格{{good}}，不合格{{rejected}}。",
+    "beforeShare": "上一期为{{share}}。",
+    "good": "合格",
+    "rate": "不合格率",
+    "ratePerHour": "每小时不合格率",
+    "ratePerDay": "每日不合格率",
+    "chart": "不合格的比例。点按柱形可查看数值。",
+    "pointed": "{{name}}：{{share}}，不合格{{rejected}}",
+    "defects": "不合格原因",
+    "machines": "各机器不合格品",
+    "none": "本期没有不合格品。",
+    "cumulative": "累计{{share}}",
+    "how": "所有机器的不合格品都折算为本应制成的成品（{{unit}}）。"
+  },
+  "maintenance": {
+    "todo": "维修",
+    "todoNone": "没有需要维修的机器。",
+    "since": "自{{time}}起",
+    "services": "预防性维护",
+    "about": "磨损的机器更容易出故障，最多可达三倍。维护能让机器恢复如新，而维修只修好损坏的部分。",
+    "due": "已逾期{{length}}",
+    "left": "还可运行{{length}}",
+    "ran": "已运行{{ran}}/{{every}}小时",
+    "takes": "机器将停机{{length}}。",
+    "start": "进行维护",
+    "startAt": "进行维护 {{machine}}",
+    "reliability": "机器可靠性",
+    "window": "过去8周以及您自己的运行。",
+    "failures": "故障次数",
+    "explain": "MTBF：两次故障之间的平均运行时间。MTTR：从故障到修复的平均时间。",
+    "log": "已完成的工作",
+    "kind": {
+      "repair": "维修",
+      "service": "维护",
+      "refill": "补料"
+    }
   }
 }

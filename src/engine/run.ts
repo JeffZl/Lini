@@ -1,11 +1,11 @@
 import type { MachineState } from '@/model/state'
-import type { LineSignal, StateChange } from '@/model/signals'
+import type { LineSignal, StateChange, WorkKind } from '@/model/signals'
 import { tickFaults, newFaults, rejectShareNow, type FaultRun } from './faults'
 import { changeProduct, tickChangeover, type Coming } from './changeover'
 import { flow } from './flow'
 import { at, isPlanned, type Line, type LineMachine } from './line'
 import { createStream, next, type Stream } from './random'
-import { tickRepair, type Crew } from './repair'
+import { crewWillService, tickRepair, type Crew } from './repair'
 
 /**
  * Everything about a running line, as plain data that can be saved and loaded.
@@ -42,6 +42,9 @@ export interface MachineRun {
   scrapped: number
   /** Rejects build up here until there is a whole piece to throw away. */
   rejectDebt: number
+  /** The rejects by what was wrong with them, and what each defect is still owed. */
+  defects: number[]
+  defectDebt: number[]
   /** Running seconds since it was last as good as new. */
   wear: number
   /** Seconds since it last started. */
@@ -56,7 +59,8 @@ export interface MachineRun {
   stoppedByOperator: boolean
   /** Seconds until the automatic crew arrives. */
   crewWait: number
-  /** Seconds of repair work left. */
+  /** What a technician is doing to it, and the seconds left. */
+  work: WorkKind | null
   repairLeft: number
   /** What it makes, or null when there is nothing to make. */
   product: string | null
@@ -73,10 +77,13 @@ export interface RunOptions {
   crew: Crew
   /** The first one of the template if left out. */
   product?: string | null
+  /** Machines that have worked before, instead of new ones. */
+  used?: boolean
 }
 
 export function createRun(line: Line, options: RunOptions): Run {
-  const { seed, startTime, crew, product = at(line.template.products, 0).id } = options
+  const { seed, startTime, crew, used, product = at(line.template.products, 0).id } = options
+  const count = line.machines.length
   const { id, version } = line.template
   return {
     templateId: id,
@@ -86,7 +93,13 @@ export function createRun(line: Line, options: RunOptions): Run {
     crew,
     powerOut: 0,
     materialDelayed: 0,
-    machines: line.machines.map((machine) => createMachine(machine, seed, product)),
+    machines: line.machines.map((machine, index) => ({
+      ...createMachine(machine, seed, product),
+      // Spread out evenly, so one is nearly due and the others follow one by one.
+      wear: used
+        ? Math.round((machine.service.every * (((index + seed) % count) + 0.95)) / count)
+        : 0,
+    })),
     buffers: line.buffers.map(({ normal }) => normal),
   }
 }
@@ -109,6 +122,8 @@ function createMachine(machine: LineMachine, seed: number, product: string | nul
     rejected: 0,
     scrapped: 0,
     rejectDebt: 0,
+    defects: machine.defectShares.map(() => 0),
+    defectDebt: machine.defectShares.map(() => 0),
     wear: 0,
     runningFor: 0,
     values: machine.readings.map(({ normal }) => normal),
@@ -118,6 +133,7 @@ function createMachine(machine: LineMachine, seed: number, product: string | nul
     stoppedByOperator: false,
     crewWait: 0,
     repairLeft: 0,
+    work: null,
     product,
     coming: [],
     setupLeft: 0,
@@ -191,7 +207,7 @@ function tick(line: Line, run: Run, changes: StateChange[], breakdowns: Breakdow
     let changeover = false
     const madeBefore = own.good + own.rejected
 
-    tickRepair(line, run.crew, machine, own)
+    tickRepair(line, run.crew, planned, machine, own)
     own.speed = 0
     const stopped = own.brokenBy >= 0 || own.stoppedByOperator
     if (!planned) own.state = 'idle'
@@ -224,6 +240,7 @@ function tick(line: Line, run: Run, changes: StateChange[], breakdowns: Breakdow
         to: own.state,
         product: own.product,
         changeover,
+        service: own.state === 'setup' && own.work === 'service',
       })
     }
   }
@@ -244,7 +261,8 @@ const isResting = (line: Line, { crew, powerOut, materialDelayed, machines }: Ru
     (own, index) =>
       own.state === 'idle' &&
       own.repairLeft === 0 &&
-      (own.brokenBy < 0 || crew === 'manual') &&
+      (crew === 'manual' ||
+        (own.brokenBy < 0 && !crewWillService(at(line.machines, index), own))) &&
       own.values.every((value, reading) => value === restingValue(line, own, index, reading)),
   )
 
@@ -283,13 +301,15 @@ function tickReadings(machine: LineMachine, own: MachineRun) {
 export function createSignal(run: Run): LineSignal {
   return {
     time: run.time - 1,
-    machines: run.machines.map(({ state, speed, good, rejected, readings, product }) => ({
-      state,
-      speed,
-      good,
-      rejected,
-      product,
-      readings: [...readings],
+    machines: run.machines.map((own) => ({
+      state: own.state,
+      speed: own.speed,
+      good: own.good,
+      rejected: own.rejected,
+      defects: [...own.defects],
+      product: own.product,
+      work: own.work,
+      readings: [...own.readings],
     })),
     buffers: [...run.buffers],
   }
@@ -304,6 +324,10 @@ function updateSignal(signal: LineSignal, run: Run) {
     target.good = own.good
     target.rejected = own.rejected
     target.product = own.product
+    target.work = own.work
+    own.defects.forEach((pieces, defect) => {
+      target.defects[defect] = pieces
+    })
     own.readings.forEach((value, reading) => {
       target.readings[reading] = value
     })

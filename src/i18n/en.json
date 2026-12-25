@@ -53,12 +53,10 @@
       "title": "Orders"
     },
     "quality": {
-      "title": "Quality",
-      "plan": "Rejected products, by machine and reason, will appear here."
+      "title": "Quality"
     },
     "maintenance": {
-      "title": "Maintenance",
-      "plan": "Planned maintenance and repair work will appear here."
+      "title": "Maintenance"
     },
     "reports": {
       "title": "Reports"
@@ -67,7 +65,6 @@
       "title": "More",
       "start": "Choose a factory"
     },
-    "notReady": "This page is not built yet",
     "notFound": {
       "title": "Page not found",
       "detail": "This address does not exist in Lini. Check the link or begin at the start page.",
@@ -127,7 +124,8 @@
     "recent": "Last 2 hours",
     "wholeShift": "Whole shift",
     "window": "Time range",
-    "change": "Product change to {{product}}"
+    "change": "Product change to {{product}}",
+    "service": "Preventive maintenance"
   },
   "dev": {
     "title": "Look and feel",
@@ -231,6 +229,16 @@
         "plain": "Plain white bags",
         "striped": "Striped bags",
         "logo": "Shop logo bags"
+      },
+      "defect": {
+        "burntFilm": "Burnt film",
+        "unevenThickness": "Uneven thickness",
+        "shiftedPrint": "Shifted print",
+        "smudgedInk": "Smudged ink",
+        "openSeal": "Open seal",
+        "crookedCut": "Crooked cut",
+        "wrongCount": "Wrong count",
+        "tornWrap": "Torn wrap"
       }
     },
     "drinks": {
@@ -276,6 +284,18 @@
         "tea": "Jasmine tea",
         "orange": "Orange drink",
         "water": "Mineral water"
+      },
+      "defect": {
+        "dirtyBottle": "Dirty bottle",
+        "chippedBottle": "Damaged bottle neck",
+        "lowFill": "Low fill",
+        "spilledDrink": "Spilled drink",
+        "looseCap": "Loose cap",
+        "crookedCap": "Crooked cap",
+        "looseLabel": "Loose label",
+        "crookedLabel": "Crooked label",
+        "crushedCarton": "Crushed carton",
+        "missingBottle": "Missing bottle"
       }
     },
     "food": {
@@ -338,7 +358,8 @@
       "healthy": "All machines are running",
       "idle": "The line is not planned to run",
       "stopped": "Machines stopped: {{count}}. Cause: {{cause}}",
-      "developing": "Simulation: a problem is developing at {{machine}} ({{fault}})"
+      "developing": "Simulation: a problem is developing at {{machine}} ({{fault}})",
+      "service": "Maintenance at {{machine}}"
     },
     "none": {
       "title": "No factory is running",
@@ -371,7 +392,9 @@
     "start": "Start machine",
     "stop": "Stop machine",
     "inspect": "Inspect and repair",
-    "repairing": "Being repaired, done around {{time}}"
+    "repairing": "Being repaired, done around {{time}}",
+    "servicing": "Under maintenance, done around {{time}}",
+    "nextService": "Next maintenance"
   },
   "simulator": {
     "title": "Simulator panel",
@@ -403,7 +426,9 @@
     "addOrder": "New order: {{product}}, {{amount}}",
     "moveOrder": "Order {{id}} was moved in the queue",
     "cancelOrder": "Order {{id}} was cancelled",
-    "setTarget": "Shift target changed to {{amount}}"
+    "setTarget": "Shift target changed to {{amount}}",
+    "maintain": "Maintenance of {{machine}} began",
+    "reject": "{{machine}}: {{amount}} rejected, {{defect}}"
   },
   "refusal": {
     "unknownMachine": "This machine is not known.",
@@ -413,7 +438,7 @@
     "notStopped": "Nobody has stopped this machine.",
     "needsRepair": "This machine has to be repaired first.",
     "nothingToRepair": "Inspected: there is nothing to repair.",
-    "repairInProgress": "This machine is being repaired.",
+    "repairInProgress": "Someone is working on this machine.",
     "alreadyFaulty": "This machine already has a problem.",
     "powerAlreadyOut": "The power is already out.",
     "materialAlreadyDelayed": "The material is already late.",
@@ -432,7 +457,10 @@
     "invalidDueTime": "The due time must be later than the simulated time now.",
     "queueFull": "The queue is full.",
     "orderNotWaiting": "This order is already in production.",
-    "cannotMove": "This order cannot move any further."
+    "cannotMove": "This order cannot move any further.",
+    "unknownDefect": "This defect is not known.",
+    "invalidPieces": "Enter an amount above zero.",
+    "notEnoughPieces": "The buffer after this machine does not hold that much."
   },
   "reason": {
     "powerCut": "Power cut",
@@ -440,7 +468,8 @@
     "operatorAway": "Operator away",
     "cleaning": "Cleaning",
     "other": "Other",
-    "productChange": "Product change"
+    "productChange": "Product change",
+    "maintenance": "Preventive maintenance"
   },
   "role": {
     "label": "Role:",
@@ -456,10 +485,11 @@
     },
     "only": {
       "operate": "Only {{roles}} can start and stop machines.",
-      "repair": "Only {{roles}} can repair machines.",
+      "repair": "Only {{roles}} can repair and maintain machines.",
       "explain": "Only {{roles}} can choose reasons.",
       "acknowledge": "Only {{roles}} can acknowledge alarms.",
-      "plan": "Only {{roles}} can change orders and targets."
+      "plan": "Only {{roles}} can change orders and targets.",
+      "inspect": "Only {{roles}} can record rejects."
     },
     "switch": "Switch roles at the top of the screen."
   },
@@ -660,5 +690,53 @@
     "before": "Previous",
     "download": "Download",
     "inHours": "Times in hours:minutes."
+  },
+  "quality": {
+    "record": {
+      "open": "Record rejects",
+      "machine": "Machine",
+      "defect": "What is wrong",
+      "amount": "Amount ({{unit}})",
+      "available": "In the buffer after this machine: {{amount}}.",
+      "submit": "Save record",
+      "about": "These leave the buffer, so the next machine never gets them."
+    },
+    "share": "rejected",
+    "compared": "{{good}} good and {{rejected}} rejected.",
+    "beforeShare": "Previously {{share}}.",
+    "good": "Good",
+    "rate": "Reject rate",
+    "ratePerHour": "Reject rate per hour",
+    "ratePerDay": "Reject rate per day",
+    "chart": "The share that was rejected. Touch a bar to see its number.",
+    "pointed": "{{name}}: {{share}}, {{rejected}} rejected",
+    "defects": "Reject reasons",
+    "machines": "Rejects by machine",
+    "none": "Nothing was rejected in this period.",
+    "cumulative": "{{share}} cumulative",
+    "how": "Rejects of all machines are counted as the {{unit}} they would have become."
+  },
+  "maintenance": {
+    "todo": "Repairs",
+    "todoNone": "No machine needs a repair.",
+    "since": "since {{time}}",
+    "services": "Preventive maintenance",
+    "about": "A worn machine breaks down more often, up to three times as much. Maintenance makes it as good as new, while a repair only fixes the broken part.",
+    "due": "Overdue by {{length}}",
+    "left": "{{length}} of running left",
+    "ran": "{{ran}} of {{every}} running hours",
+    "takes": "Stops the machine for {{length}}.",
+    "start": "Do maintenance",
+    "startAt": "Do maintenance {{machine}}",
+    "reliability": "Machine reliability",
+    "window": "The last 8 weeks and your own run.",
+    "failures": "Failures",
+    "explain": "MTBF: the average running time between two failures. MTTR: the average time from a failure until it is repaired.",
+    "log": "Finished work",
+    "kind": {
+      "repair": "Repair",
+      "service": "Maintenance",
+      "refill": "Refill"
+    }
   }
 }

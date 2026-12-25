@@ -43,7 +43,14 @@ export function EventList({ history, ledger, text }: EventListProps) {
       case 'stop':
       case 'start':
       case 'repair':
+      case 'maintain':
         return t(`event.${command.type}`, { machine: text.machineName(command.machineId) })
+      case 'reject':
+        return t('event.reject', {
+          machine: text.machineName(command.machineId),
+          amount: text.pieces(command.machineId, command.pieces),
+          defect: text.defectName(command.machineId, command.defectId),
+        })
       case 'acknowledge':
         return t('event.acknowledge', {
           machine: owner(ledger.alarms.find(({ id }) => id === command.alarmId)),
@@ -76,14 +83,16 @@ export function EventList({ history, ledger, text }: EventListProps) {
     ...history.machines.flatMap(({ machineId, segments }) =>
       segments
         .filter(({ chainId }) => chainId)
-        .map(({ id, start, state, changeover, product }) => ({
+        .map(({ id, start, state, changeover, service, product }) => ({
           key: id,
           time: start,
           words: t('event.state', {
             machine: text.machineName(machineId),
             state: changeover
               ? t('ribbon.change', { product: text.productName(product) })
-              : t(`state.name.${state}`),
+              : service
+                ? t('ribbon.service')
+                : t(`state.name.${state}`),
           }),
           state,
         })),
