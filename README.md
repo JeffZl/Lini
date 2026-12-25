@@ -5,6 +5,8 @@ Every machine is simulated in your browser: there is no real hardware, server, o
 
 This is a portfolio demo and is still being built. So far one factory runs: plastic bags.
 Break a machine on the floor page and watch the stop spread to the machines around it.
+One breakdown gives one alarm, with the machines it stopped listed under it.
+You can also look up lost time and its estimated cost, plan orders, and switch between operator, technician, and manager.
 The run is saved in your browser, so you can close the tab and continue later.
 
 ## Run it

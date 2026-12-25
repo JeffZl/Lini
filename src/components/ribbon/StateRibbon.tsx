@@ -1,8 +1,8 @@
 import { useId, useState, type MouseEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { StatePatterns } from '@/components/floor/StatePatterns'
+import { Choice } from '@/components/Choice'
 import { Button } from '@/components/ui/button'
-import { cn } from '@/lib/utils'
 import { useElementWidth } from '@/lib/useElementWidth'
 import { useFormat } from '@/lib/useFormat'
 import { measureWith, useFontLoads, wrapText } from '@/lib/wrapText'
@@ -10,6 +10,7 @@ import { ChainList } from './ChainList'
 import {
   between,
   timeTicks,
+  mainStops,
   nearestStop,
   recentWindow,
   stopsInChain,
@@ -55,39 +56,24 @@ export function StateRibbon(props: StateRibbonProps) {
     selectedChainId !== undefined &&
     stopsInChain(between(known, recent.start), selectedChainId).length === 0
   const window = wholeShift || outside ? shift : recent
-  const choices = [
-    { label: t('ribbon.recent'), whole: false },
-    { label: t('ribbon.wholeShift'), whole: true },
-  ]
 
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-3">
         <div className="flex flex-wrap items-center gap-2">
           {!asTable && (
-            <div role="group" aria-label={t('ribbon.window')} className="flex">
-              {choices.map(({ label, whole }) => {
-                const active = (window === shift) === whole
-                return (
-                  <Button
-                    key={label}
-                    variant="outline"
-                    aria-pressed={active}
-                    className={cn(
-                      whole ? 'rounded-l-none border-l-0' : 'rounded-r-none',
-                      active &&
-                        'bg-foreground text-background hover:bg-foreground/90 hover:text-background',
-                    )}
-                    onClick={() => {
-                      setWholeShift(whole)
-                      if (!whole && outside) props.onSelectChain(undefined)
-                    }}
-                  >
-                    {label}
-                  </Button>
-                )
-              })}
-            </div>
+            <Choice
+              label={t('ribbon.window')}
+              value={window === shift ? 'shift' : 'recent'}
+              options={[
+                { value: 'recent', label: t('ribbon.recent') },
+                { value: 'shift', label: t('ribbon.wholeShift') },
+              ]}
+              onChange={(choice) => {
+                setWholeShift(choice === 'shift')
+                if (choice === 'recent' && outside) props.onSelectChain(undefined)
+              }}
+            />
           )}
           <Button variant="outline" onClick={() => setAsTable(!asTable)}>
             {asTable ? t('ribbon.showRibbon') : t('ribbon.showTable')}
@@ -135,7 +121,7 @@ function RibbonChart({
   const barTop = (row: number) => row * rowHeight + (stacked ? 21 : (rowHeight - barHeight) / 2)
 
   const chain = chains.find(({ id }) => id === selectedChainId)
-  const chainStops = chain ? stopsInChain(machines, chain.id) : []
+  const chainStops = chain ? mainStops(machines, chain.id) : []
   const measureName = measureWith(nameFont)
 
   const onClick = (event: MouseEvent<SVGSVGElement>) => {

@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright'
 import { expect, type Page } from '@playwright/test'
 
 export const languages = ['id', 'en', 'zh'] as const
@@ -59,4 +60,30 @@ export async function expectNoSidewaysScroll(page: Page) {
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
   )
   expect(overflow).toBe(0)
+}
+
+/** Accessibility, and big enough targets on touch screens, of a page as it is now. */
+export async function inspect(page: Page, hasTouch: boolean) {
+  await settle(page)
+  await expectNoSidewaysScroll(page)
+  const { violations } = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'best-practice'])
+    .analyze()
+  expect
+    .soft(
+      violations.map(
+        ({ id, nodes }) => `${id}: ${nodes.map(({ html }) => html.slice(0, 200)).join('\n  ')}`,
+      ),
+    )
+    .toEqual([])
+  if (!hasTouch) return
+  const small = await page
+    .locator('a:visible, button:visible, select:visible, [role=button]:visible')
+    .evaluateAll((elements) =>
+      elements
+        .map((element) => ({ box: element.getBoundingClientRect(), html: element.outerHTML }))
+        .filter(({ box }) => box.width < 44 || box.height < 44)
+        .map(({ box, html }) => `${box.width}x${box.height} ${html.slice(0, 120)}`),
+    )
+  expect.soft(small).toEqual([])
 }

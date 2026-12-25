@@ -6,7 +6,8 @@
   },
   "common": {
     "close": "Close",
-    "loading": "Loading…"
+    "loading": "Loading…",
+    "cancel": "Cancel"
   },
   "nav": {
     "label": "Navigation",
@@ -25,7 +26,8 @@
   },
   "format": {
     "minutes": "{{value}} min",
-    "level": "{{level}}/{{capacity}}"
+    "level": "{{level}}/{{capacity}}",
+    "hours": "{{hours}} h {{minutes}} min"
   },
   "pages": {
     "start": {
@@ -42,16 +44,13 @@
       "title": "Floor"
     },
     "alarms": {
-      "title": "Alarms",
-      "plan": "Warnings, with the machine that caused them, will appear here."
+      "title": "Alarms"
     },
     "downtime": {
-      "title": "Downtime",
-      "plan": "Every stopped machine, the reason, and the estimated cost will appear here."
+      "title": "Downtime"
     },
     "orders": {
-      "title": "Orders",
-      "plan": "The order queue and predicted finish times will appear here."
+      "title": "Orders"
     },
     "quality": {
       "title": "Quality",
@@ -128,7 +127,8 @@
     "preview": "Example of a state ribbon over one shift",
     "recent": "Last 2 hours",
     "wholeShift": "Whole shift",
-    "window": "Time range"
+    "window": "Time range",
+    "change": "Product change to {{product}}"
   },
   "dev": {
     "title": "Look and feel",
@@ -227,7 +227,12 @@
         "wrapRunsOut": "Wrap roll ran out",
         "packJam": "Packing jam"
       },
-      "about": "Resin becomes film, then is printed, cut and packed. The flow never breaks, until one machine stops."
+      "about": "Resin becomes film, then is printed, cut and packed. The flow never breaks, until one machine stops.",
+      "product": {
+        "plain": "Plain white bags",
+        "striped": "Striped bags",
+        "logo": "Shop logo bags"
+      }
     },
     "drinks": {
       "name": "Bottled drinks",
@@ -277,7 +282,7 @@
     "resume": "Resume",
     "day": "{{day}}, {{shift}} shift",
     "ribbonTitle": "State ribbon",
-    "goodOutput": "good {{unit}} this shift",
+    "goodOutput": "of {{target}} targeted this shift",
     "onBreak": "On a break until {{time}}.",
     "offShift": "Outside working hours until {{time}}.",
     "skipBreak": "Skip the break",
@@ -306,6 +311,7 @@
   },
   "machine": {
     "about": "Readings, recent stops, and actions for this machine.",
+    "product": "Product",
     "since": "since {{time}}",
     "speed": "Speed",
     "good": "Good this shift",
@@ -344,10 +350,13 @@
     "stop": "{{machine}} was stopped",
     "start": "{{machine}} was started",
     "repair": "Repair of {{machine}} began",
-    "by": {
-      "simulation": "Simulation",
-      "person": "You"
-    }
+    "simulation": "Simulation",
+    "acknowledge": "Alarm at {{machine}} was acknowledged",
+    "explain": "Reason for the stop at {{machine}}: {{reason}}",
+    "addOrder": "New order: {{product}}, {{amount}}",
+    "moveOrder": "Order {{id}} was moved in the queue",
+    "cancelOrder": "Order {{id}} was cancelled",
+    "setTarget": "Shift target changed to {{amount}}"
   },
   "refusal": {
     "unknownMachine": "This machine is not known.",
@@ -365,6 +374,149 @@
     "readOnly": "This factory is running in another tab.",
     "noRun": "No factory is running.",
     "unknownFactory": "This factory is not known.",
-    "openElsewhere": "This factory is running in another tab."
+    "openElsewhere": "This factory is running in another tab.",
+    "wrongRole": "Your role cannot do this.",
+    "unknownAlarm": "This alarm is not known.",
+    "alreadyAcknowledged": "This alarm was already acknowledged or resolved.",
+    "unknownStop": "This stop is not known.",
+    "unknownReason": "This reason does not fit this machine.",
+    "unknownProduct": "This product is not known.",
+    "invalidQuantity": "Enter a whole number from 1 to 1,000,000.",
+    "invalidDueTime": "The due time must be later than the simulated time now.",
+    "queueFull": "The queue is full.",
+    "orderNotWaiting": "This order is already in production.",
+    "cannotMove": "This order cannot move any further."
+  },
+  "reason": {
+    "powerCut": "Power cut",
+    "lateMaterial": "Late material",
+    "operatorAway": "Operator away",
+    "cleaning": "Cleaning",
+    "other": "Other",
+    "productChange": "Product change"
+  },
+  "role": {
+    "label": "Role:",
+    "name": {
+      "operator": "Operator",
+      "technician": "Technician",
+      "manager": "Manager"
+    },
+    "about": {
+      "operator": "Runs machines and records why they stopped",
+      "technician": "Like the operator, and repairs machines",
+      "manager": "Plans orders and targets"
+    },
+    "only": {
+      "operate": "Only {{roles}} can start and stop machines.",
+      "repair": "Only {{roles}} can repair machines.",
+      "explain": "Only {{roles}} can choose reasons.",
+      "acknowledge": "Only {{roles}} can acknowledge alarms.",
+      "plan": "Only {{roles}} can change orders and targets."
+    },
+    "switch": "Switch roles at the top of the screen."
+  },
+  "alarm": {
+    "open": "Active alarms: {{value}}",
+    "unseen": "alarms not acknowledged",
+    "resolved": "Resolved",
+    "none": {
+      "title": "No active alarms",
+      "detail": "An alarm appears here when a machine stops by itself, a reading passes its limit, or too many products are rejected."
+    },
+    "level": {
+      "critical": "Critical",
+      "warning": "Warning"
+    },
+    "title": {
+      "stopped": "{{machine}} stopped",
+      "rejects": "{{machine}}: too many rejects",
+      "reading": "{{machine}}: {{reading}} out of range"
+    },
+    "symptom": {
+      "stopped": "The machine stopped by itself.",
+      "starved": "No material is coming in.",
+      "rejects": "{{share}} of its output was rejected.",
+      "high": "{{reading}} reached {{value}}, warning limit {{limit}}.",
+      "low": "{{reading}} fell to {{value}}, warning limit {{limit}}."
+    },
+    "affected": "Also stopped:",
+    "since": "Since {{time}}, for {{length}} so far.",
+    "seen": "Acknowledged at {{time}}.",
+    "acknowledge": "Acknowledge alarm",
+    "openMachine": "Open machine",
+    "lasted": "for {{length}}"
+  },
+  "downtime": {
+    "none": {
+      "title": "No stops yet",
+      "detail": "Every stop longer than 1 minute will be recorded here."
+    },
+    "missing": "Without a reason: {{value}}",
+    "allExplained": "Every stop has a reason.",
+    "explained": "With a reason",
+    "howCost": "Cost is an estimate: the good output that the slowest machine could not make, times the margin on each unit.",
+    "wholeLine": "Whole line",
+    "length": "for {{length}}",
+    "lengthSoFar": "for {{length}} so far",
+    "estimate": "estimate, {{amount}} not made",
+    "absorbed": "estimate, absorbed by the buffers",
+    "noReason": "No reason yet",
+    "reasonFor": "Reason for the stop at {{machine}}",
+    "choose": "Choose a reason",
+    "chart": {
+      "title": "Lost time by reason",
+      "span": "Time range",
+      "shift": "This shift",
+      "all": "All",
+      "total": "{{length}} in total, about",
+      "estimate": "(estimate)",
+      "detail": "Stops: {{stops}}, {{share}} cumulative"
+    }
+  },
+  "order": {
+    "queue": "Order queue",
+    "add": "Add order",
+    "number": "Order {{id}}",
+    "state": {
+      "running": "In production",
+      "waiting": "Waiting"
+    },
+    "urgent": "Urgent",
+    "progress": "{{made}} of {{amount}}",
+    "ready": "Expected ready",
+    "due": "Due",
+    "late": "Late by {{length}}",
+    "lateShort": "Will be late",
+    "earlier": "Move order {{id}} earlier",
+    "later": "Move order {{id}} later",
+    "cancel": "Cancel order {{id}}",
+    "howPredicted": "Predictions use the speed of the line over the last 2 hours, and leave out breaks and nights.",
+    "closed": "Earlier orders",
+    "outcome": {
+      "cancelled": "Cancelled",
+      "short": "less than ordered",
+      "late": "late",
+      "onTime": "on time"
+    },
+    "none": {
+      "title": "No orders",
+      "detail": "The line rests until a manager adds an order, or new ones arrive at the start of a shift."
+    },
+    "noProduct": "None",
+    "target": {
+      "title": "Target for this shift",
+      "progress": "{{made}} of {{amount}} good",
+      "change": "Change target",
+      "label": "Target ({{unit}})",
+      "save": "Save target"
+    },
+    "form": {
+      "product": "Product",
+      "quantity": "Quantity ({{unit}})",
+      "due": "Due",
+      "urgent": "Urgent, make it before other orders",
+      "submit": "Save order"
+    }
   }
 }

@@ -6,7 +6,8 @@
   },
   "common": {
     "close": "Tutup",
-    "loading": "Memuat…"
+    "loading": "Memuat…",
+    "cancel": "Batal"
   },
   "nav": {
     "label": "Navigasi",
@@ -25,7 +26,8 @@
   },
   "format": {
     "minutes": "{{value}} menit",
-    "level": "{{level}}/{{capacity}}"
+    "level": "{{level}}/{{capacity}}",
+    "hours": "{{hours}} jam {{minutes}} menit"
   },
   "pages": {
     "start": {
@@ -42,16 +44,13 @@
       "title": "Lantai"
     },
     "alarms": {
-      "title": "Alarm",
-      "plan": "Peringatan beserta mesin penyebabnya akan tampil di sini."
+      "title": "Alarm"
     },
     "downtime": {
-      "title": "Waktu henti",
-      "plan": "Setiap mesin yang berhenti, alasannya, dan perkiraan biayanya akan tampil di sini."
+      "title": "Waktu henti"
     },
     "orders": {
-      "title": "Pesanan",
-      "plan": "Antrean pesanan dan perkiraan waktu selesainya akan tampil di sini."
+      "title": "Pesanan"
     },
     "quality": {
       "title": "Kualitas",
@@ -128,7 +127,8 @@
     "preview": "Contoh pita status selama satu sif",
     "recent": "2 jam terakhir",
     "wholeShift": "Seluruh sif",
-    "window": "Rentang waktu"
+    "window": "Rentang waktu",
+    "change": "Ganti produk ke {{product}}"
   },
   "dev": {
     "title": "Contoh tampilan",
@@ -227,7 +227,12 @@
         "wrapRunsOut": "Rol pembungkus habis",
         "packJam": "Pengemas macet"
       },
-      "about": "Biji plastik menjadi film, dicetak, dipotong, lalu dikemas. Alirannya tidak pernah putus, sampai satu mesin berhenti."
+      "about": "Biji plastik menjadi film, dicetak, dipotong, lalu dikemas. Alirannya tidak pernah putus, sampai satu mesin berhenti.",
+      "product": {
+        "plain": "Kantong polos putih",
+        "striped": "Kantong loreng",
+        "logo": "Kantong logo toko"
+      }
     },
     "drinks": {
       "name": "Minuman botol",
@@ -277,7 +282,7 @@
     "resume": "Lanjutkan",
     "day": "{{day}}, sif {{shift}}",
     "ribbonTitle": "Pita status",
-    "goodOutput": "{{unit}} bagus di sif ini",
+    "goodOutput": "dari target {{target}} di sif ini",
     "onBreak": "Istirahat sampai {{time}}.",
     "offShift": "Di luar jam kerja sampai {{time}}.",
     "skipBreak": "Lewati istirahat",
@@ -306,6 +311,7 @@
   },
   "machine": {
     "about": "Pembacaan, henti terakhir, dan tindakan untuk mesin ini.",
+    "product": "Produk",
     "since": "sejak {{time}}",
     "speed": "Kecepatan",
     "good": "Bagus di sif ini",
@@ -344,10 +350,13 @@
     "stop": "{{machine}} dihentikan",
     "start": "{{machine}} dijalankan",
     "repair": "Perbaikan {{machine}} dimulai",
-    "by": {
-      "simulation": "Simulasi",
-      "person": "Anda"
-    }
+    "simulation": "Simulasi",
+    "acknowledge": "Alarm {{machine}} sudah dilihat",
+    "explain": "Alasan henti {{machine}}: {{reason}}",
+    "addOrder": "Pesanan baru: {{product}}, {{amount}}",
+    "moveOrder": "Urutan pesanan {{id}} diubah",
+    "cancelOrder": "Pesanan {{id}} dibatalkan",
+    "setTarget": "Target sif diubah menjadi {{amount}}"
   },
   "refusal": {
     "unknownMachine": "Mesin ini tidak dikenal.",
@@ -365,6 +374,149 @@
     "readOnly": "Pabrik ini berjalan di tab lain.",
     "noRun": "Tidak ada pabrik yang berjalan.",
     "unknownFactory": "Pabrik ini tidak dikenal.",
-    "openElsewhere": "Pabrik ini sedang berjalan di tab lain."
+    "openElsewhere": "Pabrik ini sedang berjalan di tab lain.",
+    "wrongRole": "Peran Anda tidak bisa melakukan ini.",
+    "unknownAlarm": "Alarm ini tidak dikenal.",
+    "alreadyAcknowledged": "Alarm ini sudah dilihat atau sudah selesai.",
+    "unknownStop": "Henti ini tidak dikenal.",
+    "unknownReason": "Alasan ini tidak cocok untuk mesin ini.",
+    "unknownProduct": "Produk ini tidak dikenal.",
+    "invalidQuantity": "Isi jumlah dari 1 sampai 1.000.000, tanpa koma.",
+    "invalidDueTime": "Batas waktu harus setelah waktu simulasi sekarang.",
+    "queueFull": "Antrean sudah penuh.",
+    "orderNotWaiting": "Pesanan ini sudah mulai dibuat.",
+    "cannotMove": "Pesanan ini tidak bisa dipindah lagi."
+  },
+  "reason": {
+    "powerCut": "Listrik padam",
+    "lateMaterial": "Bahan terlambat",
+    "operatorAway": "Operator tidak ada",
+    "cleaning": "Pembersihan",
+    "other": "Lainnya",
+    "productChange": "Ganti produk"
+  },
+  "role": {
+    "label": "Peran:",
+    "name": {
+      "operator": "Operator",
+      "technician": "Teknisi",
+      "manager": "Manajer"
+    },
+    "about": {
+      "operator": "Menjalankan mesin dan mencatat alasan henti",
+      "technician": "Seperti operator, dan memperbaiki mesin",
+      "manager": "Mengatur pesanan dan target"
+    },
+    "only": {
+      "operate": "Hanya {{roles}} yang bisa menjalankan atau menghentikan mesin.",
+      "repair": "Hanya {{roles}} yang bisa memperbaiki mesin.",
+      "explain": "Hanya {{roles}} yang bisa memilih alasan.",
+      "acknowledge": "Hanya {{roles}} yang bisa menandai alarm.",
+      "plan": "Hanya {{roles}} yang bisa mengubah pesanan dan target."
+    },
+    "switch": "Ganti peran di bagian atas layar."
+  },
+  "alarm": {
+    "open": "Alarm aktif: {{value}}",
+    "unseen": "alarm belum dilihat",
+    "resolved": "Sudah selesai",
+    "none": {
+      "title": "Tidak ada alarm aktif",
+      "detail": "Alarm muncul di sini saat mesin berhenti sendiri, pembacaan melewati batas, atau terlalu banyak produk ditolak."
+    },
+    "level": {
+      "critical": "Kritis",
+      "warning": "Peringatan"
+    },
+    "title": {
+      "stopped": "{{machine}} berhenti",
+      "rejects": "{{machine}}: terlalu banyak ditolak",
+      "reading": "{{machine}}: {{reading}} di luar batas"
+    },
+    "symptom": {
+      "stopped": "Mesin berhenti sendiri.",
+      "starved": "Tidak ada bahan yang masuk.",
+      "rejects": "{{share}} hasilnya ditolak.",
+      "high": "{{reading}} mencapai {{value}}, batas peringatan {{limit}}.",
+      "low": "{{reading}} turun ke {{value}}, batas peringatan {{limit}}."
+    },
+    "affected": "Ikut berhenti:",
+    "since": "Sejak {{time}}, sudah {{length}}.",
+    "seen": "Dilihat {{time}}.",
+    "acknowledge": "Tandai sudah dilihat",
+    "openMachine": "Buka mesin",
+    "lasted": "selama {{length}}"
+  },
+  "downtime": {
+    "none": {
+      "title": "Belum ada henti",
+      "detail": "Setiap henti lebih dari 1 menit akan tercatat di sini."
+    },
+    "missing": "Belum ada alasan: {{value}}",
+    "allExplained": "Semua henti sudah punya alasan.",
+    "explained": "Sudah ada alasan",
+    "howCost": "Biaya adalah estimasi: hasil bagus yang tidak sempat dibuat mesin paling lambat, dikali untung per kemasan.",
+    "wholeLine": "Seluruh lini",
+    "length": "selama {{length}}",
+    "lengthSoFar": "sudah {{length}}",
+    "estimate": "estimasi, {{amount}} tidak dibuat",
+    "absorbed": "estimasi, tertahan oleh penyangga",
+    "noReason": "Belum ada alasan",
+    "reasonFor": "Alasan henti {{machine}}",
+    "choose": "Pilih alasan",
+    "chart": {
+      "title": "Waktu hilang per alasan",
+      "span": "Rentang waktu",
+      "shift": "Sif ini",
+      "all": "Semua",
+      "total": "Total {{length}}, kira-kira",
+      "estimate": "(estimasi)",
+      "detail": "{{stops}}x henti, kumulatif {{share}}"
+    }
+  },
+  "order": {
+    "queue": "Antrean pesanan",
+    "add": "Tambah pesanan",
+    "number": "Pesanan {{id}}",
+    "state": {
+      "running": "Sedang dibuat",
+      "waiting": "Menunggu giliran"
+    },
+    "urgent": "Mendesak",
+    "progress": "{{made}} dari {{amount}}",
+    "ready": "Perkiraan selesai",
+    "due": "Batas waktu",
+    "late": "Terlambat {{length}}",
+    "lateShort": "Akan terlambat",
+    "earlier": "Majukan pesanan {{id}}",
+    "later": "Mundurkan pesanan {{id}}",
+    "cancel": "Batalkan pesanan {{id}}",
+    "howPredicted": "Perkiraan dihitung dari kecepatan lini 2 jam terakhir, tanpa istirahat dan malam.",
+    "closed": "Pesanan sebelumnya",
+    "outcome": {
+      "cancelled": "Dibatalkan",
+      "short": "kurang dari pesanan",
+      "late": "terlambat",
+      "onTime": "tepat waktu"
+    },
+    "none": {
+      "title": "Tidak ada pesanan",
+      "detail": "Lini berhenti sampai manajer menambah pesanan, atau sampai pesanan baru datang di awal sif."
+    },
+    "noProduct": "Tidak ada",
+    "target": {
+      "title": "Target sif ini",
+      "progress": "{{made}} dari {{amount}} bagus",
+      "change": "Ubah target",
+      "label": "Target ({{unit}})",
+      "save": "Simpan target"
+    },
+    "form": {
+      "product": "Produk",
+      "quantity": "Jumlah ({{unit}})",
+      "due": "Batas waktu",
+      "urgent": "Mendesak, dahulukan dari pesanan lain",
+      "submit": "Simpan pesanan"
+    }
   }
 }

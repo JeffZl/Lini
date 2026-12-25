@@ -1,12 +1,12 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
-import { openRun } from '@/features/run/client'
+import { openRun } from './client'
 import { useFormat } from '@/lib/useFormat'
 import type { Snapshot } from '@/worker/messages'
 
 /** Things about the run as a whole that a visitor has to know. */
-export function FloorNotices({ live }: { live: Snapshot }) {
+export function RunNotices({ live }: { live: Snapshot }) {
   const { t } = useTranslation()
   const format = useFormat()
   const { readOnly, canContinue, saving, powerBackAt, materialAt, factoryId } = live

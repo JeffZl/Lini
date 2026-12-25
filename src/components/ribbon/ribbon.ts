@@ -39,6 +39,19 @@ export function stopsInChain(machines: readonly RibbonMachine[], chainId: string
   )
 }
 
+/**
+ * One stop for each machine in a chain. A machine that broke, or was set up, may also have
+ * waited before or after that, which would only repeat it.
+ */
+export function mainStops(machines: readonly RibbonMachine[], chainId: string): ChainStop[] {
+  const stops = stopsInChain(machines, chainId)
+  return machines.flatMap((_, row) => {
+    const own = stops.filter((stop) => stop.row === row)
+    const main = own.find(({ segment }) => segment.state === 'down' || segment.state === 'setup')
+    return main ?? own[0] ?? []
+  })
+}
+
 /** The stop nearest to a tapped time, so thin segments are still easy to hit. */
 export function nearestStop(
   segments: readonly RibbonSegment[],

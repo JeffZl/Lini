@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { StateBadge } from '@/components/floor/StateBadge'
 import { cn } from '@/lib/utils'
 import { useFormat } from '@/lib/useFormat'
-import { stopsInChain, type RibbonMachine, type StopChain } from './ribbon'
+import { mainStops, stopsInChain, type RibbonMachine, type StopChain } from './ribbon'
 
 interface ChainListProps {
   machines: readonly RibbonMachine[]
@@ -26,7 +26,7 @@ export function ChainList({ machines, chains, selectedChainId, onSelectChain }: 
       {started.length === 0 && <p className="text-muted-foreground">{t('ribbon.noChains')}</p>}
       <ul className="divide-y border-y empty:hidden">
         {started.map((chain) => {
-          const stops = stopsInChain(machines, chain.id).sort(
+          const stops = mainStops(machines, chain.id).sort(
             (a, b) => a.segment.start - b.segment.start,
           )
           const cause = stops.find(({ segment }) => segment.id === chain.causeId)

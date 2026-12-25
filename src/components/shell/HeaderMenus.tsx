@@ -16,7 +16,7 @@ const themeIcons = { system: MonitorIcon, light: SunIcon, dark: MoonIcon } as co
 
 export function HeaderMenus() {
   return (
-    <div className="flex items-center gap-1">
+    <div className="flex items-center md:gap-1">
       <LanguageMenu />
       <ThemeMenu />
     </div>

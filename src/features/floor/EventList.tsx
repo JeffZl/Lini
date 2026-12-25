@@ -4,7 +4,7 @@ import type { FactoryText } from '@/features/run/factory'
 import { useFormat } from '@/lib/useFormat'
 import type { Action } from '@/model/run'
 import type { MachineState } from '@/model/state'
-import type { History } from '@/worker/messages'
+import type { History, Ledger } from '@/worker/messages'
 
 interface Entry {
   key: string
@@ -16,10 +16,19 @@ interface Entry {
 
 const shown = 12
 
+interface EventListProps {
+  history: History
+  ledger: Ledger
+  text: FactoryText
+}
+
 /** What happened, newest first. Things the visitor caused are marked as such. */
-export function EventList({ history, text }: { history: History; text: FactoryText }) {
+export function EventList({ history, ledger, text }: EventListProps) {
   const { t } = useTranslation()
   const format = useFormat()
+
+  const owner = (item: { machineId: string | null } | undefined) =>
+    item?.machineId ? text.machineName(item.machineId) : t('downtime.wholeLine')
 
   const describe = ({ command }: Action): string => {
     switch (command.type) {
@@ -31,8 +40,29 @@ export function EventList({ history, text }: { history: History; text: FactoryTe
       case 'cutPower':
       case 'delayMaterial':
         return t(`event.${command.type}`, { length: format.minutes(command.seconds) })
-      default:
+      case 'stop':
+      case 'start':
+      case 'repair':
         return t(`event.${command.type}`, { machine: text.machineName(command.machineId) })
+      case 'acknowledge':
+        return t('event.acknowledge', {
+          machine: owner(ledger.alarms.find(({ id }) => id === command.alarmId)),
+        })
+      case 'explain':
+        return t('event.explain', {
+          machine: owner(ledger.downtime.find(({ chainId }) => chainId === command.chainId)),
+          reason: text.reasonName(command.reasonId),
+        })
+      case 'addOrder':
+        return t('event.addOrder', {
+          product: text.productName(command.productId),
+          amount: text.finished(command.quantity),
+        })
+      case 'moveOrder':
+      case 'cancelOrder':
+        return t(`event.${command.type}`, { id: command.orderId })
+      case 'setTarget':
+        return t('event.setTarget', { amount: text.finished(command.units) })
     }
   }
 
@@ -46,12 +76,14 @@ export function EventList({ history, text }: { history: History; text: FactoryTe
     ...history.machines.flatMap(({ machineId, segments }) =>
       segments
         .filter(({ chainId }) => chainId)
-        .map(({ id, start, state }) => ({
+        .map(({ id, start, state, changeover, product }) => ({
           key: id,
           time: start,
           words: t('event.state', {
             machine: text.machineName(machineId),
-            state: t(`state.name.${state}`),
+            state: changeover
+              ? t('ribbon.change', { product: text.productName(product) })
+              : t(`state.name.${state}`),
           }),
           state,
         })),
@@ -76,7 +108,7 @@ export function EventList({ history, text }: { history: History; text: FactoryTe
                 <span>{words}</span>
                 {by && (
                   <span className="text-muted-foreground ml-auto rounded-sm border px-1.5 text-xs">
-                    {t(`event.by.${by}`)}
+                    {by === 'simulation' ? t('event.simulation') : t(`role.name.${by}`)}
                   </span>
                 )}
               </li>

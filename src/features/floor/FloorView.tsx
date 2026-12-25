@@ -1,6 +1,7 @@
 import { SlidersHorizontalIcon } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useSearchParams } from 'react-router'
 import { FloorMap } from '@/components/floor/FloorMap'
 import { StateRibbon } from '@/components/ribbon/StateRibbon'
 import { PageHeading } from '@/components/states/PageHeading'
@@ -12,32 +13,26 @@ import {
   SheetHeader,
   SheetTitle,
 } from '@/components/ui/sheet'
-import type { Template } from '@/templates'
-import { useFactoryText } from '@/features/run/factory'
+import { RunNotices } from '@/features/run/RunNotices'
+import type { RunData } from '@/features/run/RunPage'
 import { useScreen } from '@/lib/useScreen'
-import type { History, Snapshot } from '@/worker/messages'
+import type { History } from '@/worker/messages'
 import { EventList } from './EventList'
-import { FloorNotices } from './FloorNotices'
+import { CurrentOrder } from './CurrentOrder'
 import { LineSummary } from './LineSummary'
 import { MachinePanel } from './MachinePanel'
 import { RunControls } from './RunControls'
 import { SimulatorPanel } from './SimulatorPanel'
 
-interface FloorViewProps {
-  template: Template
-  live: Snapshot
-  steady: Snapshot
-  history: History
-}
-
 /** Which stop chain is highlighted: the visitor's choice, or the newest problem. */
 type ChainChoice = 'newest' | string | undefined
 
-export function FloorView({ template, live, steady, history }: FloorViewProps) {
+export function FloorView({ template, live, steady, history, ledger, text }: RunData) {
   const { t } = useTranslation()
   const screen = useScreen()
-  const text = useFactoryText(template)
-  const [machineId, setMachineId] = useState<string>()
+  // An alarm links straight to its machine.
+  const [address] = useSearchParams()
+  const [machineId, setMachineId] = useState(() => address.get('machine') ?? undefined)
   const [chainChoice, setChainChoice] = useState<ChainChoice>('newest')
   const [simulatorOpen, setSimulatorOpen] = useState(false)
 
@@ -75,11 +70,14 @@ export function FloorView({ template, live, steady, history }: FloorViewProps) {
 
   return (
     <div className="flex flex-col gap-4 max-md:pb-16">
-      <PageHeading title={text.name} />
-      <FloorNotices live={live} />
+      <div>
+        <PageHeading title={text.name} />
+        <CurrentOrder ledger={ledger} text={text} />
+      </div>
+      <RunNotices live={live} />
       <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <RunControls live={live} steady={steady} />
-        <LineSummary live={live} steady={steady} history={history} text={text} />
+        <LineSummary {...{ live, steady, history, ledger, text }} />
       </div>
 
       <section aria-label={t('floorMap.label')} className="bg-card rounded-md border p-3 lg:p-4">
@@ -106,7 +104,7 @@ export function FloorView({ template, live, steady, history }: FloorViewProps) {
               onSelectChain={setChainChoice}
             />
           </section>
-          <EventList history={history} text={text} />
+          <EventList history={history} ledger={ledger} text={text} />
         </div>
         {screen !== 'phone' && (
           <div className="flex flex-col gap-4 max-lg:order-first">

@@ -6,7 +6,8 @@
   },
   "common": {
     "close": "关闭",
-    "loading": "加载中…"
+    "loading": "加载中…",
+    "cancel": "取消"
   },
   "nav": {
     "label": "导航",
@@ -25,7 +26,8 @@
   },
   "format": {
     "minutes": "{{value}} 分钟",
-    "level": "{{level}}/{{capacity}}"
+    "level": "{{level}}/{{capacity}}",
+    "hours": "{{hours}} 小时 {{minutes}} 分钟"
   },
   "pages": {
     "start": {
@@ -42,16 +44,13 @@
       "title": "车间"
     },
     "alarms": {
-      "title": "报警",
-      "plan": "报警及其起因机器将显示在这里。"
+      "title": "报警"
     },
     "downtime": {
-      "title": "停机",
-      "plan": "每次停机、停机原因和估算成本将显示在这里。"
+      "title": "停机"
     },
     "orders": {
-      "title": "订单",
-      "plan": "订单队列和预计完成时间将显示在这里。"
+      "title": "订单"
     },
     "quality": {
       "title": "质量",
@@ -128,7 +127,8 @@
     "preview": "一个班次的状态带示例",
     "recent": "最近 2 小时",
     "wholeShift": "整个班次",
-    "window": "时间范围"
+    "window": "时间范围",
+    "change": "更换为{{product}}"
   },
   "dev": {
     "title": "界面示例",
@@ -227,7 +227,12 @@
         "wrapRunsOut": "包装膜用完",
         "packJam": "包装机卡住"
       },
-      "about": "塑料粒子制成薄膜，经印刷、切割后包装。物料流动不断，直到一台机器停下。"
+      "about": "塑料粒子制成薄膜，经印刷、切割后包装。物料流动不断，直到一台机器停下。",
+      "product": {
+        "plain": "白色素面袋",
+        "striped": "条纹袋",
+        "logo": "商店标志袋"
+      }
     },
     "drinks": {
       "name": "瓶装饮料",
@@ -277,7 +282,7 @@
     "resume": "继续",
     "day": "{{day}}，{{shift}}",
     "ribbonTitle": "状态带",
-    "goodOutput": "{{unit}}合格品（本班）",
+    "goodOutput": "本班目标 {{target}}",
     "onBreak": "休息至 {{time}}。",
     "offShift": "非工作时间，至 {{time}}。",
     "skipBreak": "跳过休息",
@@ -306,6 +311,7 @@
   },
   "machine": {
     "about": "此机器的读数、最近停机和操作。",
+    "product": "产品",
     "since": "自 {{time}} 起",
     "speed": "速度",
     "good": "本班合格",
@@ -344,10 +350,13 @@
     "stop": "{{machine}}已停止",
     "start": "{{machine}}已启动",
     "repair": "开始维修{{machine}}",
-    "by": {
-      "simulation": "模拟",
-      "person": "您"
-    }
+    "simulation": "模拟",
+    "acknowledge": "已确认{{machine}}的报警",
+    "explain": "{{machine}}停机原因：{{reason}}",
+    "addOrder": "新订单：{{product}}，{{amount}}",
+    "moveOrder": "订单 {{id}} 的顺序已更改",
+    "cancelOrder": "订单 {{id}} 已取消",
+    "setTarget": "本班目标改为 {{amount}}"
   },
   "refusal": {
     "unknownMachine": "未知的机器。",
@@ -365,6 +374,149 @@
     "readOnly": "该工厂正在另一个标签页中运行。",
     "noRun": "没有正在运行的工厂。",
     "unknownFactory": "未知的工厂。",
-    "openElsewhere": "该工厂正在另一个标签页中运行。"
+    "openElsewhere": "该工厂正在另一个标签页中运行。",
+    "wrongRole": "您的角色不能执行此操作。",
+    "unknownAlarm": "未知的报警。",
+    "alreadyAcknowledged": "此报警已确认或已解决。",
+    "unknownStop": "未知的停机。",
+    "unknownReason": "此原因不适用于这台机器。",
+    "unknownProduct": "未知的产品。",
+    "invalidQuantity": "请输入 1 到 1,000,000 之间的整数。",
+    "invalidDueTime": "截止时间必须晚于当前模拟时间。",
+    "queueFull": "队列已满。",
+    "orderNotWaiting": "此订单已开始生产。",
+    "cannotMove": "此订单无法再移动。"
+  },
+  "reason": {
+    "powerCut": "停电",
+    "lateMaterial": "原料延迟",
+    "operatorAway": "操作员不在",
+    "cleaning": "清洁",
+    "other": "其他",
+    "productChange": "更换产品"
+  },
+  "role": {
+    "label": "角色：",
+    "name": {
+      "operator": "操作员",
+      "technician": "技术员",
+      "manager": "经理"
+    },
+    "about": {
+      "operator": "操作机器并记录停机原因",
+      "technician": "与操作员相同，并可维修机器",
+      "manager": "管理订单和目标"
+    },
+    "only": {
+      "operate": "只有{{roles}}可以启动或停止机器。",
+      "repair": "只有{{roles}}可以维修机器。",
+      "explain": "只有{{roles}}可以选择原因。",
+      "acknowledge": "只有{{roles}}可以确认报警。",
+      "plan": "只有{{roles}}可以更改订单和目标。"
+    },
+    "switch": "可在屏幕顶部切换角色。"
+  },
+  "alarm": {
+    "open": "当前报警：{{value}}",
+    "unseen": "条报警未确认",
+    "resolved": "已解决",
+    "none": {
+      "title": "没有报警",
+      "detail": "当机器自行停机、读数超过限值或不合格品过多时，报警会显示在这里。"
+    },
+    "level": {
+      "critical": "严重",
+      "warning": "警告"
+    },
+    "title": {
+      "stopped": "{{machine}}已停机",
+      "rejects": "{{machine}}：不合格品过多",
+      "reading": "{{machine}}：{{reading}}超出范围"
+    },
+    "symptom": {
+      "stopped": "机器自行停机。",
+      "starved": "没有材料进入。",
+      "rejects": "{{share}} 的产出不合格。",
+      "high": "{{reading}}达到 {{value}}，警告限值 {{limit}}。",
+      "low": "{{reading}}降至 {{value}}，警告限值 {{limit}}。"
+    },
+    "affected": "同时停机：",
+    "since": "自 {{time}} 起，已持续 {{length}}。",
+    "seen": "{{time}} 已确认。",
+    "acknowledge": "确认报警",
+    "openMachine": "查看机器",
+    "lasted": "持续 {{length}}"
+  },
+  "downtime": {
+    "none": {
+      "title": "还没有停机",
+      "detail": "超过 1 分钟的停机都会记录在这里。"
+    },
+    "missing": "缺少原因：{{value}}",
+    "allExplained": "所有停机都已填写原因。",
+    "explained": "已有原因",
+    "howCost": "费用为估算值：瓶颈机器未能生产的合格品数量乘以单位利润。",
+    "wholeLine": "整条生产线",
+    "length": "持续 {{length}}",
+    "lengthSoFar": "已持续 {{length}}",
+    "estimate": "估算，少生产 {{amount}}",
+    "absorbed": "估算，已被缓冲吸收",
+    "noReason": "尚无原因",
+    "reasonFor": "{{machine}}的停机原因",
+    "choose": "选择原因",
+    "chart": {
+      "title": "按原因统计的损失时间",
+      "span": "时间范围",
+      "shift": "本班",
+      "all": "全部",
+      "total": "共 {{length}}，约",
+      "estimate": "（估算）",
+      "detail": "{{stops}} 次停机，累计 {{share}}"
+    }
+  },
+  "order": {
+    "queue": "订单队列",
+    "add": "添加订单",
+    "number": "订单 {{id}}",
+    "state": {
+      "running": "生产中",
+      "waiting": "等待中"
+    },
+    "urgent": "紧急",
+    "progress": "{{made}} / {{amount}}",
+    "ready": "预计完成",
+    "due": "截止时间",
+    "late": "迟 {{length}}",
+    "lateShort": "将会延迟",
+    "earlier": "将订单 {{id}} 提前",
+    "later": "将订单 {{id}} 推后",
+    "cancel": "取消订单 {{id}}",
+    "howPredicted": "预测依据生产线最近 2 小时的速度，不含休息和夜间。",
+    "closed": "以往订单",
+    "outcome": {
+      "cancelled": "已取消",
+      "short": "少于订单数量",
+      "late": "延迟",
+      "onTime": "准时"
+    },
+    "none": {
+      "title": "没有订单",
+      "detail": "生产线将停歇，直到经理添加订单，或新订单在班次开始时到来。"
+    },
+    "noProduct": "无",
+    "target": {
+      "title": "本班目标",
+      "progress": "合格品 {{made}} / {{amount}}",
+      "change": "更改目标",
+      "label": "目标（{{unit}}）",
+      "save": "保存目标"
+    },
+    "form": {
+      "product": "产品",
+      "quantity": "数量（{{unit}}）",
+      "due": "截止时间",
+      "urgent": "紧急，优先于其他订单",
+      "submit": "保存订单"
+    }
   }
 }

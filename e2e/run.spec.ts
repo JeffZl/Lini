@@ -1,84 +1,13 @@
-import AxeBuilder from '@axe-core/playwright'
-import { expect, test, type Page } from '@playwright/test'
-import { saveVersion, type SavedRun } from '@/storage/savedRun'
-import { act, findLine, newSession, step } from '@/worker/session'
+import { expect, test } from '@playwright/test'
 import {
   collectProblems,
   expectNoSidewaysScroll,
+  inspect,
   languages,
   openWith,
-  settle,
   themes,
 } from './helpers'
-
-const clock = (page: Page) => page.getByTestId('clock')
-const minutes = async (page: Page) => {
-  const [hour, minute] = ((await clock(page).textContent()) ?? '').split(/[.:]/).map(Number)
-  return (hour ?? NaN) * 60 + (minute ?? NaN)
-}
-const machine = (page: Page, name: string) =>
-  page.getByRole('button', { name: new RegExp(`^${name}:`) })
-const isPhone = (page: Page) => (page.viewportSize()?.width ?? 0) < 768
-
-async function start(page: Page) {
-  await page.goto('/')
-  await page.getByRole('button', { name: 'Mulai pabrik' }).click()
-  await expect(clock(page)).toBeVisible()
-}
-
-async function cause(page: Page, problem: string) {
-  if (isPhone(page)) await page.getByRole('button', { name: 'Buat masalah' }).click()
-  await page.getByRole('button', { name: problem }).click()
-}
-
-/** A plastic run that has been going for a while, as the app would have saved it. */
-function savedAfter(seconds: number, jamAt?: number): SavedRun {
-  const line = findLine('plastic')
-  if (!line) throw new Error('missing factory')
-  const session = newSession(line, 5, Date.UTC(2026, 0, 5) / 1000)
-  if (jamAt !== undefined) {
-    step(session, jamAt)
-    act(session, { type: 'causeFault', machineId: 'cutter', faultId: 'bladeJam' })
-    step(session, seconds - jamAt)
-  } else {
-    step(session, seconds)
-  }
-  const { run, monitor, actions } = session
-  return {
-    version: saveVersion,
-    factoryId: 'plastic',
-    savedAt: 1,
-    run,
-    monitor,
-    actions,
-    speed: 60,
-    paused: true,
-  }
-}
-
-async function putSave(page: Page, save: unknown) {
-  await page.goto('/')
-  await expect(page.getByRole('img', { name: 'Contoh pita status selama satu sif' })).toBeVisible()
-  await page.evaluate(
-    (value) =>
-      new Promise<void>((resolve, reject) => {
-        const opening = indexedDB.open('lini')
-        opening.onerror = () => {
-          reject(new Error('no database'))
-        }
-        opening.onsuccess = () => {
-          const change = opening.result.transaction('runs', 'readwrite')
-          change.objectStore('runs').put(value, 'plastic')
-          change.oncomplete = () => {
-            opening.result.close()
-            resolve()
-          }
-        }
-      }),
-    save,
-  )
-  await page.reload()
-}
+import { cause, clock, machine, minutes, putSave, savedAfter, start } from './runs'
 
 test('one click starts a factory, and its clock runs', async ({ page }) => {
   const problems = collectProblems(page)
@@ -275,34 +204,10 @@ for (const language of languages) {
       await expect(clock(page)).toBeVisible()
       await expectNoSidewaysScroll(page)
 
-      const look = async () => {
-        await settle(page)
-        const { violations } = await new AxeBuilder({ page })
-          .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'best-practice'])
-          .analyze()
-        expect
-          .soft(
-            violations.map(
-              ({ id, nodes }) =>
-                `${id}: ${nodes.map(({ html }) => html.slice(0, 200)).join('\n  ')}`,
-            ),
-          )
-          .toEqual([])
-        if (!hasTouch) return
-        const small = await page
-          .locator('a:visible, button:visible, [role=button]:visible')
-          .evaluateAll((elements) =>
-            elements
-              .map((element) => ({ box: element.getBoundingClientRect(), html: element.outerHTML }))
-              .filter(({ box }) => box.width < 44 || box.height < 44)
-              .map(({ box, html }) => `${box.width}x${box.height} ${html.slice(0, 120)}`),
-          )
-        expect.soft(small).toEqual([])
-      }
-      await look()
+      await inspect(page, hasTouch)
       await page.locator('[role=button][data-state=down]').first().click()
       await expect(page.locator('dl')).toBeVisible()
-      await look()
+      await inspect(page, hasTouch)
       expect(problems).toEqual([])
     })
   }

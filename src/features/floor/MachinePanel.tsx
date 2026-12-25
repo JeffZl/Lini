@@ -4,7 +4,9 @@ import { StateBadge } from '@/components/floor/StateBadge'
 import { Button } from '@/components/ui/button'
 import type { MachineTemplate, ReadingTemplate } from '@/templates'
 import type { FactoryText } from '@/features/run/factory'
+import { RoleNote } from '@/features/run/RoleMenu'
 import { useAct } from '@/features/run/useRun'
+import { mayDo } from '@/model/roles'
 import { cn } from '@/lib/utils'
 import { useFormat } from '@/lib/useFormat'
 import { useMessage } from '@/lib/useMessage'
@@ -57,6 +59,7 @@ export function MachinePanel(props: MachinePanelProps) {
           (live.paused || live.readOnly) && 'text-muted-foreground',
         )}
       >
+        <Row label={t('machine.product')} value={text.productName(now.product)} />
         <Row
           label={t('machine.speed')}
           value={text.rate(machine, now.state === 'running' ? numbers.speed : 0)}
@@ -148,6 +151,8 @@ function Actions(props: { machine: MachineTemplate; now: MachineSnapshot; live: 
   const { send, problem } = useAct()
   const machineId = machine.id
   const disabled = live.paused || live.readOnly
+  const canOperate = mayDo(live.role, 'operate')
+  const canRepair = mayDo(live.role, 'repair')
   const order = (type: 'start' | 'stop' | 'repair') => () =>
     void send({ type: 'command', command: { type, machineId } })
 
@@ -158,28 +163,31 @@ function Actions(props: { machine: MachineTemplate; now: MachineSnapshot; live: 
           {t('machine.repairing', { time: format.time(now.repairedAt) })}
         </p>
       ) : (
-        <div className="flex flex-wrap gap-2">
-          {now.control === 'broken' && (
-            <Button disabled={disabled} onClick={order('repair')}>
-              {t('machine.repair')}
-            </Button>
-          )}
-          {now.control === 'stopped' && (
-            <Button disabled={disabled} onClick={order('start')}>
-              {t('machine.start')}
-            </Button>
-          )}
-          {now.control === 'free' && (
-            <>
+        <>
+          <div className="flex flex-wrap gap-2 empty:hidden">
+            {now.control === 'broken' && canRepair && (
+              <Button disabled={disabled} onClick={order('repair')}>
+                {t('machine.repair')}
+              </Button>
+            )}
+            {now.control === 'stopped' && canOperate && (
+              <Button disabled={disabled} onClick={order('start')}>
+                {t('machine.start')}
+              </Button>
+            )}
+            {now.control === 'free' && canOperate && (
               <Button variant="outline" disabled={disabled} onClick={order('stop')}>
                 {t('machine.stop')}
               </Button>
+            )}
+            {now.control === 'free' && canRepair && (
               <Button variant="outline" disabled={disabled} onClick={order('repair')}>
                 {t('machine.inspect')}
               </Button>
-            </>
-          )}
-        </div>
+            )}
+          </div>
+          <RoleNote permission={now.control === 'broken' ? 'repair' : 'operate'} role={live.role} />
+        </>
       )}
       {live.paused && <p className="text-muted-foreground">{t('refusal.paused')}</p>}
       {problem && !live.paused && <p role="alert">{problem}</p>}

@@ -1,5 +1,6 @@
 import { FastForwardIcon, PauseIcon, PlayIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { Choice } from '@/components/Choice'
 import { Button } from '@/components/ui/button'
 import { useAct } from '@/features/run/useRun'
 import { cn } from '@/lib/utils'
@@ -49,27 +50,14 @@ export function RunControls({ live, steady }: { live: Snapshot; steady: Snapshot
             {paused ? <PlayIcon aria-hidden /> : <PauseIcon aria-hidden />}
             {paused ? t('run.resume') : t('run.pause')}
           </Button>
-          <div role="group" aria-label={t('run.speedLabel')} className="flex">
-            {speeds.map((option, index) => (
-              <Button
-                key={option}
-                variant="outline"
-                aria-pressed={speed === option}
-                disabled={readOnly}
-                className={cn(
-                  'min-w-11 rounded-none px-3 font-mono',
-                  index > 0 && 'border-l-0',
-                  index === 0 && 'rounded-l-md',
-                  index === speeds.length - 1 && 'rounded-r-md',
-                  speed === option &&
-                    'bg-foreground text-background hover:bg-foreground/90 hover:text-background',
-                )}
-                onClick={() => void send({ type: 'setSpeed', speed: option })}
-              >
-                {t('run.speed', { value: option })}
-              </Button>
-            ))}
-          </div>
+          <Choice
+            label={t('run.speedLabel')}
+            value={speed}
+            options={speeds.map((value) => ({ value, label: t('run.speed', { value }) }))}
+            onChange={(value) => void send({ type: 'setSpeed', speed: value })}
+            disabled={readOnly}
+            className="font-mono"
+          />
         </div>
       </div>
       {resumesAt !== null && (

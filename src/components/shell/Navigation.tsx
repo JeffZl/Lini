@@ -11,10 +11,33 @@ import {
   SidebarProvider,
 } from '@/components/ui/sidebar'
 import { cn } from '@/lib/utils'
-import { morePath, pages } from './pages'
+import { morePath, pages, type PageId } from './pages'
 
-/** Tablet: narrow, icons above labels. Desktop: full width. */
-export function SideNav() {
+export interface PageBadge {
+  value: number
+  critical: boolean
+  /** For screen readers, such as "2 active alarms". */
+  label: string
+}
+export type PageBadges = Partial<Record<PageId, PageBadge>>
+
+/** How many things on a page need attention. */
+function Badge({ badge }: { badge: PageBadge | undefined }) {
+  if (!badge) return null
+  return (
+    <b
+      className={cn(
+        'absolute top-1 left-[calc(50%+0.25rem)] grid h-5 min-w-5 place-items-center rounded-sm px-1 font-mono text-xs font-medium lg:static lg:ml-auto',
+        badge.critical ? 'bg-down text-on-down' : 'bg-waiting text-on-waiting',
+      )}
+    >
+      <span aria-hidden>{badge.value}</span>
+      <span className="sr-only">{` ${badge.label}`}</span>
+    </b>
+  )
+}
+
+export function SideNav({ badges }: { badges: PageBadges }) {
   const { t } = useTranslation()
   const { pathname } = useLocation()
   return (
@@ -36,11 +59,12 @@ export function SideNav() {
                   <SidebarMenuButton
                     asChild
                     isActive={pathname === path}
-                    className="h-auto min-h-16 flex-col justify-center gap-1 px-1 text-center text-xs lg:min-h-11 lg:flex-row lg:justify-start lg:gap-3 lg:px-3 lg:text-left lg:text-sm [&_svg]:size-5 [&>span:last-child]:whitespace-normal"
+                    className="h-auto min-h-16 flex-col justify-center gap-1 px-1 text-center text-xs lg:min-h-11 lg:flex-row lg:justify-start lg:gap-3 lg:px-3 lg:text-left lg:text-sm [&_svg]:size-5 [&>span]:whitespace-normal relative"
                   >
                     <NavLink to={path}>
                       <Icon aria-hidden />
                       <span>{t(`pages.${id}.title`)}</span>
+                      <Badge badge={badges[id]} />
                     </NavLink>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
@@ -53,7 +77,7 @@ export function SideNav() {
   )
 }
 
-export function BottomNav() {
+export function BottomNav({ badges }: { badges: PageBadges }) {
   const { t } = useTranslation()
   const { pathname } = useLocation()
   const underMore = pages.some((page) => !page.primary && page.path === pathname)
@@ -66,7 +90,13 @@ export function BottomNav() {
         {pages
           .filter((page) => page.primary)
           .map(({ id, path, icon }) => (
-            <BottomLink key={id} to={path} icon={icon} label={t(`pages.${id}.title`)} />
+            <BottomLink
+              key={id}
+              to={path}
+              icon={icon}
+              label={t(`pages.${id}.title`)}
+              badge={badges[id]}
+            />
           ))}
         <BottomLink
           to={morePath}
@@ -79,7 +109,13 @@ export function BottomNav() {
   )
 }
 
-function BottomLink(props: { to: string; icon: LucideIcon; label: string; alsoActive?: boolean }) {
+function BottomLink(props: {
+  to: string
+  icon: LucideIcon
+  label: string
+  alsoActive?: boolean
+  badge?: PageBadge | undefined
+}) {
   const Icon = props.icon
   return (
     <li>
@@ -87,13 +123,14 @@ function BottomLink(props: { to: string; icon: LucideIcon; label: string; alsoAc
         to={props.to}
         className={({ isActive }) =>
           cn(
-            'text-muted-foreground flex h-16 flex-col items-center justify-center gap-1 border-t-2 border-transparent text-xs -outline-offset-2',
+            'text-muted-foreground relative flex h-16 flex-col items-center justify-center gap-1 border-t-2 border-transparent text-xs -outline-offset-2',
             (isActive || props.alsoActive) && 'border-foreground text-foreground font-semibold',
           )
         }
       >
         <Icon className="size-5" aria-hidden />
         <span>{props.label}</span>
+        <Badge badge={props.badge} />
       </NavLink>
     </li>
   )

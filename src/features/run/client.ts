@@ -5,6 +5,7 @@ import {
   replySchema,
   type Envelope,
   type History,
+  type Ledger,
   type Preview,
   type Request,
   type Result,
@@ -31,6 +32,8 @@ export interface RunView {
   /** The same, renewed at most once a second, so numbers can be read. */
   steady: Snapshot | undefined
   history: History | undefined
+  /** Alarms, downtime and orders. */
+  ledger: Ledger | undefined
 }
 
 export interface Home {
@@ -46,6 +49,7 @@ const closed: RunView = {
   live: undefined,
   steady: undefined,
   history: undefined,
+  ledger: undefined,
 }
 
 let view: RunView = closed
@@ -106,6 +110,9 @@ function receive(data: unknown) {
     }
     case 'history':
       show({ history: reply })
+      break
+    case 'ledger':
+      show({ ledger: reply })
       break
     case 'home':
       waiting.get(reply.id)?.home?.({ saves: reply.saves, previews: reply.previews })
@@ -202,7 +209,7 @@ export async function openRun(
   const switching = view.live?.factoryId !== factoryId
   show({
     status: { phase: 'opening' },
-    ...(switching && { live: undefined, steady: undefined, history: undefined }),
+    ...(switching && { live: undefined, steady: undefined, history: undefined, ledger: undefined }),
   })
   rememberTab(factoryId)
   if (mode === 'new') forgetSeen(factoryId)
@@ -235,7 +242,10 @@ export function leaveRun() {
 }
 
 export const act = (
-  request: Extract<Request, { type: 'command' | 'skipIdle' | 'setSpeed' | 'setPaused' }>,
+  request: Extract<
+    Request,
+    { type: 'command' | 'skipIdle' | 'setSpeed' | 'setPaused' | 'desk' | 'setRole' }
+  >,
 ) => ask(request)
 
 /** A hidden page pauses the run. Browsers slow hidden pages down anyway. */

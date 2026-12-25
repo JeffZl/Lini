@@ -2,6 +2,8 @@ import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { defaultLanguage, isLanguage, languageTags } from '@/i18n/languages'
 
+const day = 24 * 3600
+
 /** Numbers and simulated times, written the way the chosen language writes them. */
 export function useFormat() {
   const { t, i18n } = useTranslation()
@@ -21,7 +23,32 @@ export function useFormat() {
       month: 'short',
       timeZone: 'UTC',
     })
+    const rupiah = new Intl.NumberFormat(tag, {
+      style: 'currency',
+      currency: 'IDR',
+      currencyDisplay: 'narrowSymbol',
+      maximumFractionDigits: 0,
+    })
+    const minutes = (seconds: number) => t('format.minutes', { value: Math.round(seconds / 60) })
     return {
+      /** Money is always an estimate here, so it is rounded to thousands. */
+      rupiah: (amount: number) => rupiah.format(Math.round(amount / 1000) * 1000),
+      percent: (share: number, digits = 1) =>
+        new Intl.NumberFormat(tag, { style: 'percent', maximumFractionDigits: digits }).format(
+          share,
+        ),
+      /** A time of day, with the date when that is not today. */
+      moment: (seconds: number, now: number) =>
+        Math.floor(seconds / day) === Math.floor(now / day)
+          ? clock.format(seconds * 1000)
+          : `${calendar.format(seconds * 1000)} ${clock.format(seconds * 1000)}`,
+      /** Minutes, or hours and minutes. */
+      length: (seconds: number) => {
+        const all = Math.round(seconds / 60)
+        return all < 60
+          ? minutes(seconds)
+          : t('format.hours', { hours: Math.floor(all / 60), minutes: all % 60 })
+      },
       /** The simulated date. */
       day: (seconds: number) => calendar.format(seconds * 1000),
       number: (value: number, digits = 0) =>
@@ -31,7 +58,7 @@ export function useFormat() {
         }).format(value),
       /** Simulated seconds, as a time of day. */
       time: (seconds: number) => clock.format(seconds * 1000),
-      minutes: (seconds: number) => t('format.minutes', { value: Math.round(seconds / 60) }),
+      minutes,
     }
   }, [language, t])
 }

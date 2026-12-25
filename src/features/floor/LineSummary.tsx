@@ -1,20 +1,24 @@
+import { BellIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router'
 import type { FactoryText } from '@/features/run/factory'
 import { cn } from '@/lib/utils'
-import type { History, Snapshot } from '@/worker/messages'
+import type { History, Ledger, Snapshot } from '@/worker/messages'
 
 interface LineSummaryProps {
   live: Snapshot
   steady: Snapshot
   history: History
+  ledger: Ledger
   text: FactoryText
 }
 
 /** The one main number, and one sentence that says what is wrong and why. */
-export function LineSummary({ live, steady, history, text }: LineSummaryProps) {
+export function LineSummary({ live, steady, history, ledger, text }: LineSummaryProps) {
   const { t } = useTranslation()
   const last = steady.machines.length - 1
-  const { amount, unit } = text.output(last, steady.machines[last]?.good ?? 0)
+  const { amount } = text.output(last, steady.machines[last]?.good ?? 0)
+  const alarms = ledger.alarms.filter(({ state }) => state !== 'resolved').length
   return (
     <div className="flex flex-col gap-1 lg:items-end">
       <p
@@ -26,16 +30,29 @@ export function LineSummary({ live, steady, history, text }: LineSummaryProps) {
         <span className="font-mono text-2xl font-medium" data-testid="output">
           {amount}
         </span>
-        <span className="text-muted-foreground text-base">{t('run.goodOutput', { unit })}</span>
+        <span className="text-muted-foreground text-base">
+          {t('run.goodOutput', { target: text.finished(ledger.target) })}
+        </span>
       </p>
-      <p role="status" className="text-base font-medium">
-        <LineStatus live={live} history={history} text={text} />
-      </p>
+      <div className="flex flex-wrap items-center gap-x-4 lg:justify-end">
+        <p role="status" className="text-base font-medium">
+          <LineStatus live={live} history={history} text={text} />
+        </p>
+        {alarms > 0 && (
+          <Link
+            to="/alarms"
+            className="inline-flex min-h-11 items-center gap-2 underline underline-offset-4"
+          >
+            <BellIcon className="size-4" aria-hidden />
+            {t('alarm.open', { value: alarms })}
+          </Link>
+        )}
+      </div>
     </div>
   )
 }
 
-function LineStatus({ live, history, text }: Omit<LineSummaryProps, 'steady'>) {
+function LineStatus({ live, history, text }: Omit<LineSummaryProps, 'steady' | 'ledger'>) {
   const { t } = useTranslation()
   if (live.resumesAt !== null) return t('run.status.idle')
 
@@ -43,7 +60,16 @@ function LineStatus({ live, history, text }: Omit<LineSummaryProps, 'steady'>) {
     const current = segments.at(-1)
     return current?.chainId ? [{ machineId, ...current }] : []
   })
-  if (stopped.length === 0) {
+  const segments = history.machines.flatMap((machine) => machine.segments)
+  const change = (chainId: string | null) => {
+    const causeId = history.chains.find(({ id }) => id === chainId)?.causeId
+    const cause = segments.find(({ id }) => id === causeId)
+    return cause?.changeover ? cause : undefined
+  }
+  const problems = stopped.filter(({ chainId }) => !change(chainId))
+  if (problems.length === 0) {
+    const planned = change(stopped[0]?.chainId ?? null)
+    if (planned) return t('ribbon.change', { product: text.productName(planned.product) })
     const problem = developing(history)
     return problem
       ? t('run.status.developing', {
@@ -54,7 +80,7 @@ function LineStatus({ live, history, text }: Omit<LineSummaryProps, 'steady'>) {
   }
 
   const causes = new Set(
-    stopped.map(({ chainId }) => {
+    problems.map(({ chainId }) => {
       const causeId = history.chains.find(({ id }) => id === chainId)?.causeId
       const owner = history.machines.find(({ segments }) =>
         segments.some(({ id }) => id === causeId),
@@ -62,7 +88,7 @@ function LineStatus({ live, history, text }: Omit<LineSummaryProps, 'steady'>) {
       return owner ? text.machineName(owner.machineId) : t('ribbon.wholeLine')
     }),
   )
-  return t('run.status.stopped', { count: stopped.length, cause: [...causes].join(', ') })
+  return t('run.status.stopped', { count: problems.length, cause: [...causes].join(', ') })
 }
 
 /**

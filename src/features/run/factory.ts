@@ -27,8 +27,42 @@ export function useFactoryText(template: Template) {
       return sensor ? `${format.number(value, sensor.digits)} ${message(sensor.unit)}` : ''
     }
 
+    const sensorOf = (machineId: string, readingId: string) => {
+      const machine = template.machines.find(({ id }) => id === machineId)
+      const index = machine?.readings.findIndex(({ id }) => id === readingId) ?? -1
+      return { machine, index, sensor: machine?.readings[index] }
+    }
+
+    const finishedUnit = message(template.materials.at(-1)?.unit ?? '')
+    /** Fault names double as reasons. Ids are unique within a factory. */
+    const reasonKeys = new Map([
+      ['productChange', 'reason.productChange'],
+      ...template.reasons.map(({ id, name }) => [id, name] as const),
+      ...template.machines.flatMap(({ faults }) =>
+        faults.map(({ id, name }) => [id, name] as const),
+      ),
+    ])
+    const productName = (productId: string | null) =>
+      message(template.products.find(({ id }) => id === productId)?.name ?? 'order.noProduct')
+
     return {
       name: message(template.name),
+      productName,
+      finishedUnit,
+      /** An amount of finished products, with its unit. */
+      finished: (units: number) => `${format.number(units)} ${finishedUnit}`,
+      readingName: (machineId: string, readingId: string) =>
+        message(sensorOf(machineId, readingId).sensor?.name ?? ''),
+      readingValue: (machineId: string, readingId: string, value: number) => {
+        const { machine, index } = sensorOf(machineId, readingId)
+        return machine ? reading(machine, index, value) : ''
+      },
+      reasonName: (reasonId: string) => message(reasonKeys.get(reasonId) ?? 'reason.other'),
+      /** The machine's own faults first, then what can happen anywhere. */
+      reasonsFor: (machineId: string | null) => [
+        ...(template.machines.find(({ id }) => id === machineId)?.faults ?? []).map(({ id }) => id),
+        ...template.reasons.map(({ id }) => id),
+      ],
       machineName,
       rate,
       reading,
@@ -94,7 +128,11 @@ export function useFactoryText(template: Template) {
             const cause = history.machines
               .flatMap(({ segments }) => segments)
               .find((segment) => segment.id === causeId)
-            const reason = cause ? t(`state.name.${cause.state}`) : t('ribbon.wholeLine')
+            const reason = !cause
+              ? t('ribbon.wholeLine')
+              : cause.changeover
+                ? t('ribbon.change', { product: productName(cause.product) })
+                : t(`state.name.${cause.state}`)
             return { id, causeId, reason }
           })
           .reverse(),
