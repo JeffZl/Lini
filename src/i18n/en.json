@@ -84,6 +84,12 @@
     },
     "shared": {
       "title": "Shared factory"
+    },
+    "challenges": {
+      "title": "Challenges"
+    },
+    "tv": {
+      "title": "TV mode"
     }
   },
   "state": {
@@ -722,7 +728,9 @@
     "nobodyMissing": "No operator is missing at this machine.",
     "unfinishedFactory": "This factory still has problems. Solve them in the factory builder first.",
     "tooManyFactories": "This browser already keeps 30 factories. Delete one first.",
-    "notStored": "This browser does not allow storage. The factory is lost when the page closes. Download the file to keep it."
+    "notStored": "This browser does not allow storage. The factory is lost when the page closes. Download the file to keep it.",
+    "inChallenge": "During a challenge the problems come by themselves, the same for everyone.",
+    "unknownChallenge": "This challenge does not exist."
   },
   "reason": {
     "powerCut": "Power cut",
@@ -1136,5 +1144,75 @@
         "outOfRange": "A number, a name, or the number of machines is outside the allowed limits."
       }
     }
+  },
+  "tv": {
+    "open": "TV mode",
+    "leave": "Leave TV mode",
+    "moreAlarms": "Other alarms: {{value}}",
+    "noAlarms": "No alarms",
+    "ribbon": "Machine states in the last 2 hours"
+  },
+  "challenge": {
+    "about": "One shift, one goal. The problems come by themselves, at the same time for everyone. Repair machines as fast as you can: at 60x a shift takes 8 minutes.",
+    "scoring": "The best score is 100: output 40, OEE 30, downtime cost 30.",
+    "start": "Start challenge",
+    "replaces": "Your saved run of {{name}} will be replaced.",
+    "best": "Best score: {{value}} out of 100",
+    "bestReached": "Best score: {{value}} out of 100, goal reached",
+    "notTried": "Not tried yet",
+    "current": "Challenge: {{name}}",
+    "endsAt": "The shift ends at {{time}}.",
+    "reachedTitle": "Goal reached: {{name}}",
+    "missedTitle": "Goal missed: {{name}}",
+    "score": "Score: {{value}} out of 100",
+    "pausedAfter": "The factory is paused. Resume it to see the next shift.",
+    "again": "Try again",
+    "others": "Other challenges",
+    "seeResult": "See the result",
+    "part": "Part",
+    "result": "Result",
+    "points": "Points",
+    "outOf": "{{value}} of {{most}}",
+    "output": "Good output",
+    "cost": "Downtime cost",
+    "goal": {
+      "order": "Finish the urgent order for {{product}} ({{amount}}) before the shift ends.",
+      "output": "Make at least {{amount}} good ones in one shift.",
+      "oee": "End the shift with an OEE of at least {{share}}.",
+      "cost": "Keep the downtime cost at {{amount}} or less."
+    },
+    "now": {
+      "order": "Ready: {{made}} of {{amount}}",
+      "output": "Made: {{made}} of {{amount}}",
+      "oee": "OEE now: {{share}} of {{goal}}",
+      "cost": "Cost so far: {{cost}} of at most {{most}}"
+    },
+    "list": {
+      "rushOrder": {
+        "name": "Rush order",
+        "about": "A big customer is waiting for this afternoon's truck, and the cutter is acting up."
+      },
+      "bottleneck": {
+        "name": "Guard the filler",
+        "about": "The whole line waits for the filler. Every minute it stands still is lost for good."
+      },
+      "hotOven": {
+        "name": "A difficult oven",
+        "about": "The oven runs too hot, then too cold. Watch its temperature before biscuits are wasted."
+      },
+      "shortStaffed": {
+        "name": "Short of people",
+        "about": "Some sewing operators did not show up. Call replacements and keep the other stations going."
+      },
+      "twoBranches": {
+        "name": "Two branches",
+        "about": "Table tops and legs have to arrive together. The buffers give you time, but not much."
+      },
+      "badBoards": {
+        "name": "Bad boards",
+        "about": "The sensor order has to be finished today. Mistakes at the start only show at inspection."
+      }
+    },
+    "choose": "Choose a challenge"
   }
 }

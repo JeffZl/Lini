@@ -8,7 +8,7 @@ export const useRun = () => useSyncExternalStore(subscribe, getView)
 
 /** Pages where no factory is running. */
 const isOutside = (path: string) =>
-  path === '/' || path.startsWith('/builder') || path === '/shared'
+  ['/', '/shared', '/challenges'].includes(path) || path.startsWith('/builder')
 
 /** Reopens this tab's factory after a reload, and pauses it while the page is hidden. */
 export function RunKeeper() {

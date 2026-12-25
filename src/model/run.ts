@@ -22,6 +22,8 @@ export type AppRefusal =
   | DeskRefusal
   | 'wrongRole'
   | 'paused'
+  | 'inChallenge'
+  | 'unknownChallenge'
   | 'readOnly'
   | 'noRun'
   | 'unknownFactory'

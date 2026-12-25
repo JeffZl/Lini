@@ -16,7 +16,12 @@ export default defineConfig({
   workers: process.env.CI ? 2 : '50%',
   forbidOnly: Boolean(process.env.CI),
   reporter: [['list'], ['html', { open: 'never' }]],
-  use: { baseURL: `http://localhost:${port}`, locale: 'id-ID', trace: 'retain-on-failure' },
+  use: {
+    baseURL: `http://localhost:${port}`,
+    locale: 'id-ID',
+    trace: 'retain-on-failure',
+    serviceWorkers: 'block',
+  },
   projects: sizes.map(({ name, width, height, hasTouch }) => ({
     name,
     use: { browserName: 'chromium', viewport: { width, height }, hasTouch },

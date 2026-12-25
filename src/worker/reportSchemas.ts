@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import type { ChallengeStatus } from '@/model/challenge'
 import {
   reportPeriods,
   type DefectTotal,
@@ -88,5 +89,22 @@ export const barSchema = z.strictObject({
   target: count.nullable(),
   oee: share,
 }) satisfies z.ZodType<ReportBar>
+
+export const challengeStatusSchema = z.strictObject({
+  id: z.string(),
+  endsAt: z.number(),
+  over: z.boolean(),
+  reached: z.boolean(),
+  delivered: z.number(),
+  output: z.number(),
+  oee: z.number().nullable(),
+  cost: z.number(),
+  points: z.strictObject({
+    output: z.number(),
+    oee: z.number(),
+    cost: z.number(),
+    total: z.number(),
+  }),
+}) satisfies z.ZodType<ChallengeStatus>
 
 export const periodSchema = z.enum(reportPeriods)

@@ -11,6 +11,7 @@ export function MorePage() {
     ...pages
       .filter((page) => !page.primary)
       .map(({ id, path }) => ({ path, label: t(`pages.${id}.title`) })),
+    { path: '/challenges', label: t('pages.challenges.title') },
     { path: '/', label: t('pages.more.start') },
   ]
   return (

@@ -65,7 +65,8 @@ export function LineSummary({ template, live, steady, history, ledger, text }: L
   )
 }
 
-function LineStatus({
+/** One sentence that says what is wrong and why. */
+export function LineStatus({
   template,
   live,
   history,

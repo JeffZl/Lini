@@ -8,10 +8,10 @@ import type { Role } from '@/model/roles'
 import type { Monitor } from '@/monitoring/monitor'
 import { alarmSchema, orderSchema, workSchema } from '@/worker/deskSchemas'
 import { historySchemas, roleSchema } from '@/worker/messages'
-import { hourTotalsSchema, shiftTotalsSchema } from '@/worker/reportSchemas'
+import { challengeStatusSchema, hourTotalsSchema, shiftTotalsSchema } from '@/worker/reportSchemas'
 
 /** Raise this when the shape below changes. Older saves then start fresh. */
-export const saveVersion = 5
+export const saveVersion = 6
 
 const whole = z.int()
 const positive = z.number().min(0)
@@ -123,6 +123,14 @@ const monitorSchema = z.strictObject({
   }),
 }) satisfies z.ZodType<Monitor>
 
+const challengeSchema = z.strictObject({
+  id: z.string(),
+  startedAt: whole,
+  endsAt: whole,
+  orderId: whole.nullable(),
+  result: challengeStatusSchema.nullable(),
+})
+
 export interface SavedRun {
   version: typeof saveVersion
   factoryId: string
@@ -134,6 +142,7 @@ export interface SavedRun {
   speed: Speed
   paused: boolean
   role: Role
+  challenge: z.infer<typeof challengeSchema> | null
 }
 
 const savedRunSchema = z.strictObject({
@@ -146,6 +155,7 @@ const savedRunSchema = z.strictObject({
   speed: z.literal(speeds),
   paused: z.boolean(),
   role: roleSchema,
+  challenge: challengeSchema.nullable(),
 }) satisfies z.ZodType<SavedRun>
 
 /**

@@ -5,6 +5,7 @@ import { Notice } from '@/components/states/Notice'
 import { PageHeading } from '@/components/states/PageHeading'
 import { PageLoading } from '@/components/states/PageLoading'
 import { Button } from '@/components/ui/button'
+import { ChallengePanel } from '@/features/challenges/ChallengePanel'
 import { findTemplate, type Template } from '@/templates'
 import type { History, Ledger, Snapshot } from '@/worker/messages'
 import { factoryOfTab, openRun } from './client'
@@ -89,6 +90,7 @@ export function RunPage({ title, ownHeading = false, children }: RunPageProps) {
   return (
     <Page title={title}>
       <RunNotices live={live} />
+      <ChallengePanel status={ledger.challenge} live={live} short />
       {content}
     </Page>
   )

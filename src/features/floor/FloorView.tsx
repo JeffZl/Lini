@@ -1,7 +1,7 @@
-import { SlidersHorizontalIcon } from 'lucide-react'
+import { SlidersHorizontalIcon, TvIcon } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useSearchParams } from 'react-router'
+import { useNavigate, useSearchParams } from 'react-router'
 import { FloorMap } from '@/components/floor/FloorMap'
 import { StateRibbon } from '@/components/ribbon/StateRibbon'
 import { PageHeading } from '@/components/states/PageHeading'
@@ -13,6 +13,7 @@ import {
   SheetHeader,
   SheetTitle,
 } from '@/components/ui/sheet'
+import { ChallengePanel } from '@/features/challenges/ChallengePanel'
 import { RunNotices } from '@/features/run/RunNotices'
 import type { RunData } from '@/features/run/RunPage'
 import { useScreen } from '@/lib/useScreen'
@@ -30,11 +31,18 @@ type ChainChoice = 'newest' | string | undefined
 export function FloorView({ template, live, steady, history, ledger, text }: RunData) {
   const { t } = useTranslation()
   const screen = useScreen()
+  const navigate = useNavigate()
   // An alarm links straight to its machine.
   const [address] = useSearchParams()
   const [machineId, setMachineId] = useState(() => address.get('machine') ?? undefined)
   const [chainChoice, setChainChoice] = useState<ChainChoice>('newest')
   const [simulatorOpen, setSimulatorOpen] = useState(false)
+
+  const openTv = () => {
+    // Some browsers, such as on iPhones, have no full screen. The page works without it.
+    void document.documentElement.requestFullscreen?.().catch(() => undefined)
+    void navigate('/tv')
+  }
 
   const chainId = chainChoice === 'newest' ? spreadingChain(history) : chainChoice
   const machineIndex = template.machines.findIndex(({ id }) => id === machineId)
@@ -57,6 +65,7 @@ export function FloorView({ template, live, steady, history, ledger, text }: Run
       key={live.seed}
       template={template}
       live={live}
+      inChallenge={ledger.challenge?.over === false}
       onProblem={() => {
         setChainChoice('newest')
         setSimulatorOpen(false)
@@ -72,10 +81,17 @@ export function FloorView({ template, live, steady, history, ledger, text }: Run
   return (
     <div className="flex flex-col gap-4 max-md:pb-16">
       <div>
-        <PageHeading title={text.name} />
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <PageHeading title={text.name} />
+          <Button variant="outline" onClick={openTv}>
+            <TvIcon aria-hidden />
+            {t('tv.open')}
+          </Button>
+        </div>
         <CurrentOrder ledger={ledger} text={text} />
       </div>
       <RunNotices live={live} />
+      <ChallengePanel status={ledger.challenge} live={live} />
       <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <RunControls live={live} steady={steady} />
         <LineSummary {...{ template, live, steady, history, ledger, text }} />

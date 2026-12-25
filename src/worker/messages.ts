@@ -21,6 +21,7 @@ import {
 } from './deskSchemas'
 import {
   barSchema,
+  challengeStatusSchema,
   defectTotalSchema,
   figuresSchema,
   machineTotalsSchema,
@@ -101,6 +102,8 @@ const requestSchema = z.discriminatedUnion('type', [
     /** Midnight of the visitor's own date, which a new run starts on. */
     today: z.int(),
     seed: z.int().optional(),
+    /** For a new run with a goal, which brings its own seed. */
+    challengeId: id.optional(),
     /** Where the page last saw the run, in case the final save was cut off. */
     seen: z.strictObject({ seed: z.int(), time }).optional(),
   }),
@@ -205,6 +208,8 @@ const ledgerSchema = z.strictObject({
   works: z.array(workSchema),
   /** Finished units an hour, from the last planned minutes. */
   recentSpeed: count,
+  /** Null when the run was not started for a challenge. */
+  challenge: challengeStatusSchema.nullable(),
 })
 export type Ledger = z.infer<typeof ledgerSchema>
 

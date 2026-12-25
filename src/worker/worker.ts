@@ -1,4 +1,5 @@
 import { templates } from '@/templates'
+import { findChallenge } from '@/templates/challenges'
 import { readSavedRun, saveVersion, type SavedRun } from '@/storage/savedRun'
 import { readSavedPast } from '@/storage/past'
 import { loadPast, loadRun, loadRuns, savePast, saveRun } from '@/storage/saves'
@@ -12,6 +13,7 @@ import {
   doDeskWork,
   findLine,
   makePreview,
+  newChallenge,
   newSession,
   restoreSession,
   skipIdle,
@@ -97,7 +99,11 @@ function tick() {
   if (step(session, seconds).changes.length > 0) post(takeHistory(session))
   if (Math.floor(session.run.time / 60) !== minute) post(takeLedger(session))
   postSnapshot()
-  if (now - lastSave > saveEvery) void save()
+  if (session.paused) {
+    // The shift of a challenge is over.
+    schedule()
+    void save()
+  } else if (now - lastSave > saveEvery) void save()
 }
 
 /* Storage */
@@ -105,7 +111,7 @@ function tick() {
 async function save() {
   if (!session || readOnly()) return
   lastSave = performance.now()
-  const { run, monitor, actions, speed, paused, role } = session
+  const { run, monitor, actions, speed, paused, role, challenge } = session
   // A copy, because the run goes on while the browser is still writing.
   const saved: SavedRun = structuredClone({
     version: saveVersion,
@@ -117,6 +123,7 @@ async function save() {
     speed,
     paused,
     role,
+    challenge,
   })
   const before = saving
   try {
@@ -235,10 +242,15 @@ const makePart = (owner: Past, job: PastJob, onShare: (share: number) => void) =
 const randomSeed = () => (crypto.getRandomValues(new Uint32Array(1))[0] ?? 0) % 1_000_000
 
 async function openRun(request: Extract<Request, { type: 'open' }>): Promise<Result> {
-  const { factoryId, mode, today, seed, seen } = request
+  const { factoryId, mode, today, seed, seen, challengeId } = request
   const blueprint = await findCustom(factoryId)
   const line = lineOf(blueprint ?? factoryId)
   if (!line) return { ok: false, reason: blueprint ? 'unfinishedFactory' : 'unknownFactory' }
+
+  const challenge = challengeId === undefined ? undefined : findChallenge(challengeId)
+  if (challengeId !== undefined && challenge?.factoryId !== factoryId) {
+    return { ok: false, reason: 'unknownChallenge' }
+  }
 
   const alreadyRunning =
     session?.run.templateId === factoryId &&
@@ -265,7 +277,11 @@ async function openRun(request: Extract<Request, { type: 'open' }>): Promise<Res
     await close()
     return { ok: false, reason: 'openElsewhere' }
   }
-  session = saved ? restoreSession(line, saved) : newSession(line, seed ?? randomSeed(), today)
+  session = saved
+    ? restoreSession(line, saved)
+    : challenge
+      ? newChallenge(line, challenge, today)
+      : newSession(line, seed ?? randomSeed(), today)
   if (saved && seen && !readOnly()) catchUp(session, seen)
   owed = 0
   // The first second shows the machines at work instead of waiting to begin.
@@ -368,6 +384,7 @@ async function answer(request: Exclude<Request, { type: 'home' | 'report' }>): P
     case 'skipIdle':
       if (session.paused) return { ok: false, reason: 'paused' }
       skipIdle(session)
+      schedule()
       break
     case 'setRole':
       session.role = request.role
@@ -377,6 +394,7 @@ async function answer(request: Exclude<Request, { type: 'home' | 'report' }>): P
       break
     case 'command':
       result = act(session, request.command)
+      if (session.paused) schedule()
       break
   }
   if (result.ok) {

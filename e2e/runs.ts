@@ -53,6 +53,7 @@ export function savedAfter(
     speed: 60,
     paused: true,
     role: 'technician',
+    challenge: null,
   }
 }
 
